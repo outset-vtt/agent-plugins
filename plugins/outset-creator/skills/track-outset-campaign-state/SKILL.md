@@ -10,10 +10,11 @@ A campaign tracker is a record, private to the campaign's DMs, of what happened:
 ## Before you start
 
 - Tools: `list_campaign_scenes`, `get_authoring_payload_schema`, `list_campaign_trackers`, `get_campaign_tracker`, `preview_campaign_tracker`, `save_campaign_tracker`, `update_campaign_tracker_state`, `preview_campaign_tracker_action`, `apply_campaign_tracker_action`, `get_campaign_tracker_history`, `archive_campaign_tracker`.
-- Scopes: `scenes:read` for list, get, both previews and history. `scenes:write` for save, state updates, applying actions and archive. The user must be a DM of the campaign.
+- Scopes: `scenes:read` for list, get, both previews and history. `scenes:write` for save, state updates, applying actions and archive.
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`).
 - If the Outset tools are missing, read the `use-outset` skill.
 
-Five tools take `campaignId` plus a `request` object whose strict schema is not in the tool listing. Call `get_authoring_payload_schema` with `contract: "campaignTracker"` once to load the `preview`, `save`, `updateState`, `previewAction` and `applyAction` schemas. Unknown properties are rejected. Every `moduleId`, `operationId` and `rowId` is a version 4 UUID that you generate.
+Five tools take `campaignId` plus a `request` object whose strict schema is not in the tool listing. Call `get_authoring_payload_schema` with `contract: "campaignTracker"` once to load the `preview`, `save`, `updateState`, `previewAction` and `applyAction` schemas. Unknown properties are rejected. Every `moduleId`, `operationId` and `rowId` is a UUID v4 that you generate.
 
 ## What a tracker holds
 
@@ -86,7 +87,7 @@ Send it as one string in `source`:
 ## Record what happened
 
 1. Call `get_campaign_tracker`. Read both revisions, `state.values`, `computed` and `actions` (each entry has `available` and `reasons`).
-2. If an action fits the event, prefer it over a direct edit. Call `preview_campaign_tracker_action` with `moduleId`, `actionId`, `inputs` and one new UUID in `rowIds` for each row the action appends. Check `preview.ok` and show `preview.changes`.
+2. If an action fits the event, prefer it over a direct edit. Call `preview_campaign_tracker_action` with `moduleId`, `actionId`, `inputs` and one new UUID v4 in `rowIds` for each row the action appends. Check `preview.ok` and show `preview.changes`.
 3. Call `apply_campaign_tracker_action` with the same `actionId`, `inputs` and `rowIds`, a new `operationId`, both revisions from the preview and a short `reason`. The server evaluates the guard again at apply time.
 4. For a fact with no action, call `update_campaign_tracker_state` with `edits` (`set`, `appendRow`, `updateRow`, `removeRow`), both revisions and a `reason`.
 5. Each successful write returns the new `state` and a `receipt`. Use the returned `state.stateRevision` for the next write.
@@ -116,4 +117,6 @@ Only current DMs of the campaign can read sources, values, previews, history and
 
 ## Finish
 
-Call `get_campaign_tracker` with `render: true` and confirm the values match what you wrote. Report the tracker title and `moduleId`, each change with its before and after value, the reason recorded, and any action that is still blocked with its reasons.
+**Verify.** Call `get_campaign_tracker` with `render: true` and confirm the values match what you wrote.
+
+**Report.** The tracker title and `moduleId`, each change with its before and after value, the reason recorded, and any action that is still blocked with its reasons.

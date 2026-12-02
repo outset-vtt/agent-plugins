@@ -76,7 +76,7 @@ A weapon attack is one ability with two actions: an `attack` step that rolls to 
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "operationId": "8c2a6f10-4d7b-4e39-b1a5-9e0d3c7f2b64",
   "creationRevision": "<creationRevision from the context>",
   "source": {
@@ -131,7 +131,7 @@ Set one token's hit points to 80 and add a Bone Club attack (+7 to hit, 2d8 + 5 
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "operationId": "f3b7d9a2-6c1e-4a58-8e04-2d9c5b1a7f36",
   "monsterId": "<entityInstance id>",
   "monsterRevision": "<monsterRevision from get_monster>",

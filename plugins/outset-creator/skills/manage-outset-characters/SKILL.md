@@ -11,7 +11,7 @@ Create, edit, place and assign persistent character and NPC sheets in an Outset 
 
 - Tools: `list_actor_campaigns`, `get_actor_authoring_context`, `list_campaign_actors`, `get_actor`, `create_actor`, `update_actor`, `delete_actor`, `place_actor_token`, `relocate_actor_token`, `link_actor_to_token`, `unlink_actor_from_token`, `get_actor_operation`, `set_actor_owners`, `get_control_assignments`, `set_scene_entity_controllers`.
 - Scopes: reads need `actors:read`, writes need `actors:write`. Finding a stat block with `list_monster_compendium_entries` needs `monsters:read`. Reading token ids and prop positions with `get_scene` needs `scenes:read`.
-- The caller must be a DM of the campaign. None of these tools spends credits.
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`). None of these tools spends credits.
 - If the Outset tools are missing, read the `use-outset` skill.
 
 ## Choose the sheet
@@ -32,29 +32,31 @@ A character you create starts with no class. Create it with `draft.rules` (the c
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "actorId": "pc-thorn",
   "draft": {
     "kind": "character",
     "name": "Thorn",
-    "ownerMemberIds": ["m_82c1"],
+    "ownerMemberIds": ["<memberId>"],
     "rules": { "systemId": "dnd-srd-5-2-1", "actorType": "character" }
   }
 }
 ```
 
-The owner or a DM then opens the sheet in the Outset app and uses **Level Up** to choose a class and take each level with its features, subclass and spells. A `character` sheet created without `rules` has no **Level Up**. Tell the user this step is theirs. When the player wants the guided build with species, background and starting equipment, have them create the character in the app instead, and use these tools afterward for owners, notes, inventory and the token. Never replace `abilities` on a sheet a player built: that list holds their class features.
+The owner or a DM then opens the sheet in the Outset app and uses **Level Up** to choose a class and take each level. A `character` sheet created without `rules` has no **Level Up**. Tell the user this step is theirs. When the player wants the guided build with species, background and starting equipment, have them create the character in the app instead, and use these tools afterward for owners, notes, inventory and the token. Never replace `abilities` on a sheet a player built: that list holds their class features.
+
+Homebrew species, backgrounds, feats, spells and items a character can choose are rules content the DM imports. Write that content with `author-outset-compendium`.
 
 ## Create and place a named NPC
 
 1. `list_actor_campaigns` returns each `campaignId`.
 2. `get_actor_authoring_context` returns `members` (match the player's `displayName`, use `memberId`), `scenes` (use `sceneId`), and `rules.systemId` with `rules.actorTypes`.
-3. Page `list_monster_compendium_entries` (sorted by name, no search) to the stat block. Keep the entry's `packId` and pass its `id` as `entryId`.
+3. Page `list_monster_compendium_entries` (`limit` up to 100, sorted by name, no name search) to the stat block. Keep the entry's `packId` and pass its `id` as `entryId`.
 4. Create the sheet. `actorId` is an id you choose and keep; it must be new in the campaign.
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "actorId": "npc-branna-fen",
   "draft": {
     "kind": "npc",
@@ -78,9 +80,9 @@ With `compendiumSource`, omit `rules`, `fields`, `resources` and `abilities`; th
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "actorId": "npc-branna-fen",
-  "sceneId": "scene-market",
+  "sceneId": "<sceneId>",
   "entityId": "token-branna-fen",
   "operationId": "7b0f6c1e-2a4d-4c8e-9f31-5d2e8a6b9c10",
   "horizontalPosition": [12, -4],
@@ -120,4 +122,6 @@ Read [sheet drafts](references/sheet-drafts.md) before writing `rules`, `fields`
 
 ## Finish
 
-Re-read with `get_actor` (and `get_control_assignments` when control changed). Check the name, `kind`, `ownerMemberIds`, that `rules` is present when a stat block was expected, and that `token.placement` names the intended `sceneId` and `entityId`. Report the campaign, actor id, sheet kind, the stat block used, owners by display name, the token's scene, each operation's final status, and anything left for the user to do in the app, such as **Level Up** on a new character.
+**Verify.** Re-read with `get_actor` (and `get_control_assignments` when control changed). Check the name, `kind`, `ownerMemberIds`, that `rules` is present when a stat block was expected, and that `token.placement` names the intended `sceneId` and `entityId`.
+
+**Report.** The campaign, actor id, sheet kind, the stat block used, owners by display name, the token's scene, each operation's final status, and anything left for the user to do in the app, such as **Level Up** on a new character.

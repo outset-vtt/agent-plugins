@@ -19,7 +19,7 @@ A trap is a private declaration plus two independent states:
 
 Authoring never changes either state. New traps start `hidden` and `armed`; updates keep the current states.
 
-Outset never applies trap consequences. A trigger freezes the targets, the save and the effects, sends saving throw requests to players, and waits for the DM, who applies damage, conditions and movement by hand and then marks the resolution complete. Tell the user this whenever you author effects.
+Outset never applies trap consequences. A trigger freezes the targets, the save and the effects, sends saving throw requests to players, and waits for the DM, who applies damage, conditions and movement by hand and then marks the resolution complete.
 
 An armed trap also springs during play when a creature's movement enters or crosses its region, or at a turn start, according to `trigger.event`. Movement pauses at the boundary until the DM decides.
 
@@ -134,7 +134,7 @@ For a needle in a lock or a trapped lid, attach the trap to the object and use `
 ```text
 "trigger": { "event": "interact", "worldRegion": { "kind": "circle", "center": [14, -3], "radius": 2.5 } },
 "attachment": {
-  "target": { "kind": "prop", "entityId": "prop-sarcophagus" },
+  "target": { "kind": "prop", "entityId": "<sarcophagus entityId>" },
   "anchor": { "position": [14, -3], "yaw": 0, "elevationLevel": 0 }
 }
 ```
@@ -146,7 +146,7 @@ For a needle in a lock or a trapped lid, attach the trap to the object and use `
 
 ## Running a trap at the table
 
-Use these only when the DM asks during play. Each takes a new UUID `operationId` and the trap's `expectedRevision` from `get_trap`.
+Use these only when the DM asks during play. Each takes a new UUID v4 `operationId` and the trap's `expectedRevision` from `get_trap`.
 
 1. Spot it: `resolve_trap_check` with `kind: "detection"` and the `entityId` of a creature linked to a character or monster sheet. Success sets `revealed` for the whole table. Or reveal directly with `change_trap_state` and `discoveryState: "revealed"`.
 2. Disarm it: `resolve_trap_check` with `kind: "disarm"`. Success sets `disabled`. Failure springs the trap when the declaration says so.

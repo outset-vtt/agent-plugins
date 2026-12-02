@@ -135,7 +135,7 @@ Terrain kits have their own listing, purchase and install tools. They do not use
 
 The purchase fails without charging if the price no longer matches. A price of 0 spends no credits.
 
-3. After the user approves the destination, call `install_terrain_kit` with `listingId`, `campaignId` and a new UUID `submissionId`. The user must be a DM of the campaign. The result has `installationId`, `campaignId` and `listingId`.
+3. After the user approves the destination, call `install_terrain_kit` with `listingId`, `campaignId` and a new UUID v4 `submissionId`. The user must be a DM of the campaign. The result has `installationId`, `campaignId` and `listingId`.
 4. Each install with a new `submissionId` adds a separate kit installation to the campaign. Repeat the same `submissionId` to retry.
 
 `list_owned_terrain_kit_purchases` returns every kit the user bought, including kits the seller has since withdrawn, with the `listingId` to install from. A seller can install their own published kit without buying it. With `sellerOnly: true`, `list_marketplace_terrain_kits` returns all of the user's own listings in one page.

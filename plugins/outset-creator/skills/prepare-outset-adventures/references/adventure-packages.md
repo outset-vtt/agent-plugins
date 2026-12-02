@@ -21,7 +21,7 @@ The server validates `package` strictly. Load the full shape first:
 { "contract": "adventurePackage" }
 ```
 
-Send that to `get_authoring_payload_schema`. The returned schema is the authority for every nested field.
+Send that to `get_authoring_payload_schema`.
 
 Required top-level fields: `schemaVersion` 2, `coordinateSpace` `world-v1`, `campaignId`, `packageId` (a fresh UUID v4) and `name`. A package needs at least one item. Unknown fields are rejected.
 
@@ -33,7 +33,7 @@ Required top-level fields: `schemaVersion` 2, `coordinateSpace` `world-v1`, `cam
 | `sceneBuilds` | 25 | One scene blueprint each, for a new scene or an exact revision of an existing one | `build-outset-scenes` |
 | `actorDefinitions`, `actorOwnerAssignments`, `actorPlacements` | 250 each | New persistent NPC or character sheets (an `actorId` you choose and a `draft`), their owners, and their tokens | `manage-outset-characters` |
 | `monsterPlacements`, `monsterLinks` | 250 each | A monster token from a stat block entry (`packId`, `entryId`) with its own sheet; a link from an existing token to a campaign monster | `manage-outset-monsters` |
-| `encounterPresets` | 100 | A named group of placed creatures the DM can start as an encounter | `script-outset-encounters` |
+| `encounterPresets` | 100 | An encounter preset and its draft in the scene. Only the DM can begin it, in the app | `script-outset-encounters` |
 | `rollTables`, `encounterScripts`, `macros`, `sfxCues` | 250, 100, 250, 250 | Random tables, phased encounters, sheet macros, sound cues | `script-outset-encounters` |
 | `spatialNoteBatches` | 25 | Private GM notes pinned to the map: read-aloud, secrets, checks, treasure, links | `add-outset-traps-loot-and-doors` |
 | `trapBatches`, `lootBatches` | 25 each | Traps and loot containers | `add-outset-traps-loot-and-doors` |
@@ -61,9 +61,9 @@ A package does not carry adventure documents, briefings or campaign trackers.
 
 - The server orders items from these references: maps, then scene builds, then everything that names them. Add `dependencies` only for an order the references do not imply. A scene build can depend only on maps and other scene builds.
 - No reference kind names an actor token this package places. To put one in an encounter, use `existingEntity` with the same `scene` and the placement's `entityId`, and add `{ "key": "<preset key>", "dependsOn": ["<actor placement key>"] }` to `dependencies`.
-- Each scene build takes its own UUID `submissionId`. Each actor, monster and door placement takes its own UUID `operationId`, and placements take a new `entityId` you choose.
+- Each scene build takes its own UUID v4 `submissionId`. Each actor, monster and door placement takes its own UUID v4 `operationId`, and placements take a new `entityId` you choose.
 - Creature positions are `horizontalPosition` (world `[x, z]`) plus optional `altitude` above the ground beneath them. Everything else in a blueprint uses `worldPosition` (world `[x, y, z]`).
-- Every entity a blueprint creates states its `visibility`. Hide a creature from players with the `gmOnly` audience and a `concealmentReason`.
+- Every entity a blueprint creates states its `visibility`. An encounter entry's `visibility` is applied to its tokens when the encounter begins: `dm` hides them, `everyone` reveals them.
 
 ## Two packages: scenes, then keyed content
 
@@ -84,11 +84,11 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
   "package": {
     "schemaVersion": 2,
     "coordinateSpace": "world-v1",
-    "campaignId": "camp_8f2c",
+    "campaignId": "<campaignId>",
     "packageId": "6f0c1e52-3b7a-4c1d-9e2f-0a1b2c3d4e5f",
     "name": "The Salt Cellars: scenes",
     "maps": [
-      {"key":"map.cellar","source":{"kind":"existingCollection","collectionItemId":"col_cellar_map"}}
+      {"key":"map.cellar","source":{"kind":"existingCollection","collectionItemId":"<map collectionItemId>"}}
     ],
     "sceneBuilds": [
       {
@@ -97,7 +97,7 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
         "blueprint": {
           "version": 2,
           "coordinateSpace": "world-v1",
-          "target": {"kind":"new","campaignId":"camp_8f2c","label":"Flooded Cellar"},
+          "target": {"kind":"new","campaignId":"<campaignId>","label":"Flooded Cellar"},
           "assets": [
             {"key":"cellar-map","source":{"kind":"packageMap","mapKey":"map.cellar"}}
           ],
@@ -195,15 +195,15 @@ One private GM note in the scene the first package created. Every note field sho
   "package": {
     "schemaVersion": 2,
     "coordinateSpace": "world-v1",
-    "campaignId": "camp_8f2c",
+    "campaignId": "<campaignId>",
     "packageId": "7a1d2f63-4c8b-4d2e-8f30-1b2c3d4e5f60",
     "name": "The Salt Cellars: keyed content",
     "spatialNoteBatches": [
       {
         "key": "notes.cellar",
         "request": {
-          "campaignId": "camp_8f2c",
-          "sceneId": "flooded-cellar-1a2b3c4d",
+          "campaignId": "<campaignId>",
+          "sceneId": "<sceneId>",
           "operationId": "e4c6a8b0-3d5f-4b7c-9e1a-4f6b8c0d2e34",
           "operations": [
             {
@@ -212,7 +212,7 @@ One private GM note in the scene the first package created. Every note field sho
                 "schemaVersion": 2,
                 "coordinateSpace": "world-v1",
                 "id": "note-cellar-1",
-                "sceneId": "flooded-cellar-1a2b3c4d",
+                "sceneId": "<sceneId>",
                 "key": "1",
                 "name": "Flooded stair",
                 "anchor": {
@@ -242,8 +242,6 @@ One private GM note in the scene the first package created. Every note field sho
 }
 ```
 
-Creating a note never shows it to players.
-
 ## Read the preview
 
 | Field | Meaning |
@@ -261,7 +259,7 @@ To show the DM a picture of a scene, call `get_scene_build_preview_artifact` wit
 
 ```json
 {
-  "campaignId": "camp_8f2c",
+  "campaignId": "<campaignId>",
   "packageId": "6f0c1e52-3b7a-4c1d-9e2f-0a1b2c3d4e5f",
   "previewHash": "9c1f4e2a7b3d5f60819a2b4c6d8e0f1a3b5c7d9e1f20426486a8cae0b2d4f617",
   "maxEstimatedCreditMicros": 0

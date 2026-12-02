@@ -20,7 +20,7 @@ The last five are terminal.
 
 From `preview_scene_build`: the build `id`, `previewHash`, `baseRevision`, `diff`, `warnings`, and `estimate` (`expectedCreditMicros`, `reservationCreditMicros`, `availableCreditMicros`, `sufficientCredits`). `reservationCreditMicros` is the conservative ceiling the server will hold.
 
-A `submissionId` is a fresh UUID per blueprint. Repeating the same id with the identical blueprint is a safe retry and returns the same build. A changed blueprint needs a new id and gives a new build.
+A `submissionId` is a fresh UUID v4 per blueprint. Repeating the same id with the identical blueprint is a safe retry and returns the same build. A changed blueprint needs a new id and gives a new build.
 
 If `sufficientCredits` is false, cut generated inputs or use ready Collection items, then preview again. Do not apply.
 
@@ -29,7 +29,7 @@ If `sufficientCredits` is false, cut generated inputs or use ready Collection it
 `inspect_scene` renders a pending build without applying it, generating anything or charging credits. Load `contract: "sceneInspection"` first.
 
 ```json
-{ "request": { "target": { "kind": "build", "buildId": "bld_9a1", "expectedPreviewHash": "ph_3c7" },
+{ "request": { "target": { "kind": "build", "buildId": "<buildId>", "expectedPreviewHash": "<previewHash>" },
   "views": ["overview", "top"], "overlays": ["labels"] } }
 ```
 
@@ -79,8 +79,8 @@ Poll `get_scene_build_summary`. It reports `status`, each generated item (`pendi
 Retry call:
 
 ```json
-{ "buildId": "bld_9a1", "assetKeys": ["asset.altar"],
-  "expectedSceneRevision": "rev_59", "maxEstimatedCreditMicros": 400000 }
+{ "buildId": "<buildId>", "assetKeys": ["asset.altar"],
+  "expectedSceneRevision": "<revision>", "maxEstimatedCreditMicros": 400000 }
 ```
 
 `expectedSceneRevision` is the build's current `postApplyRevision`. `maxEstimatedCreditMicros` is the ceiling the user approved for these retries only. Ready results are reused and not charged again. A retry is paid and is not idempotent: do not repeat it blindly after a timeout; read the build first.

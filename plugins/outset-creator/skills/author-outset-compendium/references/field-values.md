@@ -1,96 +1,132 @@
-# Field values the importer accepts
+# Field values: every entry, action sections and monsters
 
-A supported field with a value written another way is marked **Needs clarification** and blocks the whole file. These are the accepted forms. Field names are not case-sensitive.
+Contents:
+
+- [How the import judges a line](#how-the-import-judges-a-line)
+- [Every entry](#every-entry)
+- [Entry types](#entry-types)
+- [Naming other entries](#naming-other-entries)
+- [Action sections](#action-sections)
+- [Monster fields](#monster-fields)
+- [Monster sections](#monster-sections)
+
+Items are in [item fields](item-fields.md). Species, backgrounds, feats and spells are in [character option fields](character-option-fields.md).
+
+## How the import judges a line
+
+| Line | Result |
+| --- | --- |
+| Supported field, accepted value | **Automated** |
+| Supported field, any other value | **Needs clarification**. Blocks the whole file |
+| Missing required field, `##` heading without a kind, section kind the type does not allow | Error. Blocks the whole file |
+| Field name the type does not list | Kept as text with a warning. Does not block |
+| Prose in a section, any table except a monster's ability table | **Manual** text |
+
+Use only the forms in the "Accepted" columns. The "Blocked" columns show forms that fail.
 
 ## Every entry
 
-- **Id:** lowercase letters, digits and hyphens. Two entries in one file cannot share an `Id`.
-- **Text before the first `# Title`** is an error.
-
-## Monster
-
-| Field | Accepted form |
+| Line | Rule |
 | --- | --- |
-| `Size` | `Tiny`, `Small`, `Medium`, `Large`, `Huge` or `Gargantuan` |
-| `Armor Class` | A number, optionally with its source: `15 (natural armor)` |
-| `Hit Points` | A number, optionally with dice: `84 (8d10 + 40)`. The dice are recorded, not rolled |
-| `Speed` | Walking speed first, other modes after it: `30 feet, swim 30 feet`. Only the walking speed runs |
-| `Challenge` | Starts with the rating: `5 (1,800 XP)` or `1/4`. It sets the proficiency bonus unless `Proficiency bonus` is given |
-| `Saving throws`, `Skills` | SRD ability and skill names with the printed total: `Constitution +6, Wisdom +4` |
-| `Legendary resistance` | `2/Day` |
+| `# Title` | Starts an entry. One file holds any number of entries, up to 1 MiB. Text before the first title is an error |
+| `- Type:` | Required. See the next table |
+| `- Id:` | Lowercase letters, digits and hyphens: `mire-lurker`. Without it the Id is the title in lowercase with hyphens. Two entries in one file cannot share an Id |
+| `- Source:`, `- Attribution:` | Any text. Recorded on the entry |
+| `## Kind: Name` | A section. Any section also takes its own `- Id:` |
 
-Monster action sections:
+Field names and `Type` values are not case-sensitive. A list splits on commas, `and` and `or`. A list that contains a semicolon splits only on semicolons, which keeps a name such as `Clothes, Traveler's` whole.
 
-- **Attack:** `Melee, +7 to hit, reach 10 feet, one target` or `Ranged, +4 to hit, range 80/320 feet, one target`. The bonus is required.
-- **Hit:** `2d6 + 4 slashing damage`. It needs an `Attack` or `Save` line in the same section.
-- **On hit:** an SRD condition, as in `Grappled (escape DC 14)`. It needs an `Attack` line.
-- **Save:** ability, then DC: `Dexterity 14, half damage on a success` or `Dexterity 14`. Not `DC 14 Dexterity`. One section takes `Attack` or `Save`, not both. A save section only rolls damage, so do not add an `Effect` line to it; write other outcomes as prose.
-- **Area:** `15-foot cone`, `30-foot line, 5 feet wide` or `20-foot-radius sphere`. It needs a `Save` line.
-- **Uses:** `2/Day`, `Recharge 5-6` or `Recharge after a Short or Long Rest`. Monster actions only.
-- **Target** with **Effect** (no attack or save): `Target` is `Self`, `One creature` or `Up to N creatures`; `Effect` is `Gain N temporary hit points` or `Regain N hit points` with N a whole number.
-- A `## Legendary action:` section needs `Legendary actions: N` at the top of the entry.
-- Multiattack has no fields. Write it as prose; it stays manual.
+## Entry types
 
-## Items
+| `Type` | Also accepted | Section kinds allowed |
+| --- | --- | --- |
+| `Monster` | `Creature` | `Trait`, `Action`, `Bonus action`, `Reaction`, `Legendary action` |
+| `Species` | `Race` | `Trait`, `Choice` with `### Option: Name` children |
+| `Background` | | `Trait` |
+| `Feat` | | `Passive`, `Action`, `Bonus action`, `Reaction`, `Trait` |
+| `Spell` | | None |
+| `Item`, `Magic item`, `Weapon`, `Armor`, `Consumable`, `Potion` | `Wondrous item` (magic item), `Armour` and `Shield` (armor) | `Passive`, `Action`, `Bonus action`, `Reaction`, `Trait` |
 
-| Field | Accepted form |
+Any other `Type` blocks the file, including `Class`, `Tool` and `Gear`.
+
+## Naming other entries
+
+`Spell`, `Feat`, `Tool proficiencies` and `Equipment` name an entry of SRD 5.2.1 or of the user's own project by its display name. Three forms work: `Fire Bolt`, `Fire Bolt (dnd-srd-5-2-1-spells)` and `dnd-srd-5-2-1-spells:fire-bolt`. A name or pack that matches nothing blocks the file. Parentheses after a name are read as a pack, so `Magic Initiate (Cleric)` blocks; write `Magic Initiate`.
+
+Ability scores take the full name or its first three letters. Skills are the eighteen SRD skills.
+
+## Action sections
+
+`Action`, `Bonus action` and `Reaction` sections on monsters, items and feats, and `Legendary action` sections on monsters, share these fields. A section uses one pattern:
+
+| Pattern | Lines |
 | --- | --- |
-| `Equipment slot` | `Head`, `Neck`, `Cloak`, `Body armor`, `Hands`, `Waist`, `Feet`, `Main hand`, `Off hand`, `Ring I` or `Ring II` |
-| `Recharge` | `All charges at dawn`, dice such as `1d4 charges at dawn`, `Long rest`, `Short rest` or `Never`. It needs a `Charges` line |
-| `Weight` | A number with `lb` or `kg`: `0.1 lb` |
-| Weapon `Range` | `80/320 feet` |
-| `Weapon category` | `Simple` or `Martial` |
-| `Armor category` | `Light`, `Medium`, `Heavy` or `Shield` |
-| Armor `Armor Class` | `16`, `14 + Dex (max 2)`, `11 + Dex`, or `+2` for a shield |
-| `Stealth` | `Disadvantage` |
+| Attack | `Attack`, then optional `Hit` and `On hit` |
+| Save | `Save`, then optional `Hit`, `Area`, `Target` and `Range` |
+| Effect | `Effect`, then optional `Target` and `Range` |
+| Text only | Prose. Manual |
 
-Item sections:
+| Field | Accepted | Blocked |
+| --- | --- | --- |
+| `Attack` | `Melee, +7 to hit, reach 10 feet, one target`. `Ranged, +4 to hit, range 80/320 feet, one target`. `Melee, +5 to hit, reach 10 feet, up to 2 targets`. `+5 to hit` alone | No bonus. `Melee or Ranged, ...` |
+| `Hit` | `2d6 + 4 slashing damage`. `5 bludgeoning damage`. `1d10 + 3 piercing damage plus 2d6 poison damage`. `7 (1d8 + 3) piercing damage` rolls the dice | `1d10 + STR piercing damage`. A `Hit` with no `Attack` or `Save` in the section |
+| `On hit` | A condition, with an escape DC if it has one: `Poisoned`, `Grappled (escape DC 14)` | A name that is not a condition. No `Attack` in the section |
+| `Save` | `Dexterity 14`. `Dexterity 14, half damage on a success`. `Dexterity 14, no damage on a success` | `DC 14 Dexterity`. `Save` with `Attack` in one section. `Save` with `Effect` in one section |
+| `Area` | `15-foot cone`. `30-foot line, 5 feet wide`. `20-foot-radius sphere`. `10-foot cube`. `15-foot emanation` | `cone 15 feet`. `20-foot cylinder`. No `Save` in the section |
+| `Target` | `Self`, `One creature`, `Up to 3 creatures` | `All allies` |
+| `Range` | `30 feet`. Use it with `Target` | `30/60 feet` |
+| `Effect` | `Gain 5 temporary hit points`. `Regain 10 hit points`. The number is a whole number. Without `Target` it applies to the user. Several `Effect` lines are allowed | Dice. Any other sentence |
 
-- **Passive:** needs `Requires` (`Carried`, `Equipped`, `Attuned` or `Equipped and attuned`) and `Effect` (`+N Armor Class` or `+N Speed`).
-- **Action, Bonus action, Reaction:** `Requires` is `Equipped`, `Attuned` or `Equipped and attuned`. `Carried` is not accepted here; omit `Requires` for an item that works from the pack. `Cost` is `1 charge` or more. `Target` is `Self`, `One creature` or `Up to N creatures`. `Effect` is `Gain N temporary hit points` or `Regain N hit points` with N a whole number.
-- **Potion or Consumable:** `Effect: Regain 2d4 + 2 hit points` is a healing roll. Dice in `Effect` work only on these two types.
-- Items do not take `Uses`. Give the item `Charges`.
+After `Attack`, every damage type in `Hit` rolls. After `Save`, only the first damage type rolls and the rest stays text.
 
-A charged item whose power the format cannot express still spends its charge. Leave out `Effect` and write the power as prose:
+`On hit` conditions: Blinded, Charmed, Deafened, Exhaustion, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious. The sheet offers to apply the condition after a hit.
+
+Write any other outcome (a condition on a failed save, forced movement, an ongoing effect) as prose in the section. It stays manual and the fields beside it still run.
+
+Three fields belong to one owner each and block everywhere else:
+
+| Field | Monster | Item | Feat |
+| --- | --- | --- | --- |
+| `Uses` | Accepted | Blocked | Blocked |
+| `Requires` | Blocked | Accepted | Blocked |
+| `Cost` | Blocked | Accepted | Blocked |
+
+## Monster fields
+
+| Field | Required | Accepted | Blocked |
+| --- | --- | --- | --- |
+| `Size` | Yes | `Tiny`, `Small`, `Medium`, `Large`, `Huge`, `Gargantuan`. It sets the token size | `Medium or Small` |
+| `Creature type` | Yes | Any text | |
+| `Alignment` | Yes | Any text | |
+| `Armor Class` | Yes | `15`. `15 (natural armor)` | `natural 15` |
+| `Hit Points` | Yes | `84`. `84 (8d10 + 40)`. The dice are recorded, not rolled | `8d10 + 40` |
+| `Speed` | Yes | `30 feet`. `30 feet, swim 30 feet`. `0 feet, fly 30 feet`. The walking speed comes first and runs; the rest is recorded as text | `fly 30 feet` |
+| Ability scores | Yes | The table below, or six lines such as `Strength: 17` | A missing score |
+| `Challenge` | Yes | `5 (1,800 XP)`. `1/4`. `0 (10 XP)`. It sets the proficiency bonus | `CR 5` |
+| `Proficiency bonus` | No | `+3`. Overrides the bonus from `Challenge` | `three` |
+| `Saving throws` | No | `Constitution +6, Wisdom +4`. Without a total, the total is the modifier plus the proficiency bonus | `Fortitude +6` |
+| `Skills` | No | `Perception +5, Stealth +4` | A name that is not an SRD skill |
+| `Senses` | No | `Darkvision 60 feet, Blindsight 30 feet, Tremorsense 60 feet, Truesight 120 feet`. These set what the token sees. Other parts, such as `Passive Perception 13` or a sense followed by a parenthesis, stay text | |
+| `Languages` | No | Any text. Manual | |
+| `Legendary actions` | No | `3` | `0` |
+| `Legendary resistance` | No | `3/Day` | `three per day` |
+
+A printed save or skill total that differs from the derived value is kept exact.
+
+The ability table needs all six columns. A cell is a score, with or without its modifier: `17` or `17 (+3)`.
 
 ```markdown
-# Lantern of Revealing
-
-- Type: Magic item
-- Id: lantern-of-revealing
-- Rarity: Uncommon
-- Charges: 3
-- Recharge: All charges at dawn
-
-## Action: Reveal
-
-- Cost: 1 charge
-
-For 1 minute, invisible creatures within 30 feet of the lantern are visible.
+| STR | DEX | CON | INT | WIS | CHA |
+| --- | --- | --- | --- | --- | --- |
+| 17 | 12 | 15 | 3 | 10 | 5 |
 ```
 
-`Cost` is automated (the action is blocked at 0 charges) and the prose is manual.
+Monsters have no field for resistances, immunities, vulnerabilities, condition immunities, initiative or gear. As bullets they stay text and raise a warning. Write them as prose in a `## Trait:` section.
 
-## Species
+## Monster sections
 
-- **Speed:** one number of feet: `30 feet`. Other movement modes are not accepted on this line. Put a swim, climb or fly speed in a `Trait` as prose.
-- **Darkvision:** a number of feet.
-- **Trait** fields: `Hit point maximum: +1 per level` (one trait only), `Spell`, `Skill proficiency`, `Feat`. Anything else in a trait is kept as text.
-- **Choice:** `Choose: 1`, optional `Spellcasting ability`, and `### Option:` children.
-
-## Spell
-
-- **Level:** `Cantrip` or `1` to `9`.
-- **Classes:** SRD spellcasting classes.
-- **Range:** `Self`, `Touch` or a number of feet.
-- One of `Attack` (`Ranged spell attack` or `Melee spell attack`, with `Damage: 1d10 fire`), `Save` or `Healing` (`2d8 + spellcasting modifier` or `1d4 + 4`).
-- **Save:** the ability with no DC: `Dexterity, half damage on a success`. The caster's save DC applies.
-- **Target:** `Self`, `One creature`, `Up to N creatures` or `Each creature in the area`.
-- **Higher levels:** `+1d8 damage per slot level above 2`. The die size must match `Damage` and the number must be the spell's level. Leveled spells only.
-- **Cantrip scaling:** `2d10 at level 5, 3d10 at level 11, 4d10 at level 17`. Cantrips only.
-
-## Feat
-
-- **Category:** `Origin`, `General`, `Fighting Style` or `Epic Boon`.
-- **Ability score increase:** `+1 Strength or Dexterity`.
-- **Passive** sections need an `Effect` in one of the forms the guide lists, such as `+2 to ranged weapon attack rolls` or `Advantage on Perception checks`.
+- **Trait:** prose only. A field inside a `Trait` does not run.
+- **Action, Bonus action, Reaction:** the action fields above, plus `Uses`.
+- **Legendary action:** the action fields above. The entry needs `Legendary actions: N` at the top or the file is blocked. Each legendary action spends one use.
+- **Uses:** `2/Day`, `Recharge 5-6`, `Recharge 6`, `Recharge after a Short or Long Rest` or `2/Rest`. `3 times` blocks. The sheet counts uses for two sections per monster; a third section's limit stays text.
+- **Multiattack:** write `## Action: Multiattack` with one sentence of prose in the form `The lurker makes two Bite attacks.` or `The lurker makes one Bite attack and two Claw attacks.` Each name must match another section of the entry. The review marks the sentence Manual, and the import records the listed attacks in order on the sheet. Any other wording, such as `The lurker makes two attacks.`, stays plain text.

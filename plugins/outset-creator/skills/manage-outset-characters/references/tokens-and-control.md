@@ -54,9 +54,9 @@ Use `relocate_actor_token` instead when you are moving a token the players can a
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "actorId": "npc-branna-fen",
-  "sceneId": "scene-market",
+  "sceneId": "<sceneId>",
   "entityId": "token-branna-fen",
   "operationId": "c2d9a1f4-6b3e-4f7a-8d15-0e9b7a4c3d21",
   "horizontalPosition": [18, -2],

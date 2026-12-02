@@ -218,7 +218,7 @@ Computed values at that point:
 | Action | Available at install | Notes |
 | --- | --- | --- |
 | advance_alarm | Yes | Input `steps` must be 1 to 3. At 5 a step of 2 fails validation because the result passes `max`, and nothing is written. At 6 the guard is false |
-| record_clue | Yes | Appends one row, so the call needs one new UUID in `rowIds`. The second input is optional and stores not recorded when omitted |
+| record_clue | Yes | Appends one row, so the call needs one new UUID v4 in `rowIds`. The second input is optional and stores not recorded when omitted |
 | share_clue | Yes, once a row exists | The `row` input takes the `rowId` of a current clue row |
 | pay_reward | No | Reasons at install: "Miller Odran's fate is not recorded" and "Smuggling ledger recovered is no but must equal yes". It becomes available after the fate is set to rescued and the ledger flag is true, and it disables itself by setting the paid flag |
 

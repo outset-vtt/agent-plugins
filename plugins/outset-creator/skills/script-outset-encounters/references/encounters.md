@@ -12,9 +12,11 @@
 | Object | Scope | Who sees it | MCP tools |
 | --- | --- | --- | --- |
 | Encounter preset | Campaign | DMs | `list_encounter_presets`, `upsert_encounter_preset`, `remove_encounter_preset` |
-| Encounter draft | One scene | DMs | `activate_encounter_preset` creates it. The DM finishes and begins it in the app |
+| Encounter draft | One scene | DMs | `activate_encounter_preset` creates it. The DM sets it up and begins it in the app |
 | Active encounter | One scene, at most one | Everyone, filtered by audience | `get_scene_encounter`, `advance_scene_encounter_turn`, `set_scene_encounter_entry_state`, `end_scene_encounter` |
 | Encounter archive | One scene | DMs | Created by `end_scene_encounter` |
+
+A scene build's `encounter` section and an adventure package's `encounterPresets` write ordinary presets of `scene-token` lines and create one draft each. They show in `list_encounter_presets`. Activate one again only for another run.
 
 ## Preset fields
 
@@ -66,8 +68,8 @@ Audience rules that change what players see:
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
-  "sceneId": "scn_road",
+  "campaignId": "<campaignId>",
+  "sceneId": "<sceneId>",
   "presetId": "goblin-ambush",
   "draftId": "goblin-ambush-session-4",
   "operationId": "0b9d4c52-6e0f-4f8a-8c3b-71a2f5d9e6c1"
@@ -79,7 +81,7 @@ Audience rules that change what players see:
 - The result is the draft: `revision` 1, `participants`, `initiative` rows in state `unresolved`, and a `readiness` object with `placement`, `initiative`, `review`, `orderedTurns` and `audience` flags. `placement`, `initiative` and `orderedTurns` are always `false` on a new draft.
 - Nothing starts. Players see no change. A `scene-token` participant keeps its token where it stands; other participants have no token yet.
 
-A draft is ready when the DM has opened it for setup in the app, every non-event participant has a valid placement, every initiative row has a score, no player answer is waiting for review, and every `owners` audience has an owner. No MCP tool opens a draft for setup, places its tokens, rolls or enters initiative, or reads a draft back. Tell the DM to open the Encounter panel, choose **Manage saved**, open the draft by name, place any tokens it asks for, resolve initiative and press **Begin**.
+A draft is ready when the DM has opened it for setup in the app, every non-event participant has a valid placement, every initiative row has a score, no player answer is waiting for review, and every `owners` audience has an owner. No MCP tool opens a draft for setup, places its tokens, rolls or enters initiative, or reads a draft back. Tell the DM to open the Encounter panel, choose **Manage saved**, pick the draft under **Encounter draft** (which opens it for setup), place any tokens it asks for, roll or enter each score and press **Begin**. **Manage saved** shows only while the scene has no Active encounter.
 
 `start_scene_encounter` takes `sceneId`, `draftId`, the draft's current `expectedRevision` and an `operationId`. It cannot begin a draft that only MCP has touched. Its failures:
 
@@ -107,8 +109,8 @@ Advance the turn:
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
-  "sceneId": "scn_road",
+  "campaignId": "<campaignId>",
+  "sceneId": "<sceneId>",
   "expectedRevision": 14,
   "operationId": "c7e2a9b4-1d35-4e6f-b8a0-93f4d2c1e5a6",
   "direction": "next"

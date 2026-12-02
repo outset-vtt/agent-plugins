@@ -132,7 +132,7 @@ DMs always read and manage every document. A player who lacks access cannot see 
 
 ```json
 {
-  "campaignId": "camp_8f2c",
+  "campaignId": "<campaignId>",
   "documentId": "3d6f0a52-7c1e-4b8a-9f43-2a1b5c7d9e10",
   "expectedUpdatedAt": "2026-12-02T15:04:05.000Z",
   "fileName": "the-salt-cellars.md",
@@ -149,15 +149,15 @@ DMs always read and manage every document. A player who lacks access cannot see 
 Both tools read one fence by `documentId` and `monsterKey`.
 
 - `install_adventure_compendium_monster` creates one persistent campaign monster from the fence. Calling it again for the same document and key returns the same monster. Needs `compendiums:read`, `monsters:read` and `monsters:write`.
-- `place_adventure_compendium_monster` puts a new token with its own sheet in a scene. It needs a fresh UUID `operationId`, the `sceneId`, and `horizontalPosition` as world `[x, z]`. `altitude` is height above the ground under the creature and defaults to 0. It also needs `scenes:write`. Check the returned placement `status`; `queued` and `running` are not finished, so poll `get_monster_operation` with the same `operationId` until `succeeded`, `failed` or `conflicted`.
+- `place_adventure_compendium_monster` puts a new token with its own sheet in a scene. It needs a fresh UUID v4 `operationId`, the `sceneId`, and `horizontalPosition` as world `[x, z]`. `altitude` is height above the ground under the creature and defaults to 0. It also needs `scenes:write`. Check the returned placement `status`; `queued` and `running` are not finished, so poll `get_monster_operation` with the same `operationId` until `succeeded`, `failed` or `conflicted`.
 
 ```json
 {
-  "campaignId": "camp_8f2c",
+  "campaignId": "<campaignId>",
   "documentId": "3d6f0a52-7c1e-4b8a-9f43-2a1b5c7d9e10",
   "monsterKey": "drowned-warden",
   "operationId": "b1e2c3d4-5f60-4a7b-8c9d-0e1f2a3b4c5d",
-  "sceneId": "flooded-cellar-1a2b3c4d",
+  "sceneId": "<sceneId>",
   "horizontalPosition": [6, 4]
 }
 ```
@@ -171,7 +171,7 @@ To place a full roster while preparing, use `monsterPlacements` in an adventure 
 | Bad request naming a directive | Nested or unclosed container | Fix the Markdown and send again with the same ids |
 | "Markdown files must be 2 MB or smaller" | File too large | Split into several documents by chapter |
 | "This compendium document changed" | `expectedUpdatedAt` is stale | Reload document and source, reapply your edit |
-| "This compendium creation identity is already in use" | `operationId` reused with different content | Replace the existing document, or use a new UUID for a truly new one |
+| "This compendium creation identity is already in use" | `operationId` reused with different content | Replace the existing document, or use a new UUID v4 for a new one |
 | "Choose at least one player for selected access" | `selectedMembers` with no ids | List members and pass their ids |
 | "This monster block is not actionable" | No fence has that `monsterKey`, or the fence has an error | Fix the fence and replace the document |
 | Install or place fails after the fence is found | The fence's `packId` or `entryId` is not installed in this campaign | Copy `packId` and the entry `id` from `list_monster_compendium_entries`, or have the DM install that rules content (see `use-outset-marketplace`) |

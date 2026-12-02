@@ -25,7 +25,7 @@ The asset must have the file named by `fileKey`.
 ## Enhance
 
 1. Call `estimate_asset_image_enhancement`. Show the estimate and get approval for a ceiling.
-2. Call `enhance_asset_image` with the same fields, a fresh UUID version 4 `submissionId` and the ceiling:
+2. Call `enhance_asset_image` with the same fields, a fresh UUID v4 `submissionId` and the ceiling:
 
 ```json
 {

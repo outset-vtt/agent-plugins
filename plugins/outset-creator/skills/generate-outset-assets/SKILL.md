@@ -1,19 +1,20 @@
 ---
 name: generate-outset-assets
-description: Generate, upload, review, fix and install personal Outset assets through MCP. Use for "generate a monster model", "make a prop", "create music or a sound effect", "make a Handout", "animate this image", "upload my GLB", "fix the thumbnail", "add it to my campaign". Not for placing assets in scenes (build-outset-scenes), monster sheets (manage-outset-monsters) or selling (use-outset-marketplace).
+description: Generate, upload, review, fix and install Outset assets. Use for "generate a monster model", "make a prop", "make music or a sound effect", "make a Handout", "animate this image", "upload my GLB", "add it to my campaign". Not for placing assets in scenes (build-outset-scenes), terrain kits (create-outset-terrain-kits), monster sheets (manage-outset-monsters) or selling (use-outset-marketplace).
 ---
 
 # Generate Outset assets
 
-Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign. Generation needs no campaign.
+Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign.
 
 ## Before you start
 
 - Tools: see the table. The main path uses its first three rows.
-- OAuth scopes: `assets:read` for reads and previews, `assets:generate` for estimates, paid generation and model-front approval, `assets:write` for edits, uploads and installation. Add `monsters:read` when an item binds monster stats.
+- Scopes: `assets:read` for reads and previews, `assets:generate` for estimates, paid generation and model-front approval, `assets:write` for edits, uploads and installation. Add `monsters:read` when an item binds monster stats.
+- Generating needs no campaign. Adding an asset to one needs membership in it.
 - If the Outset tools are missing, read the `use-outset` skill.
-- Credit amounts are integers in credit micros (millionths of a credit). Every estimate returns `reservationCreditMicros`; an approved ceiling (`maxEstimatedCreditMicros`) must be at or above it. The expected cost is `expectedCreditMicros` in a batch estimate and `estimatedCreditMicros` in every other estimate.
-- Every `submissionId` is a fresh UUID version 4.
+
+Credit amounts are integers in credit micros: 1 credit is 1,000,000 credit micros. Every estimate returns `reservationCreditMicros`; an approved ceiling (`maxEstimatedCreditMicros`) must be at or above it. The expected cost is `expectedCreditMicros` in a batch estimate and `estimatedCreditMicros` in every other estimate. Every `submissionId` is a fresh UUID v4.
 
 ## Which tool for which job
 
@@ -35,7 +36,7 @@ Create reusable personal assets in the user's Outset library (3D characters, mon
 3. Give each item an `itemKey` (1 to 80 letters, digits, `.`, `_`, `-`), such as `monster.marsh-goblin`. Estimates, polling, review and retry address the item by this key.
 4. Write the `prompt` for a reusable subject: build and body proportions, materials, silhouette, style.
 5. For audio kinds only: `durationSeconds` is 3 to 600 for `music` and 0.5 to 30 for `atmosphere` and `sfx`; `promptInfluence` does not apply to `music`; `atmosphere` and `sfx` prompts are limited to 450 characters.
-6. To give a monster built-in SRD 5.2.1 stats, set `monsterStatBlock` to `{ "stableSrdId": "<id>" }`. Find the id with `list_monster_compendium_entries` on any of the user's campaigns with `packId: "dnd-srd-5-2-1-monsters"`: each entry's `id` is a `stableSrdId` (for example `bugbear-warrior`). No tool lists these ids without a campaign; then try the SRD name in lowercase with hyphens and let the free estimate confirm or reject it. The `packId` and `entryId` form is rejected here, so homebrew stats cannot be bound. Omit the field for a visual with no stats.
+6. To give a monster built-in SRD 5.2.1 stats, set `monsterStatBlock` to `{ "stableSrdId": "<id>" }`. Find the id with `list_monster_compendium_entries` on any of the user's campaigns with `packId: "dnd-srd-5-2-1-monsters"`: each entry's `id` is a `stableSrdId`. With no campaign, try the SRD name in lowercase with hyphens; the free estimate confirms or rejects it. The `packId` and `entryId` form is rejected here, so homebrew stats cannot be bound. Omit the field for a visual with no stats.
 7. A batch holds 1 to 25 items.
 
 ## Estimate, approve, submit
@@ -71,11 +72,11 @@ Create reusable personal assets in the user's Outset library (3D characters, mon
 
 ## Poll and review
 
-Call `get_asset_generation_batch` with the returned `id` as `batchId`. Read every item's status.
+Call `get_asset_generation_batch` with the returned `id` as `batchId`.
 
 - Batch `queued` and `running` are not finished. `completed`, `completed_with_errors` and `failed` are terminal.
 - Item `queued` and `generating` are in progress. `ready` is success and carries `libraryItemId`. `failed` carries `error`.
-- Item `reviewing` means a character or monster model is built and paid for and waits for a free facing check. The batch stays `running` until you approve it. Do not retry it. Props and audio skip this step.
+- Item `reviewing` means a character or monster model is built and paid for and waits for a free facing check. The batch stays `running` until you approve it. Do not retry it.
 
 For each `reviewing` item:
 
@@ -94,10 +95,14 @@ For each `reviewing` item:
 
 1. Resolve the campaign id with `list_campaign_scenes` (scope `scenes:read`). The user must be a member of the campaign.
 2. Call `add_asset_to_campaign` with a `submissionId`, the `libraryItemId` and the `campaignId`.
-3. Poll `get_asset_installation` with the returned `id` as `installationId` until `status` is `ready` or `failed`. Show any `warnings`, for example a monster whose stats the campaign rules cannot run. A ready installation carries `targetCollectionItemId`, the id of the campaign copy.
+3. Poll `get_asset_installation` with the returned `id` as `installationId` until `status` is `ready` or `failed`. Show any `warnings`. A ready installation carries `targetCollectionItemId`, the id of the campaign copy.
 
-The copy is independent: later edits to the personal asset do not change it. An asset with a pending model-front review is rejected. Handouts are rejected; the user adds one in Creator Studio, My assets, **Add to Handouts**. If the installation is `failed`, call `add_asset_to_campaign` again; do not regenerate. Placing the copy on a map belongs to `build-outset-scenes`.
+Models, audio and uploaded maps are accepted. Handouts and illustrations are rejected, as is a model with a pending front review; the user adds a Handout in Creator Studio, My assets, **Add to Handouts**. The copy is independent of the personal asset. If the installation is `failed`, call `add_asset_to_campaign` again; do not regenerate.
+
+The copy then appears in `list_scene_build_inputs` for the user who added it; audio carries the tag `audio` and its kind, such as `sfx`. Placing it on a map is `build-outset-scenes`. Sound cues are `script-outset-encounters`.
 
 ## Finish
 
-Re-read `get_asset_generation_batch` for every batch and `get_asset_installation` for every installation. Report batch ids and terminal statuses, each ready `libraryItemId`, failed item keys with errors, items still waiting for review, the approved ceiling, and which campaigns received copies with each `targetCollectionItemId`.
+**Verify.** Re-read `get_asset_generation_batch` for every batch and `get_asset_installation` for every installation.
+
+**Report.** Batch ids and terminal statuses, each ready `libraryItemId`, failed item keys with errors, items still waiting for review, the approved ceiling, and which campaigns received copies with each `targetCollectionItemId`.

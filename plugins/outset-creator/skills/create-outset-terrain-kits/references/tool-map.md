@@ -1,6 +1,6 @@
 # Terrain kit tool map
 
-Every terrain creator tool, grouped by job. "Paid" tools need an approved estimate and a `maxEstimatedCreditMicros` ceiling, except `approve_terrain_references`, which takes no ceiling: show an estimate from `estimate_terrain_generation` first.
+Every terrain creator tool, grouped by job. "Paid" tools need an approved estimate and a `maxEstimatedCreditMicros` ceiling, except `approve_terrain_references`, which takes no ceiling: show the "3D asset generation" entry of `estimate_terrain_generation` first.
 
 ## Contents
 

@@ -87,12 +87,12 @@ Compare lighting options in one call with `lightingVariants`. Nothing is saved.
 
 ```json
 { "request": {
-  "target": { "kind": "scene", "campaignId": "cmp_41c2", "sceneId": "scn_chapel", "expectedRevision": "rev_59" },
+  "target": { "kind": "scene", "campaignId": "<campaignId>", "sceneId": "<sceneId>", "expectedRevision": "<revision>" },
   "views": ["overview"], "overlays": ["lights"],
   "lightingVariants": [
     { "key": "current", "lights": [] },
     { "key": "warm-key", "visualFill": { "color": "#2a3550", "intensity": 0.25 },
-      "lights": [ { "entityId": "ent_brazier_n", "patch": { "intensity": 1.6, "castShadow": true } } ] }
+      "lights": [ { "entityId": "<brazier entityId>", "patch": { "intensity": 1.6, "castShadow": true } } ] }
   ] } }
 ```
 

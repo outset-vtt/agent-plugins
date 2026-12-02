@@ -40,16 +40,16 @@ To confirm grounding, run `inspect_scene` with a `low` view focused on the creat
 Use `project_scene_coordinate` to convert between image pixels, `mapUv` and world; map rotation and scale are easy to get wrong by hand. It needs a map entity already in the scene.
 
 ```json
-{ "campaignId": "cmp_41c2", "sceneId": "scn_chapel",
-  "projection": { "kind": "pixelToWorld", "mapEntityId": "ent_map_1",
+{ "campaignId": "<campaignId>", "sceneId": "<sceneId>",
+  "projection": { "kind": "pixelToWorld", "mapEntityId": "<map entityId>",
     "pixel": [1600, 900], "imageSize": { "width": 3200, "height": 1800 } } }
 ```
 
 Other `projection` shapes:
 
 ```json
-{ "kind": "mapUvToWorld", "mapEntityId": "ent_map_1", "mapUv": [0.25, 0.75] }
-{ "kind": "worldToMapUv", "mapEntityId": "ent_map_1", "worldPoint": [-6.5, 3.25] }
+{ "kind": "mapUvToWorld", "mapEntityId": "<map entityId>", "mapUv": [0.25, 0.75] }
+{ "kind": "worldToMapUv", "mapEntityId": "<map entityId>", "worldPoint": [-6.5, 3.25] }
 { "kind": "worldToGrid", "worldPoint": [-6.5, 3.25] }
 ```
 
@@ -60,7 +60,7 @@ Other `projection` shapes:
 Image bytes never travel in a tool call.
 
 1. Read the file's pixel size, exact byte length and lowercase hex SHA-256. Limit: 7,340,032 bytes; PNG, JPEG, WebP or GIF.
-2. `begin_map_upload` with a fresh UUID `operationId`, `fileName`, `mimeType`, `byteLength`, `sha256`, and optionally `name`, `naturalWidth` and `naturalHeight` (the pixel size).
+2. `begin_map_upload` with a fresh UUID v4 `operationId`, `fileName`, `mimeType`, `byteLength`, `sha256`, and optionally `name`, `naturalWidth` and `naturalHeight` (the pixel size).
 3. Send the raw bytes with the returned `method` (`PUT`) to `uploadUrl` with the returned `headers`, before `expiresAt`. The URL is a short-lived credential: do not print it or save it.
 4. `complete_map_upload` with `uploadId`. It returns a `draftId`.
 5. `finalize_map_import` with `draftId`, `name`, `widthUnits` and `heightUnits`. These two are the map's placed width and depth in world units, up to 200 each; without them a map is 30 by 20. Keep the image's aspect ratio. When the user gives the printed grid's pixels per square, use `naturalWidth / pixelsPerSquare` and `naturalHeight / pixelsPerSquare`: each printed square is then one world unit, which is one grid square at the default spacing. The result's `item.id` is the map's `libraryItemId`.
@@ -81,7 +81,7 @@ Finalizing stores no physical scale, and a build does not copy the optional `gri
 
 The finalized map is a personal asset. A build places only campaign Collection items, so add it to the campaign first.
 
-1. `add_asset_to_campaign` with a fresh UUID `submissionId`, the `libraryItemId` and the `campaignId`. For an older personal map, `resolve_prepared_map` returns its `libraryItemId`.
+1. `add_asset_to_campaign` with a fresh UUID v4 `submissionId`, the `libraryItemId` and the `campaignId`. For an older personal map, `resolve_prepared_map` returns its `libraryItemId`.
 2. Poll `get_asset_installation` with the returned `id` until `status` is `ready` or `failed`. Keep `targetCollectionItemId`. The map now also appears in `list_scene_build_inputs` as a `terrain` item.
 3. Preview a blueprint that places it and sets the grid. This map is 2800 by 2100 pixels with 70 pixels per printed square, finalized at 40 by 30, at 5 feet per square:
 
@@ -89,7 +89,7 @@ The finalized map is a personal asset. A build places only campaign Collection i
 {
   "version": 2,
   "coordinateSpace": "world-v1",
-  "target": { "kind": "new", "campaignId": "cmp_41c2", "label": "Goblin Cave" },
+  "target": { "kind": "new", "campaignId": "<campaignId>", "label": "Goblin Cave" },
   "assets": [ { "key": "asset.cave-map", "source": { "kind": "collection", "collectionItemId": "<targetCollectionItemId>" } } ],
   "entities": { "create": [ { "key": "terrain.cave-map", "assetKey": "asset.cave-map",
     "patch": { "worldPosition": [0, 0, 0],
@@ -139,10 +139,8 @@ A map cannot be projected until it is in the scene. When you do not know its pix
 `inspect_scene_navigation` explains whether an existing creature can walk to a point in a saved scene. It does not accept a pending build.
 
 ```json
-{ "campaignId": "cmp_41c2", "sceneId": "scn_chapel", "expectedRevision": "rev_59",
-  "entityId": "ent_ghoul_a", "worldTarget": [7.5, 0, 2], "targetElevationLevel": 0 }
+{ "campaignId": "<campaignId>", "sceneId": "<sceneId>", "expectedRevision": "<revision>",
+  "entityId": "<ghoul entityId>", "worldTarget": [7.5, 0, 2], "targetElevationLevel": 0 }
 ```
 
 Read `status` (`reachable`, `partial`, `blocked`), `route`, `clearance`, `directPathPropIds`, `directPathBarrierIds` and `propsPreventRequestedRoute`. That last flag is true only when removing ordinary prop collision would restore the route. A prop on the straight line does not prove there is no way around. The check ignores encounter movement budgets and flight.
-
-Set `blocksMovement` to false on small decorative props unless they are meant to be obstacles.

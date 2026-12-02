@@ -1,6 +1,6 @@
 # Blueprint patterns
 
-Read this when writing a `SceneBuildBlueprintV2`. Load the strict schema first with `get_authoring_payload_schema` and `contract: "sceneBlueprint"`. Replace the ids below with ids you read from the server.
+Read this when writing a `SceneBuildBlueprintV2`. Load the strict schema first with `get_authoring_payload_schema` and `contract: "sceneBlueprint"`. Placeholders in angle brackets stand for ids you read from the server.
 
 ## Contents
 
@@ -66,10 +66,10 @@ A chamber with a ready brazier, a generated altar, one hostile monster, a sight 
 {
   "version": 2,
   "coordinateSpace": "world-v1",
-  "target": { "kind": "new", "campaignId": "cmp_41c2", "label": "Drowned Chapel" },
+  "target": { "kind": "new", "campaignId": "<campaignId>", "label": "Drowned Chapel" },
   "assets": [
-    { "key": "asset.brazier", "source": { "kind": "collection", "collectionItemId": "col_brazier_7" } },
-    { "key": "asset.ghoul", "source": { "kind": "collection", "collectionItemId": "col_ghoul_2" } },
+    { "key": "asset.brazier", "source": { "kind": "collection", "collectionItemId": "<brazier collectionItemId>" } },
+    { "key": "asset.ghoul", "source": { "kind": "collection", "collectionItemId": "<ghoul collectionItemId>" } },
     { "key": "asset.altar", "source": { "kind": "generate", "generationKind": "prop",
         "prompt": "Low stone altar, cracked slab top, barnacles and green tarnish, readable from above" } }
   ],
@@ -93,11 +93,13 @@ A chamber with a ready brazier, a generated altar, one hostile monster, a sight 
   "blockers": { "upsert": [ { "key": "blocker.north-wall", "worldStart": [-4, -5], "worldEnd": [4, -5], "elevationLevel": 0 } ] },
   "environment": { "ambientLightMode": "dark", "weatherPreset": "fog", "timeOfDayMinutes": 1320 },
   "encounter": { "mode": "manual", "entries": [
-    { "key": "encounter.ghoul", "name": "Ghoul", "placementKeys": ["monster.ghoul-a"], "visibility": "dm" } ] }
+    { "key": "encounter.ghoul", "name": "Ghoul", "placementKeys": ["monster.ghoul-a"], "visibility": "everyone" } ] }
 }
 ```
 
-The server creates the token's own monster sheet. Do not supply a sheet id. A new scene with no rally point gets one automatically; move it with an `entities.update` on the marker tagged `rally-point`.
+The server creates the token's own monster sheet. Do not supply a sheet id.
+
+The `encounter` section saves a campaign encounter preset named "<label> encounter" and a draft of it in the scene. Nothing starts and players see no change. `mode` is `manual` (the DM types each score) or `numeric-roll`. An entry's `visibility` is applied to its tokens when the encounter begins: `dm` hides them from players and `everyone` reveals them, whatever the entity patch said. No tool can begin the draft; the DM does that in the app. `script-outset-encounters` has the exact steps and the live tools. A new scene with no rally point gets one automatically; move it with an `entities.update` on the marker tagged `rally-point`.
 
 ## Existing-scene merge
 
@@ -107,11 +109,11 @@ Read `get_scene` first. Use its `revision` and its entity, blocker and encounter
 {
   "version": 2,
   "coordinateSpace": "world-v1",
-  "target": { "kind": "existing", "campaignId": "cmp_41c2", "sceneId": "scn_chapel", "baseRevision": "rev_58" },
+  "target": { "kind": "existing", "campaignId": "<campaignId>", "sceneId": "<sceneId>", "baseRevision": "<revision>" },
   "entities": {
-    "update": [ { "entityId": "ent_brazier_n", "patch": { "name": "Cold Brazier",
+    "update": [ { "entityId": "<brazier entityId>", "patch": { "name": "Cold Brazier",
       "light": { "enabled": false, "color": "#ff9a4d", "intensity": 1.2, "brightRangeFeet": 20, "dimRangeFeet": 40 } } } ],
-    "remove": ["ent_rubble_3"]
+    "remove": ["<rubble entityId>"]
   }
 }
 ```
@@ -150,8 +152,8 @@ A `light` belongs to an entity. Required: `enabled`, `color` (`#rrggbb`), `inten
 
 A locked entity cannot be dragged on the map. Its interactions still work.
 
-- Terrain entities and modular pieces created by a build are locked. Nothing to do.
-- Props are created unlocked, and no tool locks them or reports the lock. Decide which should stay unlocked: anything a player or the DM picks up, opens, moves or carries during play, such as a chest, a lever, a removable relic or a door leaf. A fixed altar is locked while the relic on it stays unlocked.
+- Terrain entities created by a build are locked: uploaded 2D maps and modular pieces. Nothing to do.
+- Props and creatures are created unlocked, and no tool sets the lock. Decide which should stay unlocked: anything a player or the DM picks up, opens, moves or carries during play, such as a chest, a lever, a removable relic or a door leaf. A fixed altar is locked while the relic on it stays unlocked.
 - Give the DM that list. In the app the DM uses **Lock all props** for the scene, then turns off **Lock on map** on each exception.
 
 ## Scene settings and order
@@ -159,7 +161,7 @@ A locked entity cannot be dragged on the map. Its interactions still work.
 These are not blueprint fields. Load `contract: "sceneSettings"`, then:
 
 ```json
-{ "campaignId": "cmp_41c2", "sceneId": "scn_chapel",
+{ "campaignId": "<campaignId>", "sceneId": "<sceneId>",
   "settings": { "label": "Drowned Chapel", "cameraMode": "tactical", "gridVisible": true,
     "fixedEnvironment": { "timeOfDayMinutes": 1320, "weatherPreset": "fog" } } }
 ```
@@ -169,7 +171,7 @@ These are not blueprint fields. Load `contract: "sceneSettings"`, then:
 `update_campaign_scene_layout` replaces the scene menu order. Send `layoutRevision` from `list_campaign_scenes` and the full `items` list. A group entry without `groupId` creates a group. Scenes you leave out follow at the end, but groups you leave out are deleted, so resend every group you want to keep.
 
 ```json
-{ "campaignId": "cmp_41c2", "layoutRevision": "lay_12",
-  "items": [ { "sceneId": "scn_village" },
-    { "group": { "label": "Chapel" }, "sceneIds": ["scn_chapel", "scn_crypt"] } ] }
+{ "campaignId": "<campaignId>", "layoutRevision": "<layoutRevision>",
+  "items": [ { "sceneId": "<village sceneId>" },
+    { "group": { "label": "Chapel" }, "sceneIds": ["<chapel sceneId>", "<crypt sceneId>"] } ] }
 ```

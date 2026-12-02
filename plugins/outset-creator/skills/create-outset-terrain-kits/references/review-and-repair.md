@@ -47,7 +47,7 @@ Components with `method` `generated-model` produce a reference image first. For 
 
 Check each reference for geometry before style: correct footprint, straight constant-thickness walls, thin wall-free floors, freestanding dressing with no surrounding scenery. A reference with the wrong shape produces a model that fails validation or does not join its neighbors.
 
-Approving a reference starts its paid 3D model, and the call takes no ceiling. In the guided flow and after `regenerate_terrain_reference`, the estimate the user approved earlier covered the reference image only. Before approving, call `estimate_terrain_generation` with the items' `pieceDraftId` values and show it as the upper bound: it prices a new reference plus a model for every generated-model component of those pieces. When the batch came from `generate_terrain_pieces` or `regenerate_terrain_models` with `reviewReferences: true`, that call's estimate already included the models.
+Approving a reference starts its paid 3D model, and the call takes no ceiling. In the guided flow and after `regenerate_terrain_reference`, the estimate the user approved earlier covered the reference image only. Before approving, call `estimate_terrain_generation` with the items' `pieceDraftId` values. In its `components` list, the entry labelled "3D asset generation" is the model cost for every generated-model component of those pieces; divide it by their number for the cost of one model. Show that figure. The reference entry in the same list prices images that are already paid. When the batch came from `generate_terrain_pieces` or `regenerate_terrain_models` with `reviewReferences: true`, that call's estimate already included the models.
 
 ## Rendering previews
 

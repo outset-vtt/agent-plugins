@@ -37,10 +37,10 @@ Players receive the object's `name`, `description` and available actions, and on
 A target is one of:
 
 ```text
-{ "kind": "prop", "entityId": "prop-chest" }
-{ "kind": "creature", "entityId": "npc-warden" }
+{ "kind": "prop", "entityId": "<chest entityId>" }
+{ "kind": "creature", "entityId": "<warden entityId>" }
 { "kind": "rasterDoor", "doorId": "<door id>" }
-{ "kind": "modularTerrain", "entityId": "terrain-gatehouse", "interactionId": "portcullis" }
+{ "kind": "modularTerrain", "entityId": "<gatehouse entityId>", "interactionId": "portcullis" }
 ```
 
 Copy targets from `list_entity_interactions`. Inside a condition or effect, add `sceneId` to a target to reach an object in another scene of the campaign.
@@ -82,7 +82,7 @@ Offer several actions for alternative ways in (use the key, or pick the lock wit
    - Omit `state` and `locked` to keep the live values. Setting them is a declaration: no action runs and no loot is revealed.
    - Put every object that refers to another into the same batch so links validate together.
 4. `preview_entity_interactions`. Show the user the before and after for each object.
-5. `save_entity_interactions` with a new UUID `operationId`, the `previewHash`, and the identical `payload`. After an uncertain response, retry the identical request.
+5. `save_entity_interactions` with a new UUID v4 `operationId`, the `previewHash`, and the identical `payload`. After an uncertain response, retry the identical request.
 6. `get_entity_interaction` again for the new revisions.
 
 ## Worked example
@@ -96,7 +96,7 @@ A locked chest. The key unlocks it and is kept. Opening it makes its loot reacha
   "payload": {
     "items": [
       {
-        "target": { "kind": "prop", "entityId": "prop-chest" },
+        "target": { "kind": "prop", "entityId": "<chest entityId>" },
         "expectedRevision": null,
         "locked": true,
         "definition": {
@@ -170,7 +170,7 @@ For a lever that opens a distant gate, give the lever's action a state effect wh
 {
   "campaignId": "<campaignId>",
   "sceneId": "<crypt sceneId>",
-  "target": { "kind": "prop", "entityId": "prop-chest" },
+  "target": { "kind": "prop", "entityId": "<chest entityId>" },
   "operationId": "3f8a6d1c-7b24-4e90-a5c3-9d0e2f4b6a78",
   "expectedRevision": "<revision from get_entity_interaction>",
   "patch": { "locked": false, "state": "open" }

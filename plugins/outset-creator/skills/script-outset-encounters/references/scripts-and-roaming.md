@@ -26,9 +26,9 @@ An encounter script is a private phase chart for one scene: named phases, the ph
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "id": "ambush-script",
-  "sceneId": "scn_road",
+  "sceneId": "<sceneId>",
   "name": "Goblin ambush phases",
   "initialPhaseId": "ambush",
   "phases": [
@@ -45,7 +45,7 @@ An encounter script is a private phase chart for one scene: named phases, the ph
       "nextPhaseIds": ["rout"],
       "hooks": {
         "reinforcements": [
-          { "kind": "encounterPreset", "presetId": "wolf-riders", "targetSceneId": "scn_road" }
+          { "kind": "encounterPreset", "presetId": "wolf-riders", "targetSceneId": "<sceneId>" }
         ],
         "namedEventIds": ["horn-sounds"]
       }
@@ -66,7 +66,7 @@ Creating the same id with identical content returns the existing script; differe
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "scriptId": "ambush-script",
   "operationId": "5a1f0c3e-8b27-4d94-a6e1-0c9b7f2d3e48",
   "expectedScriptRevision": 1,
@@ -87,10 +87,10 @@ A roaming actor is a persistent character or NPC with a private record of where 
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
-  "actorSheetId": "act_merchant_vessa",
-  "sceneId": "scn_market",
-  "entityId": "ent_vessa",
+  "campaignId": "<campaignId>",
+  "actorSheetId": "<Vessa actorSheetId>",
+  "sceneId": "<sceneId>",
+  "entityId": "token-vessa",
   "operationId": "9d3b6e1a-4c70-4f25-b1d8-6a5e0f7c2b93",
   "expectedActorRevision": "4b1f0e9c7a6d5c3b2a1908f7e6d5c4b3a2910f8e7d6c5b4a39281f0e9d8c7b6a",
   "expectedStateRevision": 0,

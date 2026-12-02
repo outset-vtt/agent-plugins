@@ -35,14 +35,14 @@ Read the footprints before you design. Do not infer a piece from its name. If th
 
 ```json
 {
-  "target": { "kind": "new", "campaignId": "cmp_41c2", "label": "Drowned Chapel" },
-  "collectionItemIds": ["col_floor_1x1", "col_floor_2x2", "col_floor_4x2", "col_wall_1", "col_wall_2", "col_wall_4", "col_corner", "col_door_wood"],
+  "target": { "kind": "new", "campaignId": "<campaignId>", "label": "Drowned Chapel" },
+  "collectionItemIds": ["<floor 1x1 id>", "<floor 2x2 id>", "<floor 4x2 id>", "<wall 1 id>", "<wall 2 id>", "<wall 4 id>", "<corner id>", "<door id>"],
   "rooms": [
     { "key": "room.nave", "x": 0, "z": 0, "width": 6, "depth": 4 },
     { "key": "room.passage", "x": 6, "z": 1, "width": 3, "depth": 2 }
   ],
   "openings": [
-    { "key": "door.north", "start": [2, 0], "end": [3, 0], "collectionItemId": "col_door_wood" }
+    { "key": "door.north", "start": [2, 0], "end": [3, 0], "collectionItemId": "<door id>" }
   ],
   "elevationLevel": 0
 }

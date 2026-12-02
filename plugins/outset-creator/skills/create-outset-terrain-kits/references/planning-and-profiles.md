@@ -81,6 +81,6 @@ The kit has three masters: `grass-master`, `path-master`, `road-master`. Approve
 
 1. `estimate_terrain_guided_artifact` for the `mock-scene`.
 2. `estimate_terrain_guided_approval` before each approval, for the work that approval starts. Approving the masters starts the 2D references for generated-model components, and that estimate covers those references only.
-3. `estimate_terrain_generation` for selected pieces. It prices a reference plus a model for each generated-model component, so it also bounds the model work that `approve_terrain_references` starts. It is refused until the masters are approved.
+3. `estimate_terrain_generation` for selected pieces. It prices a reference and a model for each generated-model component as separate `components` entries, so its "3D asset generation" entry is the cost of the model work that `approve_terrain_references` starts. It is refused until the masters are approved.
 
-Tell the user up front that a kit is paid in several steps and that no total is fixed in advance. Shared-surface components estimate at zero; the guided images and generated models carry the cost.
+Tell the user up front that a kit is paid in several steps, each with its own estimate. Shared-surface components estimate at zero; the guided images and generated models carry the cost.

@@ -6,7 +6,7 @@ A briefing is a short video only DMs can watch. A campaign has at most one overv
 
 ## Set a briefing
 
-1. Upload the video as a personal Handout. Call `prepare_creator_asset_upload` (scope `assets:write`) with a fresh UUID `submissionId`, the file's `fileName`, `mimeType`, exact `byteLength` and lowercase hex `sha256`, and this target:
+1. Upload the video as a personal Handout. Call `prepare_creator_asset_upload` (scope `assets:write`) with a fresh UUID v4 `submissionId`, the file's `fileName`, `mimeType`, exact `byteLength` and lowercase hex `sha256`, and this target:
 
 ```json
 { "kind": "handout", "title": "Running the goblin cave", "category": "cinematics", "playback": "once" }
@@ -18,8 +18,8 @@ A briefing is a short video only DMs can watch. A campaign has at most one overv
 
 ```json
 {
-  "campaignId": "camp_8f2c",
-  "target": { "kind": "scene", "sceneId": "flooded-cellar-1a2b3c4d" },
+  "campaignId": "<campaignId>",
+  "target": { "kind": "scene", "sceneId": "<sceneId>" },
   "briefing": {
     "title": "Running the flooded cellar",
     "summary": "Where the warden waits and how the water rises.",

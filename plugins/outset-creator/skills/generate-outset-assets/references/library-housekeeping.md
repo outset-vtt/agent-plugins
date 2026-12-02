@@ -25,7 +25,7 @@ Edits that take a `submissionId` are safe to repeat with the same id and input a
 
 | Tool | Input | Effect |
 | --- | --- | --- |
-| `rename_asset` | `libraryItemId`, `expectedCurrentRevisionId`, UUID `submissionId`, `name` (1 to 120 characters) | New version with the new name. Model, thumbnail, facing and stats are kept. |
+| `rename_asset` | `libraryItemId`, `expectedCurrentRevisionId`, UUID v4 `submissionId`, `name` (1 to 120 characters) | New version with the new name. Model, thumbnail, facing and stats are kept. |
 | `archive_asset` | `libraryItemId` | Hides the asset from the default library list. Campaign copies and listings remain. |
 | `unarchive_asset` | `libraryItemId` | Shows it again. |
 
@@ -47,7 +47,7 @@ Use the alignment pair when you need to see the model, set where it touches the 
    - `physicalScale`: omit to keep the current size, `null` to return to the default fit, or a measurement. `kind` is `body` for creatures and `object` for props; the other pairing is rejected. `referenceLength` is a length measured on the model in its own units (a creature's standing body height without weapons or base, or a meaningful prop dimension). `targetFeet` is that same length in feet. The model is scaled uniformly; the creature's tactical size on the grid is not changed.
 4. Call `preview_asset_model_alignment` with the candidate. It returns current and proposed rows side by side, plus `artifactId`.
 5. Look at the picture. The numbers describe geometry; they do not tell you which points are feet or which side is the face. Check that the feet touch the ground line and note anything reported below ground.
-6. Call `apply_asset_model_alignment` with the same `libraryItemId`, `expectedCurrentRevisionId` and `alignment`, the returned `artifactId` and a fresh UUID `submissionId`:
+6. Call `apply_asset_model_alignment` with the same `libraryItemId`, `expectedCurrentRevisionId` and `alignment`, the returned `artifactId` and a fresh UUID v4 `submissionId`:
 
 ```json
 {
@@ -73,7 +73,7 @@ Alignment does not rotate tokens already on a map and does not redraw the thumbn
 
 When an asset is used as a light source in a scene, the light is drawn from an anchor point on the model. The default is just above the top center. Move it for a lantern on a pole, a brazier bowl or a glowing eye.
 
-Call `set_asset_light_anchor` with `libraryItemId`, `expectedCurrentRevisionId`, a UUID `submissionId` and `anchor`:
+Call `set_asset_light_anchor` with `libraryItemId`, `expectedCurrentRevisionId`, a UUID v4 `submissionId` and `anchor`:
 
 - `[x, y, z]` as fractions of the fitted model's bounds, each from -2 to 3. `[0.5, 1.05, 0.5]` is the default position; `[0.5, 0.5, 0.5]` is the center of the model.
 - `null` to remove the saved anchor and return to the default.
@@ -84,7 +84,7 @@ It works on a ready prop, terrain, monster or character with a 3D model. The res
 
 `list_asset_history` returns every saved version of one asset: `id`, `revisionNumber`, `reason`, `createdAt`, and `current: true` on the live one.
 
-To go back, call `restore_asset_version` with `libraryItemId`, the chosen version `id` as `revisionId`, the live version as `expectedCurrentRevisionId`, and a fresh UUID `submissionId`. Restoring copies the old version forward as a new version. Nothing is deleted, so a restore can itself be undone.
+To go back, call `restore_asset_version` with `libraryItemId`, the chosen version `id` as `revisionId`, the live version as `expectedCurrentRevisionId`, and a fresh UUID v4 `submissionId`. Restoring copies the old version forward as a new version. Nothing is deleted, so a restore can itself be undone.
 
 To restore only an image file inside an asset, use `restore_asset_image_revision` in [image enhancement](image-enhancement.md).
 
@@ -96,7 +96,7 @@ A personal monster with bound stats records the rules it was made for. When Outs
    - `impact: "presentation"`: displayed values change.
    - `impact: "behavior"`: displayed stats are the same but actions or features work differently in play.
 2. Show the changes to the user.
-3. On approval, call `apply_asset_rules_update` with `libraryItemId`, the `updateToken` and a fresh UUID `submissionId`. It saves a new version.
+3. On approval, call `apply_asset_rules_update` with `libraryItemId`, the `updateToken` and a fresh UUID v4 `submissionId`. It saves a new version.
 
 The preview is rejected when the asset is not a monster with stats, when it already works with current rules, or when no update is available. A token is rejected once the asset or the rules changed; preview again.
 

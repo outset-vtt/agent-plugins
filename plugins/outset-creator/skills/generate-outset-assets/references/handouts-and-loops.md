@@ -19,7 +19,7 @@ A Handout is a personal asset of type `handout`. It is never placed on a map. Ge
 2. Choose `output`: `image` for a still, `animated` for a still that is then animated into a loop. Choose `category`: `artwork`, `maps-clues`, `characters`, `cinematics` or `other`.
 3. Call `estimate_handout_generation`. For `animated` the estimate covers the image and the animation.
 4. Show the prompt, estimate and reservation. Get approval for a ceiling.
-5. Call `generate_handout` with the same fields, a fresh UUID version 4 `submissionId` and the ceiling:
+5. Call `generate_handout` with the same fields, a fresh UUID v4 `submissionId` and the ceiling:
 
 ```json
 {
@@ -44,13 +44,13 @@ A Handout is a personal asset of type `handout`. It is never placed on a map. Ge
 
 - `sourceLibraryItemId` and `sourceLibraryRevisionId`: the source item and its `currentRevisionId` from `get_asset_library_item`.
 - `playback`: `still` for an image source. For a video source use `loop` or `once`; `still` is rejected. A source that is already an ambient loop always becomes `loop`.
-- `title`, `category`, optional `caption`, and a fresh UUID `submissionId`.
+- `title`, `category`, optional `caption`, and a fresh UUID v4 `submissionId`.
 
 To turn the user's own file into a Handout, upload it with a `handout` target; see [uploads and thumbnails](uploads-and-thumbnails.md).
 
 ## Getting a Handout into a campaign
 
-`add_asset_to_campaign` rejects Handouts. A DM adds a Handout to a campaign in the app: Creator Studio, My assets, open the Handout, **Add to Handouts**. Tell the user this step is theirs and report the Handout's `libraryItemId` and title. A Handout in a campaign stays private to the DM until the DM reveals it.
+`add_asset_to_campaign` rejects Handouts and illustrations. A DM adds a Handout to a campaign in the app: Creator Studio, My assets, open the Handout, **Add to Handouts**. Tell the user this step is theirs and report the Handout's `libraryItemId` and title. A Handout in a campaign stays private to the DM until the DM reveals it.
 
 ## Animate a saved still
 
@@ -97,7 +97,7 @@ Nothing is saved until the preview is accepted.
    - `rerender`: render again from the same motion plan, optionally with new `options`. Paid.
    - `reanalyze`: plan the motion again and render. Paid.
 3. For `rerender` and `reanalyze`, call `estimate_ambient_loop_action` with the action and options, and get approval for the ceiling.
-4. Call `review_ambient_loop` with `jobId`, `expectedPreviewRevision`, `action`, a fresh UUID `idempotencyId` and `maxEstimatedCreditMicros` (`0` for `accept` and `cancel`). Paid actions also need the `assets:generate` scope.
+4. Call `review_ambient_loop` with `jobId`, `expectedPreviewRevision`, `action`, a fresh UUID v4 `idempotencyId` and `maxEstimatedCreditMicros` (`0` for `accept` and `cancel`). Paid actions also need the `assets:generate` scope.
 5. After `accept`, the stage is `publishing`; poll the job to `ready` and read `resultLibraryItemId`. After a paid action, poll back to `motion_review` and review the new `previewRevision`.
 
 Repeat a lost `review_ambient_loop` call with the same `idempotencyId` and input; it returns the first result.

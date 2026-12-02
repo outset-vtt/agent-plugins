@@ -74,14 +74,14 @@ Use this for a player character or an NPC who acts like an adventurer.
 
 ```json
 {
-  "campaignId": "c_4f1d2a",
+  "campaignId": "<campaignId>",
   "actorId": "pc-tovin-reed",
   "draft": {
     "kind": "character",
     "name": "Tovin Reed",
     "race": "Halfling",
     "className": "Rogue",
-    "ownerMemberIds": ["m_82c1"],
+    "ownerMemberIds": ["<memberId>"],
     "rules": {
       "systemId": "dnd-srd-5-2-1",
       "actorType": "character",
@@ -130,7 +130,7 @@ A campaign item is a reusable definition in the DM's private catalogue, such as 
 To save a definition:
 
 1. Call `get_authoring_payload_schema` with `contract: "campaignItemDefinition"` and build `draft` from it. The draft holds `archived` and a `bundle` with `schemaVersion: 1`, `rootItemId` and `items`. Each item uses the inventory item shape above.
-2. Call `save_campaign_item` with an `id` you choose, a fresh UUID `operationId`, and `expectedRevision: 0` to create. To update, archive (`draft.archived: true`) or restore, send the exact `revision` from `get_campaign_item`.
+2. Call `save_campaign_item` with an `id` you choose, a fresh UUID v4 `operationId`, and `expectedRevision: 0` to create. To update, archive (`draft.archived: true`) or restore, send the exact `revision` from `get_campaign_item`.
 3. If the response is lost, repeat the identical request with the same `operationId`.
 
 To put an item on a character or NPC sheet with these tools, read the sheet, append the bundle's item rows to `inventory` with ids that are unique on that sheet, and send the full list with `update_actor`. On the root row add `campaignItemRef` with `definitionId` and `revision` so the copy records where it came from. An archived definition should not be copied. Loot containers and transfers to party inventory belong to the `add-outset-traps-loot-and-doors` skill.

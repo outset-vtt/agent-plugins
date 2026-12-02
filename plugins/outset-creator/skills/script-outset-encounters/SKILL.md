@@ -5,26 +5,30 @@ description: Prepare and run Outset encounters and table automation through MCP.
 
 # Script Outset encounters
 
-Prepare what a DM runs at the table (encounter presets, encounter scripts, roll tables, macros, sound cues) and operate what is live (the Active encounter, script phases, roaming actors, cue playback). Everything authored here is private to DMs until a live tool or the DM shows it.
+Prepare what a DM runs at the table (encounter presets, encounter scripts, roll tables, macros, sound cues) and operate what is live (the Active encounter, script phases, roaming actors, cue playback). Everything authored here is private to DMs until a live tool or the DM shows it. Publishing the campaign to the Marketplace packages it for the buyer's DM.
 
 ## Before you start
 
 - Tools: encounter presets (`list_encounter_presets`, `upsert_encounter_preset`, `remove_encounter_preset`, `activate_encounter_preset`), the Active encounter (`get_scene_encounter`, `start_scene_encounter`, `advance_scene_encounter_turn`, `set_scene_encounter_entry_state`, `end_scene_encounter`), and the list, get, write and remove tools for encounter scripts, roaming actors, roll tables, campaign macros, sound cues and audio perception profiles, named where they are used below.
-- Scopes: reads need `scenes:read`; writes and live tools need `scenes:write`. The caller must be a DM.
+- Scopes: reads need `scenes:read`; writes and live tools need `scenes:write`.
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`).
 - Lookups: `list_campaign_scenes` and `get_scene` for scene and token ids, `list_campaign_actors` and `get_actor` (`actors:read`) for actor sheet ids and revisions, `list_scene_build_inputs` for Collection item ids, `list_campaign_members` (`gm-notes:read`) for player member ids.
 - If the Outset tools are missing, read the `use-outset` skill.
 
-Never guess an id from a name. You choose the ids of what you create; use short stable strings such as `forest-ambush`.
+You choose the ids of what you create; use short stable strings such as `forest-ambush`.
 
 ## What MCP can and cannot start
 
-MCP cannot begin an encounter by itself. A draft needs its placement reviewed and every initiative score resolved before it can begin, and only the Outset app does those two steps. So:
+MCP cannot begin an encounter. A draft begins only after it is opened for setup and every initiative score is resolved, and only the Outset app does those steps. So:
 
-1. You prepare the preset and, when the DM is ready to play, create the draft with `activate_encounter_preset`.
-2. The DM opens the Encounter panel in the app, chooses **Manage saved**, opens the draft, resolves initiative and presses **Begin**.
+1. You prepare the preset and, when the DM is ready to play, create the draft with `activate_encounter_preset`. Presets saved by a scene build or an adventure package already have a draft.
+2. You send the DM this message, with the names filled in:
+
+   > The encounter draft "<draft name>" is ready in <scene name>. Open the Encounter panel, choose **Manage saved**, pick it under **Encounter draft**, roll or enter each initiative score, and press **Begin**. Tell me when it has begun.
+
 3. You read and drive the Active encounter.
 
-`start_scene_encounter` only succeeds on a draft the DM has already taken through setup in the app, at a draft revision no MCP read returns. On a draft you just created it fails with "Resolve placement, initiative review, order, and audience issues before Begin." Do not call it.
+**Manage saved** shows only while the scene has no Active encounter. `start_scene_encounter` fails on a draft only MCP has touched with "Resolve placement, initiative review, order, and audience issues before Begin." Do not call it.
 
 ## Preparation or live play
 
@@ -52,7 +56,7 @@ Worked example: an ambush by bandit tokens that already stand in the scene (one 
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "expectedRevision": 0,
   "operationId": "3f6c1d0e-7a41-4b6e-9a55-2f0c8d1e4b7a",
   "preset": {
@@ -65,7 +69,7 @@ Worked example: an ambush by bandit tokens that already stand in the scene (one 
       {
         "id": "bandit-1",
         "name": "Bandit 1",
-        "source": { "kind": "scene-token", "sceneId": "scn_road", "entityId": "bandit-1" },
+        "source": { "kind": "scene-token", "sceneId": "<sceneId>", "entityId": "bandit-1" },
         "initiativeGrouping": "individual",
         "initiativeBehavior": "roll",
         "audienceOverride": "dms"
@@ -81,7 +85,7 @@ Read [encounters](references/encounters.md) for preset fields, audiences, drafts
 
 ## Run an encounter
 
-1. When the DM says to start, call `activate_encounter_preset` with the `sceneId`, the `presetId`, a new `draftId` and an `operationId`. Tell the DM the draft's name and the app steps above.
+1. When the DM says to start, call `activate_encounter_preset` with the `sceneId`, the `presetId`, a new `draftId` and an `operationId`. Send the DM the message above.
 2. `get_scene_encounter` returns no `result` until the DM has pressed **Begin**. After that it returns `revision`, `round`, `currentEntryId` and `entries`.
 3. Every live write takes that `revision` as `expectedRevision` and a new `operationId`. Re-read after each write.
 4. `advance_scene_encounter_turn` with `direction: "next"` ends the current turn. `set_scene_encounter_entry_state` corrects one row. `end_scene_encounter` stops tracking and saves an archive for DMs; tokens, hit points and conditions stay as they are.
@@ -90,7 +94,7 @@ Read [encounters](references/encounters.md) for preset fields, audiences, drafts
 
 Read [tables, macros and sound](references/tables-macros-sound.md) before authoring any of these.
 
-- Roll tables: `upsert_roll_table` creates when `expectedRevision` is omitted. The die is the sum of the entry weights, so a d6 table is entries whose weights add up to 6. `roll_table` returns a private receipt and changes nothing else.
+- Roll tables: the die is the sum of the entry weights. `roll_table` returns a private receipt and changes nothing else.
 - Macros: `upsert_campaign_macro` saves a button for the calling DM. MCP cannot run a macro.
 - Sound cues: `create_sfx_cue` needs a ready sound effect in the campaign Collection. Find one with `list_scene_build_inputs` and `query: "sfx"`; if there is none, the `generate-outset-assets` skill makes one, which costs credits. A cue with no `audience` plays for everyone in its scene.
 
@@ -100,9 +104,10 @@ Read [tables, macros and sound](references/tables-macros-sound.md) before author
 - A message ending in "changed. Refresh and retry." or "revision is stale." means your revision is old. Re-read, redo the change, and use a new `operationId`.
 - "<name> is editing this encounter." or "<name> is editing the encounter roster." means a DM has it open in the app. Wait for them.
 - Ask the user to close a preset in the app before you save it. Saving a preset the calling DM has open ends their editing session.
-- A remove fails while a roll table is used by another table or a script, or a profile by a cue.
 - "Resolve the pending character resource update, then retry this encounter command." means a choice is waiting in the app. Tell the DM, then retry.
 
 ## Finish
 
-Re-read what you changed with its list or get tool, or `get_scene_encounter` for live state. Report each item by name with its id, every live action you took (turns advanced, encounter ended, cues played and to whom, tokens moved), and what is left for the DM to do in the app, such as pressing **Begin** or acting on a roll result.
+**Verify.** Re-read what you changed with its list or get tool, or `get_scene_encounter` for live state.
+
+**Report.** Each item by name with its id, every live action you took (turns advanced, encounter ended, cues played and to whom, tokens moved), and what is left for the DM to do in the app, such as pressing **Begin** or acting on a roll result.

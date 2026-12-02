@@ -16,7 +16,7 @@ Read this when you build a `request` payload, replace a source, import or export
 
 ## Rules for every write
 
-- `moduleId`, `operationId` and every `rowId` are UUID version 4 values that you generate.
+- `moduleId`, `operationId` and every `rowId` are UUID v4 values that you generate.
 - Each write takes a new `operationId`. Repeating the same `operationId` with the same input returns the original receipt with `replayed: true` and writes nothing. Changed input needs a new `operationId`.
 - Each write cites `expectedDefinitionRevision` and `expectedStateRevision` from your last read. If either is out of date the write fails and nothing changes. Reload and redo the change on the current values.
 - A successful write returns `definition`, `state`, `receipt` and `replayed`. The next write uses `state.stateRevision` from that result.
@@ -136,7 +136,7 @@ Apply with the same `actionId`, `inputs` and `rowIds`, plus the write fields:
 
 Rules:
 
-- `rowIds` holds exactly one new UUID for each `appendRow` effect in the action, in effect order. An action with no `appendRow` takes an empty list.
+- `rowIds` holds exactly one new UUID v4 for each `appendRow` effect in the action, in effect order. An action with no `appendRow` takes an empty list.
 - A row input takes the `rowId` string of a current row in that input's table.
 - The guard is evaluated again when you apply. A passing preview does not authorize a later apply if the state changed in between.
 - Keep the same `rowIds` when you retry, so the retry cannot add a second row.

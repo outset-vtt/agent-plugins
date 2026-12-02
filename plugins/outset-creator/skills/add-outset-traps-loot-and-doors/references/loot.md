@@ -67,7 +67,7 @@ Item `category` is one of `weapon`, `armor`, `gear`, `consumable`, `tool`, `magi
 
 ## Worked example
 
-A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key. Contents are reachable when the chest's interaction is open.
+A chest prop holding 120 gold, one healing potion and the crypt key. Contents are reachable when the chest's interaction is open.
 
 1. `discover_inventory_capabilities`. Find the potion by `name` in `items` and the gold id in `currencies`. In the SRD 5.2.1 rules the potion is `packId: "dnd-srd-5-2-1-equipment"`, `entryId: "potion-of-healing"`, and gold is `gp`.
 2. `get_inventory_compendium_entry` with `campaignId` and that `packId` and `entryId`. Keep the returned `snapshot` (`reference`, `item`, and `contentHash` when the pack has one).
@@ -85,9 +85,9 @@ A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key
         "schemaVersion": 1,
         "id": "loot-crypt-chest",
         "sceneId": "<crypt sceneId>",
-        "entityId": "prop-chest",
+        "entityId": "<chest entityId>",
         "name": "Iron-bound chest",
-        "access": { "kind": "interaction", "target": { "kind": "prop", "entityId": "prop-chest" } },
+        "access": { "kind": "interaction", "target": { "kind": "prop", "entityId": "<chest entityId>" } },
         "entries": [
           {
             "id": "gold",
@@ -140,7 +140,7 @@ To remove a container, send `{ "kind": "remove", "containerId": "...", "expected
 
 ## Revealing and handing out loot at the table
 
-Use these only when the DM asks during play. Each takes a fresh UUID `operationId` and the container's current integer revision.
+Use these only when the DM asks during play. Each takes a fresh UUID v4 `operationId` and the container's current integer revision.
 
 These calls act as the DM, so they reach the contents even while the bound object is closed or locked, and `transfer_loot` can move entries that are still concealed. Players are still held to the object's state, their reach and what is revealed.
 
@@ -173,4 +173,4 @@ Retrying `transfer_loot` with the same id and input returns the same receipt and
 | "Loot container changed. Refresh it and try again." | Stale revision. `get_loot_container`, then retry with a new operation id. |
 | "Choose a character for this search check." | Pass `actorEntityId` for a creature with a sheet. |
 | "There is not enough currency to transfer." | Reload the container and select at most the remaining quantity. |
-| "Loot transfer operation ID was already used with different input." | Use a new UUID for the changed transfer. |
+| "Loot transfer operation ID was already used with different input." | Use a new UUID v4 for the changed transfer. |

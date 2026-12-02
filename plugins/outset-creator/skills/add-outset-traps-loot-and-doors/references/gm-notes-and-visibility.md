@@ -79,7 +79,7 @@ An upsert replaces the whole note. To edit, start from `get_spatial_gm_note` and
     "developments": "Opening the chest without the key alerts the wights in room 9.",
     "tags": ["treasure", "trap"],
     "links": {
-      "entityIds": ["prop-chest"],
+      "entityIds": ["<chest entityId>"],
       "encounterIds": [],
       "assetIds": [],
       "trapIds": ["trap-crypt-darts"]
@@ -94,7 +94,7 @@ Send it to `upsert_spatial_gm_note`. Then `get_spatial_gm_note` with `noteId: "n
 
 ## Batches
 
-For several rooms, use `preview_spatial_gm_note_batch` with `campaignId`, `sceneId`, a UUID `operationId` and `operations`: `{ "kind": "upsert", "note": {...}, "expectedRevision": <omit to create> }` or `{ "kind": "remove", "noteId": "...", "expectedRevision": <revision> }`. The preview returns `baseRevision`, `previewHash`, `changes` and `unchangedNoteIds`. After the user approves, `apply_spatial_gm_note_batch` takes `campaignId`, `operationId`, `baseRevision` and `previewHash` only. Any other note change in the scene between preview and apply makes the preview stale.
+For several rooms, use `preview_spatial_gm_note_batch` with `campaignId`, `sceneId`, a UUID v4 `operationId` and `operations`: `{ "kind": "upsert", "note": {...}, "expectedRevision": <omit to create> }` or `{ "kind": "remove", "noteId": "...", "expectedRevision": <revision> }`. The preview returns `baseRevision`, `previewHash`, `changes` and `unchangedNoteIds`. After the user approves, `apply_spatial_gm_note_batch` takes `campaignId`, `operationId`, `baseRevision` and `previewHash` only. Any other note change in the scene between preview and apply makes the preview stale.
 
 ## Reveal and revoke
 
@@ -141,7 +141,7 @@ Conceal a statue that hides a passage, but keep it solid for players:
 {
   "campaignId": "<campaignId>",
   "sceneId": "<crypt sceneId>",
-  "entityId": "prop-secret-statue",
+  "entityId": "<statue entityId>",
   "expectedRevision": 1,
   "audience": "gmOnly",
   "concealmentReason": "secret",

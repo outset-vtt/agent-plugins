@@ -43,7 +43,7 @@ Worked example, a random encounter table with a nested weather table created bef
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "table": {
     "id": "old-road-encounters",
     "name": "Old Road encounters",
@@ -51,7 +51,7 @@ Worked example, a random encounter table with a nested weather table created bef
     "hidden": false,
     "entries": [
       { "id": "quiet", "weight": 3, "result": { "kind": "text", "text": "Nothing but crows and wheel ruts." } },
-      { "id": "goblins", "weight": 2, "result": { "kind": "encounterPreset", "presetId": "goblin-ambush", "targetSceneId": "scn_road" } },
+      { "id": "goblins", "weight": 2, "result": { "kind": "encounterPreset", "presetId": "goblin-ambush", "targetSceneId": "<sceneId>" } },
       { "id": "weather", "weight": 1, "result": { "kind": "nestedTable", "tableId": "road-weather" } }
     ]
   }
@@ -66,7 +66,7 @@ Worked example, a random encounter table with a nested weather table created bef
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "tableId": "old-road-encounters",
   "operationId": "e4a7c2d9-3b18-4f60-9d2e-5c1a8b7f0e36",
   "expectedRevision": 1
@@ -115,9 +115,9 @@ The whole command is checked when the DM runs it, not when you save it. One inva
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "macroId": "boss-taunt",
-  "actorSheetId": "act_goblin_boss",
+  "actorSheetId": "<goblin boss actorSheetId>",
   "title": "Boss taunt",
   "icon": "flame",
   "command": "You dare walk my road?\n/roll 1d20+4"
@@ -139,9 +139,9 @@ A cue plays one sound effect from the campaign Collection in one scene. Cues are
 | `durationSeconds` | 1 to 86,400. Used for targeted and ambient playback. Defaults to 30 for `sfx` and 3,600 for `ambient` |
 | `audience` | Optional. Omit for the whole scene |
 
-To find the sound, call `list_scene_build_inputs` with `query: "sfx"` (add a word from its name to narrow it). It lists the calling DM's ready Collection items; sound effects have `asset.type` `sfx`. Use the item's `id`. Music and atmosphere items are not accepted.
+To find the sound, call `list_scene_build_inputs` with `query: "sfx"`. It lists the calling DM's ready Collection items; a sound effect has the tags `audio` and `sfx` in `entityDefaults.tags`. Use the item's `id`. Music and atmosphere items are tagged with their own kind.
 
-If the asset is missing, not ready or not a sound effect, the call fails with "SFX cue requires a ready SFX Collection item." Generating or uploading a sound and adding it to the campaign belongs to the `generate-outset-assets` skill and can cost credits; ask the user first.
+If the asset is missing, not ready or not audio, the call fails with "SFX cue requires a ready SFX Collection item." Generating or uploading a sound and adding it to the campaign belongs to the `generate-outset-assets` skill and can cost credits; ask the user first.
 
 Who hears a cue when `play_sfx_cue` is called:
 
@@ -159,13 +159,13 @@ Create a cue only the scout's player hears:
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "id": "distant-horn",
-  "sceneId": "scn_road",
+  "sceneId": "<sceneId>",
   "name": "Distant horn",
-  "assetId": "col_horn_far",
+  "assetId": "<horn collectionItemId>",
   "volume": 0.6,
-  "audience": { "kind": "controlledActors", "actorSheetIds": ["act_scout_ilya"] }
+  "audience": { "kind": "controlledActors", "actorSheetIds": ["<Ilya actorSheetId>"] }
 }
 ```
 
@@ -173,7 +173,7 @@ Play it when the DM says so:
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "cueId": "distant-horn",
   "operationId": "7c0e5b2f-9a43-4d18-8e6b-2f4d1a9c3b70"
 }
@@ -193,10 +193,10 @@ A profile is a saved audience: a named set of player `memberIds` and `actorSheet
 
 ```json
 {
-  "campaignId": "cmp_8f2a",
+  "campaignId": "<campaignId>",
   "id": "keen-ears",
   "name": "Keen ears",
   "memberIds": [],
-  "actorSheetIds": ["act_scout_ilya", "act_ranger_tam"]
+  "actorSheetIds": ["<Ilya actorSheetId>", "<Tam actorSheetId>"]
 }
 ```

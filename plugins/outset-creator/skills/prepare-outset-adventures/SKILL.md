@@ -1,6 +1,6 @@
 ---
 name: prepare-outset-adventures
-description: Turn an adventure (a PDF, notes or an idea) into a prepared Outset campaign with readable adventure documents, scenes, NPCs, monsters, private GM notes, encounters and briefings. Use for "prep this adventure", "set up my module", "import this one-shot", "get session 1 ready". Not for changing one scene or its map, which build-outset-scenes owns.
+description: Turn an adventure (a PDF, notes or an idea) into a prepared Outset campaign with readable adventure documents, scenes, NPCs, monsters, private GM notes, encounters and briefings. Use for "prep this adventure", "set up my module", "import this one-shot", "get session 1 ready". Not for changing one scene or its map (build-outset-scenes) or writing homebrew rules content (author-outset-compendium).
 ---
 
 # Prepare Outset adventures
@@ -11,7 +11,7 @@ Prepare the adventure a DM gives you in one of their Outset campaigns: write the
 
 - Tools: `list_campaign_scenes`, `get_adventure_authoring_context`, `list_scene_build_inputs`, `list_monster_compendium_entries`, `get_authoring_payload_schema`, `preview_adventure_package`, `apply_adventure_package`, `get_adventure_package_operation`, `validate_adventure_scene`, and the `*_adventure_compendium_*` document tools.
 - Scopes: `compendiums:read` and `compendiums:write` for documents. Package preview needs `scenes:write`, `monsters:read`, `gm-notes:read`, `gm-notes:write`, `traps:read` and `loot:read`. Apply adds `monsters:write`, `traps:write` and `loot:write`, plus `assets:generate` when the approved ceiling is above zero. Reads need `scenes:read`. A briefing upload needs `assets:write`.
-- The user must be a DM in the campaign (`role` is `dm` in `list_campaign_scenes`).
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`).
 - If the Outset tools are missing, read the `use-outset` skill.
 
 ## Keep the source private
@@ -59,7 +59,7 @@ Documents and the adventure package are this skill's. Read the named skill for t
 | Custom or edited monster sheets | `manage-outset-monsters` |
 | Named NPC and character sheets beyond a stat block | `manage-outset-characters` |
 | Private GM notes, traps, loot, doors, portals | `add-outset-traps-loot-and-doors` |
-| Encounter scripts, roll tables, macros, sound cues | `script-outset-encounters` |
+| Encounter presets and scripts, roll tables, macros, sound cues | `script-outset-encounters` |
 | Quests, clocks and campaign flags | `track-outset-campaign-state` |
 | Models, images, Handouts and audio made outside a scene build | `generate-outset-assets` |
 
@@ -69,7 +69,7 @@ Give every named NPC a persistent NPC sheet (a package `actorDefinitions` entry 
 
 ```json
 {
-  "campaignId": "camp_8f2c",
+  "campaignId": "<campaignId>",
   "operationId": "3d6f0a52-7c1e-4b8a-9f43-2a1b5c7d9e10",
   "fileName": "the-salt-cellars.md",
   "markdown": "# The Salt Cellars\n\nFor four level 2 characters.\n\n## 1. Flooded stair\n\n:::read-aloud\nCold water laps the fourth step.\n:::\n",
@@ -88,11 +88,11 @@ The result's `id` equals `operationId`. Keep it and `updatedAt` for a later repl
 
 ## Finish
 
-Verify by reading back:
+**Verify.** Read back:
 
 - `get_adventure_package_operation` shows `completed` for every package.
 - `validate_adventure_scene` returns `ready: true` for each scene, or each diagnostic is fixed or explained.
 - `list_adventure_compendium_documents` shows each document with the intended audience.
 - `get_campaign_briefings` shows any briefing you set.
 
-Report to the DM: the campaign; each scene and its `sceneId`; documents and audiences; NPCs and monsters placed; counts of notes, traps, loot and encounters; credits against the approved ceiling; and anything from the source you could not represent, with the reason.
+**Report.** The campaign; each scene and its `sceneId`; documents and audiences; NPCs and monsters placed; counts of notes, traps, loot and encounters; credits against the approved ceiling; each encounter draft the DM must begin in the app (MCP cannot begin one; `script-outset-encounters` has the steps); and anything from the source you could not represent, with the reason.

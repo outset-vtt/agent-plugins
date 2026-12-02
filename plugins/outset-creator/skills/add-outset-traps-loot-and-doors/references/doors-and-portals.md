@@ -33,7 +33,7 @@ A raster door replaces a stretch of an existing wall. Closed, it blocks movement
   "campaignId": "<campaignId>",
   "sceneId": "<crypt sceneId>",
   "operationId": "7e2b9c40-5a1f-4d83-b6e7-2c9f0a1d3e55",
-  "sourceMapEntityId": "map-crypt",
+  "sourceMapEntityId": "<map entityId>",
   "worldStart": [20, -5],
   "worldEnd": [20, 0],
   "elevationLevel": 0,
@@ -82,7 +82,7 @@ Terrain doors come with the terrain pieces placed by `build-outset-scenes`. Find
 {
   "campaignId": "<campaignId>",
   "sceneId": "<sceneId>",
-  "entityId": "terrain-gatehouse",
+  "entityId": "<gatehouse entityId>",
   "interactionId": "portcullis",
   "expectedRevision": "<revision from get_terrain_interaction>",
   "patch": {
@@ -130,7 +130,7 @@ Creating an endpoint links nothing. Calling again with the same `entityId` and i
 ### Link
 
 1. `list_portal_endpoints` for each scene (`unlinkedOnly: true` narrows the list). Each endpoint reports `linked`, `visible`, `enabled`, `direction`, a 64-character `revision` and its `destination`.
-2. `preview_portal_links` with one entry per pair. Each pair has its own UUID `operationId`:
+2. `preview_portal_links` with one entry per pair. Each pair has its own UUID v4 `operationId`:
 
 ```json
 {
@@ -160,8 +160,8 @@ Once linked, changing the audience of one end through the visibility tools appli
 
 ### Change or unlink
 
-- `update_portal_endpoint`: `patch` with `enabled` and/or `direction`, a UUID `operationId`, and `expectedRevision` from `list_portal_endpoints`. Disabling a portal stops players from using it.
-- `unlink_portal_endpoint`: `endpoint` (`sceneId`, `entityId`) and a UUID `operationId`. It removes the link from both ends and keeps both entities. Poll `get_portal_operation` while `status` is `pending`.
+- `update_portal_endpoint`: `patch` with `enabled` and/or `direction`, a UUID v4 `operationId`, and `expectedRevision` from `list_portal_endpoints`. Disabling a portal stops players from using it.
+- `unlink_portal_endpoint`: `endpoint` (`sceneId`, `entityId`) and a UUID v4 `operationId`. It removes the link from both ends and keeps both entities. Poll `get_portal_operation` while `status` is `pending`.
 
 ## Failures
 

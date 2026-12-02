@@ -48,7 +48,7 @@ Use `0` only when the estimate's reservation is 0. Then poll the job to `ready`,
 
 1. Write short correction notes (up to 2,000 characters) that say what to change and what to keep.
 2. Call `estimate_asset_reference_action` with `action: "refine"` and the notes as `refinementPrompt`. Refinement is paid.
-3. After approval of the ceiling, call `refine_asset_reference` with the same `refinementPrompt`, a fresh UUID version 4 `refinementId` and the ceiling.
+3. After approval of the ceiling, call `refine_asset_reference` with the same `refinementPrompt`, a fresh UUID v4 `refinementId` and the ceiling.
 4. Poll the job. When it returns to `awaiting_review` it has a new `referenceImageRevision`. View the new image before deciding again. Never approve a revision you have not viewed.
 
 ### Cancel

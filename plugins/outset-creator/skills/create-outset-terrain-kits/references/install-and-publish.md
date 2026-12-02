@@ -36,7 +36,7 @@ Use this when the kit is for the user's own table. It spends no credits, publish
 { "tool": "install_private_terrain_kit",
   "arguments": {
     "draftId": "terrain-kit-draft-0b6f6c1e-3f0a-4a52-8a0e-5d7c9a1b2c3d",
-    "campaignId": "campaign-7f3a",
+    "campaignId": "<campaignId>",
     "previewHash": "9b1d6c0e4f2a7b8c5d3e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
     "submissionId": "2c9f4b7a-1d3e-4f60-8a2b-6e5d4c3b2a19" } }
 ```

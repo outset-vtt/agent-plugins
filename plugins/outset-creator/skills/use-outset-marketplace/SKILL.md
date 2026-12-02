@@ -1,6 +1,6 @@
 ---
 name: use-outset-marketplace
-description: Find, buy, install and publish Outset Marketplace products, and install rules releases and terrain kits. Use for "search the marketplace", "buy this adventure", "install this scene", "publish my map", "sell my asset", "change the price", "withdraw a listing", "install rules". Not for creating the content you publish (use generate-outset-assets or prepare-outset-adventures).
+description: Find, buy, install and publish Outset Marketplace products, and install rules releases and terrain kits. Use for "search the marketplace", "buy this adventure", "publish my map", "sell my asset", "withdraw a listing", "install rules". Not for creating the content you publish (generate-outset-assets, prepare-outset-adventures) or publishing your own terrain kit (create-outset-terrain-kits).
 ---
 
 # Use the Outset Marketplace
@@ -8,6 +8,10 @@ description: Find, buy, install and publish Outset Marketplace products, and ins
 The Marketplace sells assets, scenes, adventures, rules packs and terrain kits for Outset credits. This skill covers searching, buying, installing, publishing and managing listings, plus installing rules releases and purchased terrain kits.
 
 ## Before you start
+
+- Tools and scopes: by kind of work, in the table.
+- Installing into a campaign needs the user to be a DM there (`role` is `dm` in `list_campaign_scenes`).
+- If the Outset tools are missing, read the `use-outset` skill.
 
 | Work | Tools | Scopes |
 | --- | --- | --- |
@@ -21,15 +25,13 @@ The Marketplace sells assets, scenes, adventures, rules packs and terrain kits f
 | Rules releases | `list_rules_releases`, `preview_rules_release_installation`, `install_rules_release`, `get_rules_installation` | `rules:read`, `rules:install` |
 | Terrain kits | `list_marketplace_terrain_kits`, `list_owned_terrain_kit_purchases`, `purchase_terrain_kit`, `install_terrain_kit` | `marketplace:read`, `marketplace:purchase`, `marketplace:install` with `scenes:write` |
 
-If the Outset tools are missing, read the `use-outset` skill.
-
 ## How products work
 
 - A **product** is the listing: title, description, price and status. The seller can change these at any time.
 - A **version** is one immutable release of the product's content. Publishing an update adds a version; it never changes an earlier one.
 - Buying grants an entitlement to every version of the product, for unlimited installs. A free product (price 0) still has to be acquired with `purchase_marketplace_product` before it can be installed; that call spends no credits.
 - Installing always makes a fresh copy. It never updates or overwrites an earlier install, and later versions do not reach copies already installed.
-- Prices are `priceCreditMicros`: 1 credit is 1,000,000, so 3 credits is 3000000. A price is a multiple of 10,000 (0.01 credit).
+- Prices are `priceCreditMicros`: 1 credit is 1,000,000 credit micros, so 3 credits is 3000000. A price is a multiple of 10,000 (0.01 credit).
 
 Where each kind installs:
 
@@ -47,7 +49,7 @@ Where each kind installs:
 2. Call `get_marketplace_product` with the item's `id` as `productId`. Read `listingId`, `latestVersionId`, `priceCreditMicros`, `status`, `ownedByCurrentUser` and `includedInDefaultPack`.
 3. If `ownedByCurrentUser`, `sellerIsCurrentUser` or `includedInDefaultPack` is true, skip the purchase.
 4. Show the user the title, seller, version number and exact price in credits. For a paid product, wait for approval. A free product the user asked for needs no second approval.
-5. Call `purchase_marketplace_product` with `listingId` (not the product id), a new UUID `submissionId`, `expectedVersionId` set to `latestVersionId`, and `expectedPriceCreditMicros` set to the approved price.
+5. Call `purchase_marketplace_product` with `listingId` (not the product id), a new UUID v4 `submissionId`, `expectedVersionId` set to `latestVersionId`, and `expectedPriceCreditMicros` set to the approved price.
 
 ```json
 {
@@ -65,7 +67,7 @@ The purchase fails without charging if the seller changed the price or published
 1. Pick the version: `latestVersionId`, or an earlier one from `list_marketplace_product_versions`.
 2. Call `preview_marketplace_product_installation` with `productId`, `versionId` and the destination for the kind (table above). Resolve a named campaign to its id with `list_campaign_scenes`.
 3. Read `diagnostics`. An entry with `severity` `error` blocks the install. Show the user `contentCounts`, `generatedSceneLabels`, `prerequisiteInstalls`, warnings and the destination.
-4. After approval, call `install_marketplace_product` with `productId`, a new UUID `submissionId`, and the preview's `id` as `previewId` and `previewHash`. The preview is valid for 24 hours.
+4. After approval, call `install_marketplace_product` with `productId`, a new UUID v4 `submissionId`, and the preview's `id` as `previewId` and `previewHash`. The preview is valid for 24 hours.
 5. Poll `get_marketplace_product_installation` with the returned `id` until `status` is `succeeded`, `failed` or `canceled`. On success, read `destinationCampaignId` and `installedSceneIds`.
 
 Keep the `submissionId`. Repeating the call with the same `submissionId` and input resumes or returns the same install. A new `submissionId` creates a second copy. A failed install keeps the entitlement; fix the reported cause and retry.
@@ -98,6 +100,8 @@ Read [publishing](references/publishing.md) before the first publish: arguments 
 The list tools only read. Then poll the matching get tool. Do not start a new install or publish with a new `submissionId` until you have checked these, or you will create a duplicate copy or a duplicate version.
 
 ## Finish
+
+**Verify and report**, by what you did:
 
 - After a purchase: confirm `ownedByCurrentUser` with `get_marketplace_product`. Report the product, version, price paid and remaining credits.
 - After an install: confirm `status` `succeeded` with `get_marketplace_product_installation`. Report the destination campaign and scenes, or that the asset is in the personal library.

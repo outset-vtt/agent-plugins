@@ -20,7 +20,7 @@ File bytes do not travel through MCP. `prepare_creator_asset_upload` returns a s
 
 The response field `maxBytes` states the limit the server applied.
 
-Send the file's real MIME type as `mimeType`: `model/gltf-binary` for a `.glb`; for audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/aac`, `audio/mp4` or `audio/flac`; for a Handout `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4` or `video/webm`. `submissionId` is a fresh UUID version 4.
+Send the file's real MIME type as `mimeType`: `model/gltf-binary` for a `.glb`; for audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/aac`, `audio/mp4` or `audio/flac`; for a Handout `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4` or `video/webm`. `submissionId` is a fresh UUID v4.
 
 `uploadRightsConfirmed` must come from the user. Ask "Do you have the right to upload and use this audio?" and send `true` only after a yes. Do not answer for them.
 
