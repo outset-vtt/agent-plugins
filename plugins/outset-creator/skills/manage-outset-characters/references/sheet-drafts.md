@@ -70,7 +70,7 @@ For a monster type, `get_monster_authoring_context` (scope `monsters:read`) list
 
 ## Character on a character type
 
-Use this for a player character or an NPC who acts like an adventurer.
+Use this for an NPC who acts like an adventurer, or for a blank player character sheet. To create a player character with a class and levels, use `build_character` instead; read [character builds](character-builds.md).
 
 ```json
 {
@@ -97,15 +97,15 @@ Use this for a player character or an NPC who acts like an adventurer.
 
 In SRD 5.2.1 the six ability scores and `experience` are writable, and `hp` is a resource. `level`, `armorClass` and the spell attack and save values are calculated and are rejected.
 
-No draft or patch field sets class levels, subclass, class features, spells, species or background. `className: "Rogue"` only labels the sheet, and the sheet starts with no class. The owner or a DM opens it in the Outset app and uses **Level Up** to choose the class and take each level; that fills in features, subclass, spells and the calculated values. Do not type class features into `abilities` in place of a class: nothing calculates from them.
+No draft or patch field sets class levels, subclass, class features, spells, species or background. `className: "Rogue"` only labels the sheet, and a sheet created here starts with no class. `build_character` creates a character with its class and levels. On an existing sheet, the owner or a DM uses **Level Up** in the Outset app. Do not type class features into `abilities` in place of a class: nothing calculates from them.
 
-A sheet built in the app keeps its class data through `update_actor`, because `patch.rules` only touches `attributes`, `resources` and `conditions`. Its class features and spells are rows in `abilities`, so replacing that list removes them.
+A sheet with a class keeps its class data through `update_actor`, because `patch.rules` only touches `attributes`, `resources` and `conditions`. Its class features and spells are rows in `abilities`, so replacing that list removes them.
 
 ## Stat block adoption
 
 - At creation: `draft.compendiumSource` on an NPC. The stat block supplies rules, fields, resources, abilities and a token profile. Your `name`, `race`, `className`, `notes`, `inventory`, owners and `tokenDefaults` are applied on top.
 - In place: `patch.compendiumSource` on an NPC that has no `rules`. Name, notes, inventory, owners and an existing token are kept; fields, resources and abilities are replaced by the stat block's. Any other sheet fails with "Only an NPC without rules can adopt a stat block."
-- "This monster's source is not installed" means the `packId` or `entryId` is not in the campaign. Page `list_monster_compendium_entries` again and use the exact `packId` and `id` it returns. If the pack is missing, the DM installs that rules source for the campaign in the app.
+- "This monster's source is not installed" means the `packId` or `entryId` is not in the campaign. Call `list_monster_compendium_entries` again (`query` matches part of a name) and use the exact `packId` and `id` it returns. If the pack is missing, the DM installs that rules source for the campaign in the app.
 
 ## Token defaults
 

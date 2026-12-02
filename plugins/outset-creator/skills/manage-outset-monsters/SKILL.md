@@ -20,7 +20,7 @@ Resolve ids, never guess them from names:
 
 - Scene: `list_campaign_scenes`.
 - Token: `get_scene`. A monster token is an entity with `kind: "monster"`; it is unlinked when it has no `actorSheetId`. The same read gives positions of doors and props and the grid's `gridLineSpacing`.
-- Compendium entry: page `list_monster_compendium_entries` (`limit` up to 100, sorted by name, no name search) until you find the name. Keep its `packId` and `id`.
+- Compendium entry: `list_monster_compendium_entries` with `query` set to part of the name (case is ignored). Keep its `packId` and `id`.
 
 ## Two kinds of sheet
 

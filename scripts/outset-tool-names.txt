@@ -21,6 +21,7 @@ archive_asset
 archive_campaign_tracker
 archive_terrain_kit
 begin_map_upload
+build_character
 cancel_asset_reference_review
 change_default_install_pack
 change_trap_state
@@ -165,6 +166,7 @@ list_roaming_actors
 list_roll_tables
 list_rules_releases
 list_scene_build_inputs
+list_scene_encounter_drafts
 list_sfx_cues
 list_spatial_gm_notes
 list_supported_rules_targets
@@ -177,6 +179,7 @@ place_compendium_monsters
 plan_terrain_kit
 play_sfx_cue
 prepare_creator_asset_upload
+prepare_scene_encounter_draft
 preview_adventure_package
 preview_asset_model_alignment
 preview_asset_model_front

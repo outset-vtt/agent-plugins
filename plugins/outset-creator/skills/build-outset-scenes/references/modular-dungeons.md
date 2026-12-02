@@ -48,7 +48,7 @@ Read the footprints before you design. Do not infer a piece from its name. If th
 }
 ```
 
-- `x` and `z` are the rectangle's corner with the smallest values (the schema calls it lower-left). The room covers `x` to `x + width` and `z` to `z + depth`, and `+Z` is down the map, so the `z` edge is the top wall seen from above. Overlapping rectangles are merged. Touching rectangles join with no wall between them.
+- `x` and `z` are the rectangle's corner with the smallest values. The room covers `x` to `x + width` and `z` to `z + depth`, and `+Z` is down the map, so the `z` edge is the top wall seen from above. Overlapping rectangles are merged. Touching rectangles join with no wall between them.
 - Limits: 50 rooms, 100 wall runs, 100 openings, 100 Collection items, room sides up to 40 cells.
 - Half-cell coordinates need `coordinateResolution: 0.5`, and then every coordinate must be a multiple of 0.5.
 - For an existing scene use `target.kind: "existing"` with `sceneId` and the `baseRevision` from `get_scene`. The draft uses that scene's grid calibration. A changed scene returns a conflict; reload and draft again.
