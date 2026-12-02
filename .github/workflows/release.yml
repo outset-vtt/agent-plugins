@@ -31,8 +31,8 @@ jobs:
           tag="v$version"
           test -z "$(git status --porcelain --untracked-files=no)"
           test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
-          gh release view "$tag" --repo outset-vtt/compendium-authoring-guide --json isDraft --jq '.isDraft' | grep -qx false
-          assets=(dist/outset-creator.zip dist/author-outset-compendium.zip dist/build-outset-scenes.zip dist/generate-outset-assets.zip dist/manage-outset-monsters.zip dist/SHA256SUMS)
+          gh release view "v$(cat scripts/guide-version.txt)" --repo outset-vtt/compendium-authoring-guide --json isDraft --jq '.isDraft' | grep -qx false
+          assets=(dist/*.zip dist/SHA256SUMS)
           gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --title "Outset Creator $version" --notes-file RELEASE_NOTES.md --draft
           gh release download "$tag" --dir "$RUNNER_TEMP/release-downloads"
           for asset in "${assets[@]}"; do cmp "$asset" "$RUNNER_TEMP/release-downloads/$(basename "$asset")"; done

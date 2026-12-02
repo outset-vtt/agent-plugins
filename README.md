@@ -1,50 +1,79 @@
-# Create in Outset with your agent
+# Outset Creator
 
-Outset Creator gives your agent workflows for compendiums, monsters, scenes and reusable assets.
+Skills and the Outset connection for your AI agent. Install once, sign in, and ask your agent to prepare adventures, build scenes, manage monsters and characters, and generate assets in [Outset](https://app.outset-vtt.gg/).
 
-[Open Outset](https://app.outset-vtt.gg/) · [Install skills](guides/install-skills.md) · [Connect Outset MCP](guides/connect-outset.md) · [Guides and examples](https://github.com/outset-vtt/compendium-authoring-guide)
+## Install
 
-## Get started
+**Claude Code**
 
-1. **[Install the skills](guides/install-skills.md)** for Codex, Claude Code, or Claude/Cowork.
-2. **[Connect your Outset account](guides/connect-outset.md)** for live operations. Use the read-only check before changing a campaign.
-3. Choose a task below. If you only want local compendium files, start with the authoring skill and validate the rules in Outset before use.
+```sh
+claude plugin marketplace add outset-vtt/agent-plugins
+claude plugin install outset-creator@outset-vtt
+```
 
-| I want to… | Skill | What I need |
-| --- | --- | --- |
-| Author custom rules or a readable book | [Author compendiums](plugins/outset-creator/skills/author-outset-compendium/SKILL.md) | Local source files; Outset editor for authoritative rules validation |
-| Create a monster with a persistent sheet | [Manage monsters](plugins/outset-creator/skills/manage-outset-monsters/SKILL.md) | Connected MCP and campaign DM access |
-| Build an encounter from a map | [Build scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) | Connected MCP and campaign DM access |
-| Generate reusable visuals or audio | [Generate assets](plugins/outset-creator/skills/generate-outset-assets/SKILL.md) | Connected MCP; approved credits for paid generation |
+Start Claude Code, run `/mcp`, choose the Outset server and sign in with your Outset account.
 
-## Try a first task
+**Codex**
 
-For local authoring:
+```sh
+codex plugin marketplace add outset-vtt/agent-plugins
+codex plugin add outset-creator@outset-vtt
+codex mcp login outset
+```
 
-> Use author-outset-compendium and the public Goblin Raider quickstart to help me create a monster with working Scimitar and Shortbow rolls. Explain what remains manual.
+Sign in with your Outset account in the browser window that opens, then start a new Codex session.
 
-For an existing campaign, after connecting:
+**Claude on the web or desktop:** open **Customize > Plugins**, add the marketplace `outset-vtt/agent-plugins`, install Outset Creator, then connect Outset on the plugin's Connectors tab.
 
-> List the campaigns and scenes my Outset account can access, including my role. Do not change anything or start generation.
+The plugin includes the skills and the connection. You do not need an API key. [Setup guide and troubleshooting](guides/connect-outset.md) · [Other ways to install](guides/install-skills.md)
 
-Then choose the exact campaign and ask for the work you want. See the [connection check](guides/connect-outset.md#verify-the-connection) if the agent cannot list it.
+## Check that it works
 
-The [public authoring guide](https://github.com/outset-vtt/compendium-authoring-guide) owns tutorials, source examples and validation guidance. Skills describe the agent workflow and link to that canonical reference.
+Ask your agent:
 
-## Downloads and compatibility
+> List my Outset campaigns and scenes.
 
-[Release 0.4.0](https://github.com/outset-vtt/agent-plugins/releases/tag/v0.4.0) includes `outset-creator.zip` for Codex plugin-capable hosts, four individual skill ZIPs for Claude/Cowork, and `SHA256SUMS`. Choose your download in [installation instructions](guides/install-skills.md). The authoring skill pins its guide references to **v0.4.0**; `main` may contain newer changes than a tagged release. See the [first-use verification record](https://github.com/outset-vtt/compendium-authoring-guide/blob/main/guides/first-use-verification.md): Codex skill discovery and authenticated MCP reads passed, and the November 8, 2026 production rerun completed the quickstart through installation, monster creation, rolls and reload.
+You should see your campaigns, your role in each, and their scenes. Nothing is changed by this request.
 
-This package contains skills, not an MCP connection. Live operations use the separately authorized Outset service. Tool names may retain `dm-harness`; discover the live schemas before calling tools. Compendium examples target D&D SRD 5.2.1.
+## What you can ask for
 
-## Checks and contributions
+| Ask your agent to… | Skill |
+| --- | --- |
+| "Prepare this adventure PDF in my campaign" | [prepare-outset-adventures](plugins/outset-creator/skills/prepare-outset-adventures/SKILL.md) |
+| "Build an encounter scene from this map" | [build-outset-scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) |
+| "Add an ogre chieftain with a custom club attack" | [manage-outset-monsters](plugins/outset-creator/skills/manage-outset-monsters/SKILL.md) |
+| "Create the innkeeper as an NPC and give her a shop inventory" | [manage-outset-characters](plugins/outset-creator/skills/manage-outset-characters/SKILL.md) |
+| "Trap the corridor and put a locked chest in the vault" | [add-outset-traps-loot-and-doors](plugins/outset-creator/skills/add-outset-traps-loot-and-doors/SKILL.md) |
+| "Set up the ambush and a wandering monster table" | [script-outset-encounters](plugins/outset-creator/skills/script-outset-encounters/SKILL.md) |
+| "Track the cult's progress and the party's reputation" | [track-outset-campaign-state](plugins/outset-creator/skills/track-outset-campaign-state/SKILL.md) |
+| "Generate a 3D model for this boss and a handout of the map" | [generate-outset-assets](plugins/outset-creator/skills/generate-outset-assets/SKILL.md) |
+| "Make a crypt terrain kit" | [create-outset-terrain-kits](plugins/outset-creator/skills/create-outset-terrain-kits/SKILL.md) |
+| "Find a tavern scene on the Marketplace and install it" | [use-outset-marketplace](plugins/outset-creator/skills/use-outset-marketplace/SKILL.md) |
+| "Write my homebrew monsters and items so their rolls work" | [author-outset-compendium](plugins/outset-creator/skills/author-outset-compendium/SKILL.md) |
+
+Your agent picks the skill from your request. [use-outset](plugins/outset-creator/skills/use-outset/SKILL.md) handles sign-in and routing.
+
+## What to expect
+
+- **You approve before anything is spent or applied.** Your agent shows a preview of scene and adventure changes, and an estimate before any generation that uses credits.
+- **Changing a campaign needs the DM role** in that campaign.
+- **Private content stays private.** GM notes, traps and hidden creatures are visible only to you until you ask for a reveal.
+- **You can disconnect at any time** in Outset under Campaign settings > Agents > Manage Connected Agents.
+
+## Update
+
+```sh
+claude plugin marketplace update outset-vtt && claude plugin update outset-creator@outset-vtt
+codex plugin marketplace upgrade outset-vtt
+```
+
+[Release notes](RELEASE_NOTES.md)
+
+## Contribute
 
 ```sh
 python3 scripts/validate.py
 python3 scripts/test_packaging.py
-python3 scripts/package_plugin.py
 ```
 
-Validation checks the manifest, skill metadata and repository-relative links. Packaging creates five ZIPs and checksums under `dist/`; its artifact test checks skill contents, bundled references, exclusion of untracked files and repeatability. See [release verification](guides/releasing.md). These commands do not sign into Outset, exercise live tools, spend credits or install content.
-
-Use original or appropriately attributed examples. Keep credentials, signed URLs, private campaign data and dependencies on unpublished repositories out of contributions. Code, skills and original examples are [MIT licensed](LICENSE).
+`validate.py` checks the manifests, every skill's metadata and links, and that every tool a skill names exists on the Outset server. See [releasing](guides/releasing.md). Code, skills and original examples are [MIT licensed](LICENSE). Outset's [privacy policy](https://outset-vtt.gg/privacy-policy/) covers the hosted service.

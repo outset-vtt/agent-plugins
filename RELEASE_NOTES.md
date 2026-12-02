@@ -1,7 +1,21 @@
-# Outset Creator 0.4.0
+# Outset Creator 0.5.0
 
-- Scene building gives every named NPC a persistent NPC sheet through the actor tools. Role NPCs such as merchants, guards and innkeepers start from the closest installed stat block with `draft.compendiumSource`. NPCs who act like adventurers get a character-type class build. An existing NPC without rules adopts a stat block in place with `update_actor` `patch.compendiumSource` and keeps its name, notes, inventory, owners and token. Unnamed crowds and combat-only creatures stay monster tokens.
-- The first authoring task points at the Barrowdale Goblin Raider quickstart. The stale installation-blocker note is gone; the November 8, 2026 production rerun completed the quickstart through installation, monster creation, rolls and reload.
-- Pin authoring skill references and installation examples to the matching 0.4.0 guide and skills tags. Guide 0.4.0 replaces the Emberwatch and Lantern Marsh examples with Barrowdale.
+## One-step install
 
-Packaging and validation checks passed for this release. Stat-block NPC guidance needs an Outset server with `compendiumSource`, live since November 15, 2026. Claude/Cowork uploads, plugin-host installation and fresh OAuth consent were not retested for this release.
+- The plugin now includes the Outset connection. Claude Code and Codex install the skills and the connection with two commands, then you sign in once. See the [README](https://github.com/outset-vtt/agent-plugins#install).
+- This repository is a plugin marketplace for Claude Code, Claude and Codex. Updates arrive through `claude plugin update` and `codex plugin marketplace upgrade`.
+
+## Skills
+
+Eleven skills, up from four.
+
+- New: `use-outset` (sign-in, campaign lookup, routing), `prepare-outset-adventures`, `manage-outset-characters`, `add-outset-traps-loot-and-doors`, `script-outset-encounters`, `track-outset-campaign-state`, `create-outset-terrain-kits`, `use-outset-marketplace`.
+- `build-outset-scenes` is rewritten: composition and placement, blueprint patterns with worked examples, modular dungeons, and locking scenery on the map. It no longer tells agents to reject creature coordinates, which changed on the server in November.
+- `generate-outset-assets` now covers Handouts, image enhancement, ambient loops, thumbnails, uploads and library housekeeping.
+- `manage-outset-monsters` adds placing compendium monsters and a worked example.
+- `author-outset-compendium` leads with Markdown templates.
+- Every skill says what it is not for, names the skill that owns adjacent work, and ends with what to verify and report.
+
+## Checks
+
+- `validate.py` fails when a skill names a tool the Outset server does not have.

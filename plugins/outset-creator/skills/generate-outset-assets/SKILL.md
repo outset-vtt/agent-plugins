@@ -1,51 +1,104 @@
 ---
 name: generate-outset-assets
-description: Generate and recover reusable Outset monsters, characters, props, and audio through MCP, with cost estimates, model review, and optional campaign installation.
+description: Generate, upload, review, fix and install personal Outset assets through MCP. Use for "generate a monster model", "make a prop", "create music or a sound effect", "make a Handout", "animate this image", "upload my GLB", "fix the thumbnail", "add it to my campaign". Not for placing assets in scenes (build-outset-scenes), monster sheets (manage-outset-monsters) or selling (use-outset-marketplace).
 ---
 
-# Generate Outset Assets
+# Generate Outset assets
 
-Create reusable personal masters through the connected Outset MCP. No campaign is required for generation. Discover tools by final name; live schemas and limits take precedence over examples. If tools are absent, explain the missing Outset connection instead of inventing a request endpoint.
+Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign. Generation needs no campaign. Each campaign gets its own copy of a personal asset.
 
-Tools: `list_asset_library`, `get_asset_library_item`, `estimate_asset_generation_batch`, `generate_assets`, `get_asset_generation_batch`, `preview_asset_model_front`, `approve_asset_model_front`, `retry_asset_generation_items`, `add_asset_to_campaign`, and `get_asset_installation`.
+## Before you start
 
-Library reads require `assets:read`; generation requires `assets:generate`; installation requires `assets:write`. Monster stat binding additionally requires `monsters:read`. Optional publication tools and their permissions must be discovered separately.
+- Tools: see the table. The main path uses its first three rows plus `list_asset_library`.
+- OAuth scopes: `assets:read` for reads and previews, `assets:generate` for estimates, paid generation and model-front approval, `assets:write` for edits, uploads and installation. Add `monsters:read` when an item binds monster stats.
+- If the Outset tools are missing, read the `use-outset` skill.
+- Credit amounts are integers in credit micros (millionths of a credit).
 
-## Prepare a batch
+## Which tool for which job
 
-- Inspect existing library items and active batches before creating replacements. Resume unfinished work when it matches the request.
-- Choose only advertised asset kinds. Write a prompt for the reusable subject, readable silhouette or sound mix, materials, role, and style. Keep scene coordinates and map UVs out of reusable asset prompts.
-- Use caller-stable item keys such as `monster.marsh-scout` or `sfx.wooden-gate`. Keep them through estimation, submission, polling, and retry.
-- Resolve built-in monster stat IDs from tool results. Bind `monsterStatBlock.stableSrdId` only to an observed ID and verify the estimate's resolved monster label. Omit stats when the user wants a generic visual. Never use campaign-qualified references in campaign-free generation.
-- Split at the live batch limit. For standalone scene generation, require the advertised inspectable preview and approval lifecycle; otherwise use scene authoring.
+| Job | Tools | Read |
+| --- | --- | --- |
+| Generate characters, monsters, props, audio | `estimate_asset_generation_batch`, `generate_assets`, `get_asset_generation_batch` | below |
+| Approve a generated creature's facing | `preview_asset_model_front`, `approve_asset_model_front` | below |
+| Copy an asset into a campaign | `add_asset_to_campaign`, `get_asset_installation` | below |
+| Review a reference image; find or retry a job | `get_asset_generation_job`, `view_creator_image_preview`, `approve_asset_reference`, `retry_asset_generation_job` | [reference review and jobs](references/reference-review-and-jobs.md) |
+| Make a Handout; animate a saved image | `generate_handout`, `derive_asset_handout`, `generate_ambient_loop`, `review_ambient_loop` | [Handouts and loops](references/handouts-and-loops.md) |
+| Restyle a saved image | `enhance_asset_image`, `apply_asset_image_enhancement` | [image enhancement](references/image-enhancement.md) |
+| Upload the user's own file; render a model thumbnail | `prepare_creator_asset_upload`, `preview_asset_snapshot`, `save_asset_snapshot` | [uploads and thumbnails](references/uploads-and-thumbnails.md) |
+| Rename, archive, fix facing, grounding, size or light position, restore a version, update monster rules | `rename_asset`, `apply_asset_model_alignment`, `restore_asset_version` | [library housekeeping](references/library-housekeeping.md) |
 
-## Estimate and submit
+## Plan the batch
 
-Estimate the exact items. Show prompts, expected estimate, conservative reservation, available balance, sufficiency, and each batch's proposed ceiling. Obtain explicit approval for the exact batch and ceiling before paid submission. Native paid-action approval is sufficient after the matching estimate is visible. Changed prompts, kinds, bindings, options, or item sets require a new estimate.
+1. Call `list_asset_library` (filter by `query`, `type` or `status`) and `list_asset_generation_batches`. Resume existing work instead of paying twice.
+2. Write one item per asset. Use `kind` `character`, `monster`, `prop`, `music`, `atmosphere` or `sfx`. Handouts and loops have their own tools; scenes belong to `build-outset-scenes`. `item` and `illustration` items stop for reference review (see that reference).
+3. Give each item a stable `itemKey` (1 to 80 letters, digits, `.`, `_`, `-`), such as `monster.marsh-goblin`. Estimates, polling, review and retry all address the item by this key.
+4. Write the `prompt` for a reusable subject: build and body proportions, materials, silhouette, style. Leave out scene positions.
+5. For audio kinds only: `durationSeconds` is 3 to 600 for `music` and 0.5 to 30 for `atmosphere` and `sfx`; `promptInfluence` does not apply to `music`; `atmosphere` and `sfx` prompts are limited to 450 characters.
+6. To give a monster built-in stats, set `monsterStatBlock` to `{ "stableSrdId": "<id>" }` with a built-in SRD monster id seen in a tool result. The `packId` and `entryId` form is rejected here. Omit the field for a visual with no stats.
+7. A batch holds 1 to 25 items. Split larger requests.
 
-Use a fresh UUIDv4 `submissionId` for deliberately new work. Reuse it only to retry the identical request. Set `maxEstimatedCreditMicros` to the approved ceiling; do not raise it silently. Insufficient credits require a smaller approved batch or deferral.
+## Estimate, approve, submit
 
-Record returned batch, item, job, library IDs, request hash, item keys, statuses, errors, and credit information. Inspect `structuredContent.result`. Do not treat `queued`, `running`, or item-level `generating` as success.
+1. Call `estimate_asset_generation_batch` with the exact items. It returns `expectedCreditMicros` and `reservationCreditMicros` per item and in total, `availableCreditMicros`, `sufficientCredits`, `warnings`, and each bound monster's `label`.
+2. Show the user the prompts, expected cost, reservation, balance and warnings. Check each monster label is the intended creature. A warning blocks submission until the item is fixed.
+3. Get approval for these items and a ceiling at or above the reservation. Any changed item needs a new estimate.
+4. Call `generate_assets` with the same items, a fresh UUID `submissionId` and the approved `maxEstimatedCreditMicros`. The server rejects a ceiling below its current reservation and a balance that is too low.
+5. If the response is lost, call again with the same `submissionId` and items. A new id buys the batch twice.
 
-## Monitor and review
+```json
+{
+  "submissionId": "7b0d6c1e-3f0a-4c55-9a51-2f6f1f1f7a10",
+  "maxEstimatedCreditMicros": 2400000,
+  "items": [
+    {
+      "itemKey": "monster.marsh-goblin",
+      "kind": "monster",
+      "prompt": "Wiry goblin scout, short legs, long arms, oversized ears, patched leather jerkin, rusty short blade held low, full body, neutral standing pose, painterly fantasy realism",
+      "monsterStatBlock": { "stableSrdId": "goblin-warrior" }
+    },
+    {
+      "itemKey": "atmosphere.flooded-chapel",
+      "kind": "atmosphere",
+      "prompt": "Flooded stone chapel, slow water drips, distant wind, no music, no voices",
+      "durationSeconds": 24,
+      "loop": true,
+      "promptInfluence": 0.75
+    }
+  ]
+}
+```
 
-Poll with moderate backoff to `completed`, `completed_with_errors`, or `failed`; inspect individual items as well as aggregate status. An item in `reviewing` has completed paid generation and needs unpaid model-front review, not a paid retry.
+## Poll and review
 
-For a reviewing character or monster:
+Call `get_asset_generation_batch` with the returned `id`, pausing between calls. Read every item's status.
 
-1. Call `preview_asset_model_front` with the exact batch ID and item key; inspect the PNG and generation reference when supplied. Canonical front is `+Z`.
-2. If default candidates do not face forward, request one through eight unique whole-degree offsets from 0 through 359.
-3. Approve the exact artifact, ordered candidate array, and chosen member with `approve_asset_model_front`.
-4. Poll again. A stale artifact or changed candidates requires another preview. Never install or publish a pending master through another surface.
+- Batch `queued` and `running` are not finished. `completed`, `completed_with_errors` and `failed` are terminal.
+- Item `ready` is success and carries `libraryItemId`. Item `failed` carries `error`.
+- Item `reviewing` means a character or monster model is built and paid for and waits for a free facing check. The batch stays `running` until you approve it. Do not retry it.
 
-Front approval saves a render offset on the master. It does not change tactical facing, actor data, existing campaign copies, or immutable releases.
+For each `reviewing` item:
 
-## Recover and deliver
+1. Call `preview_asset_model_front` with `batchId` and `itemKey`. It returns a PNG contact sheet of the model at the current, 0, 90, 180 and 270 degree offsets, plus `artifactId` and `candidateOffsetsDegrees`.
+2. Pick the candidate where the creature faces the viewer. If none does, call again with your own `candidateOffsetsDegrees` (1 to 8 unique whole degrees, 0 to 359).
+3. Call `approve_asset_model_front` with `batchId`, `itemKey`, the returned `artifactId`, the same `candidateOffsetsDegrees` in the same order, and the chosen one as `modelFrontOffsetDegrees`.
+4. If the server reports a stale artifact, preview again. Then poll until the item is `ready`.
 
-For partial failures, preserve ready siblings and report failed item keys and safe errors. Retry only selected failed keys after paid approval under the live tool's cost contract. Never create a replacement batch merely to retry failures. After an uncertain submission, replay its identical ID or poll its observed batch.
+Approval sets how the model is drawn. It does not rotate tokens already in play.
 
-Install only when the user requested campaign use. Resolve the destination campaign and compatible personal version, call `add_asset_to_campaign`, and follow `get_asset_installation` to its advertised terminal state. Installation does not imply scene placement.
+## Recover failures
 
-Use `generate_and_publish_assets` only for an explicit direct Marketplace-publication request after confirming distribution rights, discovering the live contract, and showing the exact paid estimate. Personal versions, immutable Marketplace releases, and installed campaign copies have separate lifecycles. Updating a master does not rewrite copies or releases; do not invent a publisher's rules version to describe an Outset interpretation change.
+- On `completed_with_errors`, keep the ready items and report each failed `itemKey` with its `error`.
+- `retry_asset_generation_items` retries failed keys inside the same batch. It is paid and takes no ceiling, so get approval for the named items first. For a number, call `estimate_asset_generation_retry` with the item's `generationJobId`.
+- Do not resubmit the batch under a new `submissionId` to redo failures. That generates and charges every item again.
 
-Report terminal batch statuses, ready library items, unresolved item keys, returned estimated or charged credits, and requested installation or publication outcomes. Do not expose signed upload URLs, tokens, provider credentials, or internal diagnostic dumps.
+## Add to a campaign when asked
+
+1. Resolve the campaign id with `list_campaign_scenes` (scope `scenes:read`). The user must be a member of the campaign.
+2. Call `add_asset_to_campaign` with a fresh UUID `submissionId`, the `libraryItemId` and the `campaignId`.
+3. Poll `get_asset_installation` with the returned `id` until `status` is `ready` or `failed`. Show any `warnings`, for example a monster whose stats the campaign rules cannot run.
+
+The copy is independent: later edits to the personal asset do not change it. An asset with a pending model-front review is rejected. Handouts are rejected; the user adds one in Creator Studio, My assets, **Add to Handouts**. If installation fails, retry the installation, not the generation. Placing the copy on a map belongs to `build-outset-scenes`.
+
+## Finish
+
+Re-read `get_asset_generation_batch` for every batch and `get_asset_installation` for every installation. Report batch ids and terminal statuses, each ready `libraryItemId`, failed item keys with errors, items still waiting for review, the approved ceiling, and which campaigns received copies.

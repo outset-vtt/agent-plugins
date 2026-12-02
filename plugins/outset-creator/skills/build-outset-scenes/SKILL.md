@@ -1,48 +1,88 @@
 ---
 name: build-outset-scenes
-description: Build and revise playable Outset scenes through MCP. Use for maps, grid calibration, terrain, encounters, props, lighting, private GM notes, and coordinated adventures.
+description: Build or revise one Outset scene through MCP. Use for a new scene, map upload, grid calibration, modular dungeon terrain, props, lighting, scene settings, and build preview, apply, retry or revert. Not for monster sheets (manage-outset-monsters), NPCs (manage-outset-characters), traps, loot or doors (add-outset-traps-loot-and-doors), or multi-scene adventures (prepare-outset-adventures).
 ---
 
-# Build Outset Scenes
+# Build Outset scenes
 
-Build through the connected Outset MCP. Live descriptions, schemas, permissions, and limits are authoritative. Discover tools by final name even if the host adds a prefix. If unavailable, explain the missing connection and continue with a clearly labeled offline brief where useful.
+Build one playable scene at a time: its map or modular terrain, props, lights, environment, grid and settings. Every content change goes through a scene build: you write a `SceneBuildBlueprintV2`, the server previews it, the user approves a rendered artifact, and the server applies it.
 
-## Discover and scope
+## Before you start
 
-The core tools are `list_campaign_scenes`, `get_scene`, `update_scene_settings`, `inspect_scene`, `project_scene_coordinate`, `list_scene_build_inputs`, `preview_scene_build`, `get_scene_build_preview_artifact`, `approve_and_apply_scene_build_preview`, `get_scene_build_summary`, `get_scene_build`, `refresh_scene_build_preview`, `retry_scene_build_items`, and `revert_scene_build`.
+- Tools: `get_authoring_payload_schema` and those in the table below.
+- Scopes: `scenes:read` for reads and inspection, `scenes:write` for previews, applies and settings. Generated inputs also need `assets:generate`, and a generated monster with a pinned stat block needs `monsters:read`. Map upload needs `assets:write`.
+- You must be a DM of the campaign (`role: "dm"` in `list_campaign_scenes`).
+- If the Outset tools are missing, read the `use-outset` skill.
 
-Reads require `scenes:read`; changes require `scenes:write` and current DM membership. Generated inputs need `assets:generate`; spatial notes require their advertised scopes. Copy campaign, scene, asset, entity, revision, build, and artifact IDs from results.
+## Which tool for which job
 
-Resolve the campaign, new or existing scene, tactical purpose, footprint, terrain, encounter groups, and available assets. Make low-risk creative choices within the brief. Ask only when missing information affects campaign selection, cost, destructive changes, or expected encounter balance. Without party and rules context, describe an encounter as tactically arranged and balance-unverified.
+| Job | Tool |
+| --- | --- |
+| Find campaigns, scenes, groups, `layoutRevision` | `list_campaign_scenes` |
+| Read entities, maps, environment, blockers, `revision` | `get_scene` |
+| Name, camera, grid visibility, travel map, arrival audio, fixed time and weather | `update_scene_settings` |
+| Scene order and groups | `update_campaign_scene_layout` |
+| Pixel, map UV, world and grid conversion | `project_scene_coordinate` |
+| Find ready Collection items to place | `list_scene_build_inputs` |
+| Compile rooms into modular terrain | `draft_modular_dungeon_blueprint`, `get_terrain_region` |
+| Preview, show, apply | `preview_scene_build`, `get_scene_build_preview_artifact`, `approve_and_apply_scene_build_preview` |
+| Follow and repair a build | `get_scene_build_summary`, `get_scene_build`, `refresh_scene_build_preview`, `retry_scene_build_items`, `revert_scene_build` |
+| Render or measure a scene or pending build | `inspect_scene` |
+| Check a creature can walk a route | `inspect_scene_navigation` |
+| Upload a battle map image | `begin_map_upload`, `complete_map_upload`, `finalize_map_import`, `resolve_prepared_map` |
 
-## Inspect and compose
+## Facts to hold
 
-1. Read the existing scene and revision, including protected characters and portals. Existing-scene builds merge: omitted content remains; only explicit removal lists delete it.
-2. Read [coordinates and maps](references/coordinates-and-maps.md) for spatial work. Persist `world-v1`; project pixels and map UVs with the live projection tool. A map's center differs from its image's top-left. Resolve topology, physical scale, spacing, and origin separately.
-3. Page through targeted `list_scene_build_inputs` results. Reuse ready assets when their role, style, geometry, and rules defaults fit. Require exact kit/version identity for modular terrain.
-4. Load the live `SceneBuildBlueprintV2` schema. Use stable semantic keys, reference every asset alias, and generate only missing inputs. For compatible rectangular layouts, discover `draft_modular_dungeon_blueprint`. For coordinated scenes, load the advertised `AdventurePackage.v2` schema and use the unified adventure lifecycle rather than applying child previews independently.
-5. Preserve recognizable topology, entrances, landmarks, cover, movement lanes, and rally placement. Fit props using measured bounds. Irregular caves need appropriate geometry, not an unexplained rectangular substitute. Place every light at a visible source and preserve its intended enabled state.
-6. Keep `target.dmNotes` a synopsis; put keyed adventure content in private spatial GM notes. Creating a note never reveals it. Reveal or revoke only on an explicit request identifying the audience and content.
+- Resolve campaign, scene, entity and Collection ids from list or get tools. Never guess an id from a name.
+- All positions are absolute world coordinates: `+X` right, `+Y` up, `+Z` down the map. Blueprints, blockers, the environment and every non-creature entity use `world-v1`. Saved creature entities (`character`, `npc`, `monster`) carry `coordinateSpace: "world-v2"`, with `position` at the feet.
+- Never write a creature's Y. In a blueprint a creature takes `horizontalPosition: [x,z]` and optional `altitude` above the ground there; `worldPosition` is rejected for creatures. Creatures stand on the scene's collision world (every prop and terrain piece with a collider), so a token placed over a table stands on the table. Leave altitude at 0 unless it flies.
+- An existing-scene blueprint merges. Omitted content stays. Only `entities.remove`, `blockers.remove` and `encounter.removeEntryIds` delete.
+- A build locks every terrain entity and modular piece it creates on the map (`canvasLocked: true`). Props are created unlocked and no MCP field locks them. Default: fixed scenery locked, anything handled in play unlocked. See [blueprint patterns](references/blueprint-patterns.md#locks-on-the-map).
+- `update_scene_settings` and `update_campaign_scene_layout` apply at once, with no preview. A settings change advances the scene revision, so refresh any pending build preview afterward.
 
-Do not author persistent characters, ownership, raw document identities, actor IDs, fog exploration, live encounters, chat, dice, or live audio through a blueprint. Do not update or remove existing characters or portals. For persistent monster sheets and existing token links, use the monster tools; scene builds own the isolated sheets for tokens they create.
+## Workflow
 
-## Give named NPCs real sheets
+1. **Read.** Call `list_campaign_scenes`. For an existing scene call `get_scene` and keep its `revision`, entity ids, `maps` and `environment`.
+2. **Find inputs.** Page `list_scene_build_inputs` with `kind`, `query` or `modularOnly`. Generate only what no ready item covers.
+3. **Load the schema.** Call `get_authoring_payload_schema` with `contract: "sceneBlueprint"`. The server validates `blueprint` strictly against it.
+4. **Draft.** Write the blueprint with stable keys. For rooms and corridors from a terrain kit, start from `draft_modular_dungeon_blueprint` and add props, lights and creatures to the returned blueprint. Every `entities.create` entry needs an explicit `patch.visibility`.
+5. **Preview.** Call `preview_scene_build` with a fresh UUID `submissionId`. It stores a build in status `preview` and changes nothing in the scene. Keep `id`, `previewHash`, `baseRevision`, `diff`, `warnings` and `estimate`.
+6. **Inspect.** Call `inspect_scene` on the build to see the assembled 3D result before anyone pays for it.
+7. **Show.** Call `get_scene_build_preview_artifact`. Show the user the PNG, every removal, every warning, each generation prompt, and `proposedMaxEstimatedCreditMicros`. Do not continue while `stale` is true or `approvable` is false.
+8. **Apply.** After the user approves that artifact, call `approve_and_apply_scene_build_preview` with its `buildId` and `artifactId`. This is the paid and destructive step.
+9. **Follow.** Poll `get_scene_build_summary` until the status is `completed`, `completed_with_errors`, `conflict`, `failed` or `reverted`.
+10. **Verify.** Re-read `get_scene`, then `inspect_scene` at the new revision.
 
-Give every named NPC a persistent NPC sheet through the actor tools (`actors:write`), not a monster token, so the DM can roll for them and the sheet ships with the adventure. Call `get_actor_authoring_context`, then `create_actor`, then `place_actor_token` or `link_actor_to_token`.
+### Worked example: a new lit chamber
 
-- **Role NPCs** (merchant, guard, innkeeper, priest): start from the closest installed stat block. Find it with `list_monster_compendium_entries` and pass `draft.compendiumSource` with its `packId` and `entryId`. Good SRD starting points are Commoner, Guard, Noble, Bandit, Cultist, Priest, Mage, Knight, Spy, Scout and Tough. Give the NPC its own name, race, job title, notes and shop stock; omit rules, fields, resources and abilities, which the stat block supplies.
-- **NPCs who act like adventurers:** build them on a character actor type with a class.
-- **Existing NPCs without rules:** adopt a stat block in place with `update_actor` and `patch.compendiumSource`. Name, notes, inventory, owners and token are kept.
-- Unnamed crowds and combat-only creatures stay monster tokens.
+1. `list_campaign_scenes` returns `campaignId: "cmp_41c2"` with `role: "dm"`.
+2. `list_scene_build_inputs` `{ "campaignId": "cmp_41c2", "modularOnly": true, "limit": 100 }` returns the installed kit's floors, walls, corners and a door.
+3. `draft_modular_dungeon_blueprint` with rooms and one door (full call in [modular dungeons](references/modular-dungeons.md#draft-call)) returns a blueprint.
+4. Add a brazier prop with a `light` and a generated altar to that blueprint (see [blueprint patterns](references/blueprint-patterns.md#new-scene)).
+5. `preview_scene_build` `{ "submissionId": "7f0c2a52-0d4e-4b53-9d0c-2f6f0a1e9b11", "blueprint": { ... } }` returns `id: "bld_9a1"` with `status: "preview"`.
+6. `inspect_scene` `{ "request": { "target": { "kind": "build", "buildId": "bld_9a1", "expectedPreviewHash": "<previewHash>" }, "views": ["overview", "top"] } }`.
+7. `get_scene_build_preview_artifact` `{ "buildId": "bld_9a1" }` returns the PNG and `artifactId`. Show it and get approval.
+8. `approve_and_apply_scene_build_preview` `{ "buildId": "bld_9a1", "artifactId": "<artifactId>" }`.
+9. `get_scene_build_summary` `{ "buildId": "bld_9a1" }` until terminal, then `get_scene` and `inspect_scene` on the saved revision.
 
-## Preview, apply, and recover
+## References
 
-Read [approval and recovery](references/approval-and-recovery.md). Preview does not change scene content or spend generation credits. Render the exact artifact and show the diff, removals, warnings, generation prompts, estimate, and proposed ceiling before apply. A changed blueprint or stale preview needs a fresh visible artifact and matching approval.
+- [Coordinates and maps](references/coordinates-and-maps.md): read before any position, map upload, grid calibration or multi-level work.
+- [Blueprint patterns](references/blueprint-patterns.md): read when writing a blueprint; worked `SceneBuildBlueprintV2` examples, limits, lights, locks.
+- [Modular dungeons](references/modular-dungeons.md): read when building rooms from a terrain kit, replacing a terrain region, or rebuilding a 2D map in 3D.
+- [Composition and placement](references/composition-and-placement.md): read when dressing a scene, fitting props, placing lights or reviewing renders.
+- [Approval and recovery](references/approval-and-recovery.md): read before asking for approval and whenever a build is stale, partial, failed or needs a revert.
 
-Inspect assembled textured previews when ready inputs permit it. Apply only the approved artifact IDs, then follow the durable build to a terminal state. Partial success is not completion. Retry selected failed items without replacing ready siblings; do not replay uncertain work under a new submission ID.
+## What belongs to other skills
 
-## Verify and deliver
+- Named NPCs and player characters need persistent sheets, which a blueprint cannot create or move. Use `manage-outset-characters`.
+- Monster sheets and token links: `manage-outset-monsters`. A blueprint can place a ready monster item; scripting the fight is `script-outset-encounters`.
+- Door behavior, traps, loot, portals, interactions and private GM notes: `add-outset-traps-loot-and-doors`. Scenes have no notes field.
+- Reusable assets: `generate-outset-assets`. New terrain kits: `create-outset-terrain-kits`.
+- Several linked scenes, or placing a newly uploaded personal map: `prepare-outset-adventures`.
 
-Re-read the saved scene and inspect its exact revision from top, overview, and gameplay views. A partial render is not complete visual evidence. Check map scale and origin, rally position, seams, lighting, prop fit, and traversable connections. Use `inspect_scene_navigation` when available to verify important routes with an existing creature. For adventures, run `validate_adventure_scene` when available and resolve dangling references.
+## Finish
 
-Report complete, partial, conflicted, failed, or reverted status; scene/build IDs; final revision; returned credit usage; and any unresolved warnings. Distinguish private notes from explicitly revealed notes. Revert only when requested; generated assets and charges survive a revert.
+Re-read `get_scene` and confirm what the diff promised. Run `inspect_scene` on the saved revision from `overview` and `top`, plus one `low` view of the main landmark; `complete: false` means visuals are missing, so the image is not full evidence. When the scene holds a creature, check one route from the entrance with `inspect_scene_navigation`.
+
+Report: the build status, scene id and build id, final revision, credits from the returned estimate, failed asset keys, unresolved warnings, and which props the DM should lock or leave unlocked. Never report success from a preview or a build that is still `queued`, `generating` or `applying`.

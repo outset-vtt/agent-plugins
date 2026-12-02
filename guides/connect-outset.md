@@ -1,77 +1,70 @@
-# Connect your agent to Outset
+# Set up Outset with your agent
 
-Skills provide instructions. MCP provides authorized access to your Outset account. Install the [skills](install-skills.md) separately, then connect the host you use.
-
-## Before you connect
-
-- Sign in to [Outset](https://app.outset-vtt.gg/) and confirm you can open the intended campaign.
-- Use an account with DM access for scene building and monster management.
-- Your host must support remote HTTP MCP and browser OAuth sign-in. Workspace administrators may control connector availability.
-
-**Server URL:** `https://api.outset-vtt.gg/mcp`
-
-Outset advertises browser OAuth with PKCE and automatic client registration. Use sign-in, not a pasted API key. Installing a skill or connecting MCP does not grant extra campaign permissions or generation credits.
-
-## Codex
-
-With the Codex CLI installed:
-
-```sh
-codex mcp add outset --url https://api.outset-vtt.gg/mcp
-codex mcp login outset
-codex mcp list
-```
-
-Follow the browser sign-in and consent flow with your Outset account. If the add command already completed sign-in, the login step may be unnecessary. Start a new session after configuring the server, then use the verification prompt below.
-
-For a host-managed connection, use its custom MCP setup, enter the same URL and choose OAuth. Do not assume a CLI configuration also connects a separately managed host account. See [official Codex MCP guidance](https://developers.openai.com/codex/mcp) and [OpenAI's custom MCP setup](https://developers.openai.com/plugins/quickstart).
+Installing the Outset Creator plugin gives your agent the Outset skills and the Outset connection together. Then you sign in once with your Outset account. No API key is involved.
 
 ## Claude Code
 
-In a terminal:
-
 ```sh
-claude mcp add --transport http --scope user outset https://api.outset-vtt.gg/mcp
+claude plugin marketplace add outset-vtt/agent-plugins
+claude plugin install outset-creator@outset-vtt
 ```
 
-Open Claude Code, run `/mcp`, select Outset and complete browser authentication. Check the connection with `claude mcp get outset`, then use the verification prompt.
+Start Claude Code, run `/mcp`, choose the Outset server and sign in. Your browser opens the Outset consent page; choose **Allow connection**.
 
-The user scope makes this connection available to your local Claude Code projects. It does not configure Claude/Cowork's remote connector. [Official Claude Code MCP instructions](https://code.claude.com/docs/en/mcp).
+## Codex
 
-## Claude and Cowork
+```sh
+codex plugin marketplace add outset-vtt/agent-plugins
+codex plugin add outset-creator@outset-vtt
+codex mcp login outset
+```
 
-1. Open **Customize → Connectors**, then **Add custom connector**.
-2. Name it **Outset** and enter `https://api.outset-vtt.gg/mcp`.
-3. Choose browser sign-in/OAuth. If offered an OAuth client choice, use **Register automatically**, which matches Outset's advertised registration endpoint.
-4. Complete setup and connect with your Outset account.
-5. Enable the connector for the conversation, then use the verification prompt.
+Your browser opens the Outset consent page; choose **Allow connection**. Start a new Codex session afterwards so it loads the skills and tools. Inside Codex, `/plugins` shows the plugin and lets you turn it on or off.
 
-For organization-managed accounts, an owner may need to add the connector first; each member then connects their own account. See [Claude's remote connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) for current host labels and availability.
+## Claude on the web or desktop
 
-## Verify the connection
+1. Open **Customize > Plugins**, choose **Add**, then **Add marketplace**, and enter `outset-vtt/agent-plugins`.
+2. Install **Outset Creator**.
+3. Open the plugin's **Connectors** tab and connect **Outset**. Sign in and choose **Allow connection**.
+
+If your organization manages plugins or connectors, an owner may need to allow them first.
+
+## Check that it works
 
 Ask your agent:
 
-> Use Outset to list the campaigns and scenes my account can access, including my role. Do not create, edit, install, publish or generate anything.
+> List my Outset campaigns and scenes.
 
-The live `list_campaign_scenes` tool should return accessible campaign/scene summaries and your role. An authenticated empty list is possible when the account has no campaign memberships. A configured server or installed skill alone is not proof of successful access.
+You should see each campaign, your role in it, and its scenes. A new account with no campaigns returns an empty list, which still means the connection works.
 
-Confirm the campaign name and role before asking for changes. This check does not require paid generation or modifying a campaign.
+## Connect without the plugin
+
+Any agent that supports remote MCP servers with browser sign-in can connect directly. You get the tools without the skills.
+
+**Server URL:** `https://api.outset-vtt.gg/mcp`
+
+| Host | Command or steps |
+| --- | --- |
+| Claude Code | `claude mcp add --transport http --scope user outset https://api.outset-vtt.gg/mcp`, then `/mcp` and sign in |
+| Codex | `codex mcp add outset --url https://api.outset-vtt.gg/mcp` (sign-in starts by itself; if it does not, run `codex mcp login outset`) |
+| Claude | **Customize > Connectors > Add custom connector**, enter the URL, choose browser sign-in |
+| Other | Add a remote HTTP MCP server with the URL and choose OAuth. Outset registers your client automatically; leave client id and secret empty |
+
+If you connected this way before and now install the plugin, keep either one. Both point at the same server and your agent connects once.
 
 ## Troubleshooting
 
-| Symptom | Next step |
+| What you see | What to do |
 | --- | --- |
-| The skill is installed but no Outset tools appear | Add and enable the MCP connection in this host, then start a new session |
-| Authentication is required or expired | Reconnect/sign in through the host; in Codex use `codex mcp login outset`, in Claude Code use `/mcp` |
-| Client registration fails | Confirm the URL and use automatic registration if the host offers it; no client secret is required by the advertised public-client flow |
-| Your campaign is absent | Confirm the signed-in Outset account and campaign membership; an empty list is not permission to create replacements |
-| Reads work but a write is denied | Check current DM membership and the connection's granted scopes; reconnect if consent needs updating |
-| Remote connection fails | Use the HTTPS API URL ending in `/mcp`, not the app URL; check host connector policy and service reachability |
-| A tool referenced by a skill is missing | Discover the current tools; report the missing capability instead of inventing a request |
+| The agent says it has no Outset tools | Start a new session after installing. In Claude Code check `/mcp`; in Codex check `codex mcp list` |
+| "Needs authentication" or "Not logged in" | Sign in: `/mcp` in Claude Code, `codex mcp login outset` in Codex, the Connectors tab in Claude |
+| The browser shows the Outset sign-in page instead of the consent page | Sign in to Outset first; you are returned to the consent page |
+| Your campaign is missing from the list | You are signed in to a different Outset account, or you are not a member of that campaign |
+| Reading works but a change is refused | Changing a campaign needs the DM role in that campaign |
+| A change is refused for a missing permission | Disconnect in Outset (Campaign settings > Agents > Manage Connected Agents), then sign in again from your agent |
+| `outset-creator@agent-plugins` is not found | The marketplace is named `outset-vtt`: use `outset-creator@outset-vtt` |
+| The connection fails outright | Use the API URL ending in `/mcp`, not the app URL. Check that your network allows `api.outset-vtt.gg` |
 
-## Verification scope
+## Disconnect
 
-The public [resource metadata](https://api.outset-vtt.gg/.well-known/oauth-protected-resource) and [authorization metadata](https://api.outset-vtt.gg/.well-known/oauth-authorization-server) were checked on November 7, 2026. Host commands follow the official references above. This guide is not a claim that every host/version has passed an end-to-end OAuth test; use the read-only check to verify your own connection.
-
-The [0.3.1 first-use record](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.3.1/guides/first-use-verification.md) includes a successful authenticated read using an existing MCP session. It does not cover fresh OAuth consent or all supported host installations.
+In Outset, open **Campaign settings > Agents > Manage Connected Agents** and choose **Revoke access**. That ends the agent's access immediately. To remove the plugin: `claude plugin uninstall outset-creator@outset-vtt` or `codex plugin remove outset-creator@outset-vtt`.

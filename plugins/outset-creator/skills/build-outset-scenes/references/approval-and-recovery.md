@@ -1,88 +1,96 @@
-# Approval, Evidence, And Recovery
+# Approval and recovery
 
-Read this reference when previewing, requesting paid or destructive approval,
-monitoring a build, refreshing stale work, retrying failures, or reverting.
+Read this before asking the user to approve a build, while following a build, and whenever a build is stale, partial, failed or needs a revert.
 
-## Preview Ledger
+## Build lifecycle
 
-Generate a fresh UUIDv4 `submissionId` for a new preview. Reuse it only to replay
-the identical request. Record from `structuredContent.result`:
+| Status | Meaning | Next |
+| --- | --- | --- |
+| `preview` | Stored, nothing applied, nothing charged. | Show the artifact, then apply. |
+| `queued`, `generating`, `applying` | Approved and running. | Poll. |
+| `completed` | Everything applied. | Verify. |
+| `completed_with_errors` | Some generated inputs failed. Work that did not depend on them applied. | Retry the failed keys or accept. |
+| `conflict` | The scene changed under the build. | Refresh. |
+| `failed` | Nothing more will happen. | Read `error`, then refresh or start over. |
+| `reverted` | The build was undone. | Done. |
 
-- campaign and scene IDs;
-- base revision;
-- build ID and preview hash;
-- normalized blueprint and dependencies;
-- exact diff, warnings, and explicit removals;
-- expected and conservative credit estimates;
-- proposed credit ceiling.
+The last five are terminal.
 
-When available, render `get_scene_build_preview_artifact`. Verify that it is
-approvable and not stale, and that its metadata matches the full preview. The PNG
-is evidence; structured metadata remains the approval contract.
+## What to keep from a preview
 
-## Rendered Inspection
+From `preview_scene_build`: the build `id`, `previewHash`, `baseRevision`, `diff`, `warnings`, and `estimate` (`expectedCreditMicros`, `reservationCreditMicros`, `availableCreditMicros`, `sufficientCredits`). `reservationCreditMicros` is the conservative ceiling the server will hold.
 
-Use `inspect_scene` for assembled textured evidence before apply and after each
-visual correction. Copy the preview hash or saved scene revision from its current
-read. Keep overview and top views for composition, then focus a seam, prop group,
-entrance or light source at a low angle. Reuse returned camera recipes for fair
-before/after comparisons. Labels map numbered pixels to exact entity IDs.
+A `submissionId` is a fresh UUID per blueprint. Repeating the same id with the identical blueprint is a safe retry and returns the same build. A changed blueprint needs a new id and gives a new build.
 
-`complete: false` means missing visuals or pending generated inputs. A partial
-image cannot establish scene-wide visual quality. Isolation removes neighboring
-geometry and lights; use it for diagnosis, then recheck in context. Inspect the
-static-render warnings and use the app for unsupported visuals or gameplay UI.
-Inspection does not approve a build or replace the apply artifact.
+If `sufficientCredits` is false, cut generated inputs or use ready Collection items, then preview again. Do not apply.
 
-## Compact Approval Packet
+## Inspect before approval
 
-```text
-Target: <scene and campaign>
-Build / revision: <buildId> / <baseRevision>
-Creates: <counts and important identities>
-Updates: <fields and records>
-Removes: <every deletion, or none>
-Generation: <each asset key and prompt>
-Warnings: <all warnings, or none>
-Credits: expected <x>; reservation and proposed ceiling <y>
-Partial success: failed dependencies are skipped; independent ready work may apply
-Persistence: generated assets, usage, and charges survive failure and revert
+`inspect_scene` renders a pending build without applying it, generating anything or charging credits. Load `contract: "sceneInspection"` first.
+
+```json
+{ "request": { "target": { "kind": "build", "buildId": "bld_9a1", "expectedPreviewHash": "ph_3c7" },
+  "views": ["overview", "top"], "overlays": ["labels"] } }
 ```
 
-If the user changes any item, preview again. Apply only after the matching
-artifact is visible and the exact diff and ceiling are approved.
+- Generated inputs do not exist yet, so they appear in `pendingAssetKeys` and the result has `complete: false`. Judge layout from this render and the generated models after apply.
+- `overlays: ["labels"]` numbers entities in the image; the result maps each number to an entity id.
+- `output: "bounds"` returns measurements without rendering images. Use it first when you only need sizes.
+- A stale revision or preview hash fails before rendering. Re-read and try again.
 
-## Apply And Monitor
+## Approval packet
 
-Call `approve_and_apply_scene_build_preview` with the exact visible `buildId` and
-`artifactId`. The artifact binds renderer version, preview hash, revision, and
-ceiling. Do not use the retired text-echo apply payload.
+Call `get_scene_build_preview_artifact`. It returns a PNG and metadata: `artifactId`, `stale`, `approvable`, the diff counts, `entityRemovals`, `generatedInputs` with each prompt and its cost, `warnings`, and `proposedMaxEstimatedCreditMicros`.
 
-The server re-estimates before spending. If cost exceeds the ceiling, reduce
-inputs or obtain approval for a newly previewed estimate.
+Show the user the image and a short summary:
 
-Poll `get_scene_build_summary`, falling back to `get_scene_build`, through
-`queued`, `generating`, and `applying`. Terminal states are `completed`,
-`completed_with_errors`, `conflict`, `failed`, and `reverted`. Load the full build
-for recovery and the final audit.
+```text
+Scene: <label> in <campaign>
+Creates: <counts by kind, and the important names>
+Updates: <what changes>
+Removes: <every removed entity and blocker by name, or none>
+Generates: <each asset key and its prompt>
+Warnings: <all, or none>
+Credits: expected <x>, ceiling <y>, available <z>
+If a generated input fails: what depends on it is skipped; the rest applies
+A revert does not refund credits or delete generated assets
+```
+
+The artifact fixes the preview hash, the scene revision and the credit ceiling. If the user changes anything, or the scene changes, preview or refresh and show a new artifact. An approval of one artifact does not carry over to the next.
+
+## Apply and follow
+
+`approve_and_apply_scene_build_preview` takes exactly `buildId` and `artifactId`. A stale or mismatched artifact is refused with a conflict; request a new artifact and show it. Calling it again for a build that is already running or done returns the current summary and does not apply twice.
+
+Poll `get_scene_build_summary`. It reports `status`, each generated item (`pending`, `generating`, `ready`, `failed`), operation counts, `failedOperations`, and `postApplyRevision` once applied. Generation can take minutes; poll at a relaxed interval. Use `get_scene_build` when you need the full blueprint, diff and operation ledger.
 
 ## Recovery
 
-- `completed_with_errors`: identify playable content and missing asset keys.
-  Retry only selected failed keys, against the current post-apply revision, after
-  renewed ceiling approval. Preserve ready siblings.
-- `conflict` or stale preview: call `refresh_scene_build_preview` and present its
-  new revision, diff, warnings, estimate, and artifact. Never auto-apply it.
-- authorization error: request the missing scope or current DM membership.
-- invalid cursor: restart listing without the old cursor.
-- insufficient credits: reduce generation or use ready Collection items, then
-  create a new preview.
-- terminal failure: report the safe error and preserve the ledger. Use only an
-  advertised recovery tool.
+| Situation | Do this |
+| --- | --- |
+| Artifact is `stale`, or status is `conflict` | `refresh_scene_build_preview` with the `buildId`. It rebases onto the current scene and keeps generated results that are already ready. Show the new artifact and get approval again. |
+| `completed_with_errors` | Read `get_scene_build` for the failed asset keys and `postApplyRevision`. Tell the user what is playable and what is missing. With approval of a new ceiling, call `retry_scene_build_items`. |
+| `failed` | Report `error.message`. If `error.retryable` is true, refresh and show a new artifact. Otherwise fix the blueprint and preview with a new `submissionId`. |
+| Scope error | Ask the user to reconnect with the missing scope. |
+| Not a DM | Stop. Only a DM of the campaign can build. |
+| Cursor rejected by `list_scene_build_inputs` | Restart the listing without a cursor. |
+| A response was lost | Call `get_scene_build_summary` before doing anything else. Do not submit the same work under a new `submissionId`; that makes a second build. |
+
+Retry call:
+
+```json
+{ "buildId": "bld_9a1", "assetKeys": ["asset.altar"],
+  "expectedSceneRevision": "rev_59", "maxEstimatedCreditMicros": 400000 }
+```
+
+`expectedSceneRevision` is the build's current `postApplyRevision`. `maxEstimatedCreditMicros` is the ceiling the user approved for these retries only. Ready results are reused and not charged again. A retry is paid and is not idempotent: do not repeat it blindly after a timeout; read the build first.
 
 ## Revert
 
-Revert only after an explicit user request. Explain that the scene must still be
-at the build's exact post-apply revision. Existing scenes restore before-values;
-new scenes are archived. Generated assets, Collection items, usage, and charges
-remain.
+Revert only when the user asks for it. `revert_scene_build` works on a `completed` or `completed_with_errors` build, and only while the scene's revision still equals the build's `postApplyRevision`. Any later edit to the scene, including a settings change, closes that window.
+
+- An existing scene gets its earlier values back, with the same entity ids.
+- A scene the build created is archived.
+- Generated assets, Collection items and credit charges stay.
+
+When the window has closed, undo the change with a new blueprint that removes or restores the specific entities.

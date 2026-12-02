@@ -1,30 +1,54 @@
 # Release Outset Creator
 
-Requires Python 3 and Git. From a checkout, update `.codex-plugin/plugin.json` under `plugins/outset-creator/`, the documented release links and release notes together. Keep credentials and private data out of tracked plugin files.
+Requires Python 3 and Git.
+
+## What users track
+
+Claude Code and Codex install the plugin from this repository's `main` branch through the marketplace manifests (`.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`). A user receives a change when the plugin `version` changes, so every change to a skill or manifest that should reach users needs a version bump in both `plugins/outset-creator/.claude-plugin/plugin.json` and `plugins/outset-creator/.codex-plugin/plugin.json`. `validate.py` fails when the two differ.
+
+## Before you merge
 
 ```sh
 python3 scripts/validate.py
 python3 scripts/test_packaging.py
-python3 scripts/package_plugin.py
+claude plugin validate .
+claude plugin validate plugins/outset-creator
 ```
 
-The packager replaces the generated `dist/` directory only after a successful build, removing obsolete artifacts. A failed build preserves the previous output. Do not store hand-authored files in `dist/`.
+`validate.py` checks:
 
-Stage newly added skill files before packaging. The packager includes tracked plugin files and the repository license; it excludes untracked local files. It normalizes ZIP timestamps and permissions so repeated builds in the same environment produce identical bytes. The tests inspect actual archives, including scene references and checksum contents. CI runs these commands and uploads their outputs.
+- both marketplace manifests, both plugin manifests and the bundled `.mcp.json`;
+- each skill's metadata, size limits and links;
+- that every tool a skill names is in `scripts/outset-tool-names.txt`, the list of tools the Outset server advertises;
+- that every skill a skill names exists, and that the README lists every skill;
+- that authoring-guide links are pinned to the release in `scripts/guide-version.txt`.
 
-## Release assets
+A backticked field or status that starts with a verb such as `set_` or `end_` looks like a tool name to the check. Add it to `scripts/not-tool-names.txt` after confirming it is not meant to be a tool.
 
-| File | Consumer |
-| --- | --- |
-| `outset-creator.zip` | Codex plugin-capable host; manifest and skills at archive root |
-| `author-outset-compendium.zip` | Claude custom skill upload |
-| `build-outset-scenes.zip` | Claude custom skill upload, including supporting references |
-| `generate-outset-assets.zip` | Claude custom skill upload |
-| `manage-outset-monsters.zip` | Claude custom skill upload |
-| `SHA256SUMS` | SHA-256 checksums for the five archives |
+## Refresh the tool list
 
-Commit to `main`, then dispatch **Publish verified release**. The workflow checks out the dispatch SHA, reruns validation and packaging tests, checks the matching guide release is published, and creates a draft with these exact six assets. It downloads and compares every asset and checksum before publishing. Publish the matching guide release first using its workflow. Both workflows refuse an existing version tag; investigate an interrupted draft before retrying rather than overwriting it.
+Outset maintainers regenerate `scripts/outset-tool-names.txt` from the application repository whenever tools are added, renamed or removed:
 
-The release version comes from the plugin manifest; release notes come from `RELEASE_NOTES.md`. Skill links must target the matching guide tag, enforced by `validate.py`. Do not replace an existing tag or silently replace its assets. Download the published files and compare their checksums with the local build before announcing the release. Keep generated `dist/` files out of commits.
+```sh
+cd apps/realtime
+node --import tsx src/mcpToolListingDump.ts | node -e 'const t=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(t.map(x=>x.name).sort().join("\n"))' > /path/to/agent-plugins/scripts/outset-tool-names.txt
+```
 
-Archive checks establish packaging correctness, not an authenticated Claude or Codex installation. Document any host smoke tests separately. Skills still require the separately authorized [Outset MCP connection](connect-outset.md) for live operations.
+Then run `validate.py`. A failure names the skill file that mentions a tool the server no longer has; update that skill in the same change.
+
+## Smoke-test the install
+
+Install from your checkout into throwaway configurations, so your own setup is untouched:
+
+```sh
+CLAUDE_CONFIG_DIR=$(mktemp -d) sh -c 'claude plugin marketplace add "$PWD" && claude plugin install outset-creator@outset-vtt && claude mcp list'
+CODEX_HOME=$(mktemp -d) sh -c 'codex plugin marketplace add "$PWD" && codex plugin add outset-creator@outset-vtt && codex mcp list'
+```
+
+Both must report the plugin installed and the `outset` server present and waiting for sign-in.
+
+## Publish the release
+
+Update `RELEASE_NOTES.md`, commit to `main`, then dispatch **Publish verified release**. The workflow reruns validation and packaging, checks that the pinned guide release exists, creates a draft release with `outset-creator.zip`, one ZIP per skill and `SHA256SUMS`, compares every uploaded asset with the local build, and publishes. It refuses an existing version tag.
+
+The packager includes tracked plugin files and the license only, and normalizes timestamps and permissions so repeated builds produce identical bytes. Stage new skill files before packaging locally. Keep `dist/` out of commits.
