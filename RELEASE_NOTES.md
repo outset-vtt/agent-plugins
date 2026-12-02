@@ -7,7 +7,7 @@
 
 ## Skills
 
-Eleven skills, up from four.
+Twelve skills, up from four.
 
 - New: `use-outset` (sign-in, campaign lookup, routing), `prepare-outset-adventures`, `manage-outset-characters`, `add-outset-traps-loot-and-doors`, `script-outset-encounters`, `track-outset-campaign-state`, `create-outset-terrain-kits`, `use-outset-marketplace`.
 - `build-outset-scenes` is rewritten: composition and placement, blueprint patterns with worked examples, modular dungeons, and locking scenery on the map. It no longer tells agents to reject creature coordinates, which changed on the server in November.
