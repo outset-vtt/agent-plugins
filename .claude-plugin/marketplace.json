@@ -1,0 +1,12 @@
+{
+  "name": "outset-vtt",
+  "owner": { "name": "Outset VTT", "url": "https://github.com/outset-vtt" },
+  "description": "Agent plugins for Outset, the 3D virtual tabletop.",
+  "plugins": [
+    {
+      "name": "outset-creator",
+      "source": "./plugins/outset-creator",
+      "description": "Prepare adventures, build scenes, manage monsters and characters, and generate assets in Outset. Includes the Outset connection."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "outset-vtt",
+  "interface": { "displayName": "Outset VTT" },
+  "plugins": [
+    {
+      "name": "outset-creator",
+      "source": { "source": "local", "path": "./plugins/outset-creator" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

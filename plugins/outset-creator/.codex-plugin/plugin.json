@@ -1,33 +1,35 @@
 {
   "name": "outset-creator",
-  "version": "0.4.0",
-  "description": "Author Outset compendiums, manage monsters, build scenes, and generate reusable assets.",
+  "version": "0.5.0",
+  "description": "Prepare adventures, build scenes, manage monsters and characters, and generate assets in Outset. Includes the Outset connection.",
   "author": {
     "name": "Outset VTT",
     "url": "https://github.com/outset-vtt"
   },
-  "skills": "./skills/",
-  "interface": {
-    "displayName": "Outset Creator",
-    "shortDescription": "Create compendiums, monsters, scenes, and assets.",
-    "longDescription": "Public creator workflows for Outset. Compendium authoring works with local files; live monster, scene, and asset operations require a separately connected Outset MCP server.",
-    "developerName": "Outset VTT",
-    "category": "Productivity",
-    "capabilities": [],
-    "defaultPrompt": [
-      "Help me author an original Outset compendium.",
-      "Create a monster using my campaign rules.",
-      "Build a playable encounter from my map."
-    ]
-  },
   "homepage": "https://github.com/outset-vtt/agent-plugins",
   "repository": "https://github.com/outset-vtt/agent-plugins",
   "license": "MIT",
-  "keywords": [
-    "outset",
-    "vtt",
-    "compendium",
-    "tabletop",
-    "mcp"
-  ]
+  "keywords": ["outset", "vtt", "tabletop", "dnd", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Outset Creator",
+    "shortDescription": "Prepare your game in Outset",
+    "longDescription": "Workflows for Outset, the 3D virtual tabletop: prepare adventures from your notes or PDFs, build scenes from maps, manage monsters, characters and NPCs, add traps, loot and encounters, generate assets, and author custom rules content. Installing the plugin adds the Outset connection; sign in with your Outset account when asked.",
+    "developerName": "Outset VTT",
+    "category": "Productivity",
+    "capabilities": [],
+    "websiteURL": "https://outset-vtt.gg/",
+    "supportURL": "https://github.com/outset-vtt/agent-plugins/issues",
+    "privacyPolicyURL": "https://outset-vtt.gg/privacy-policy/",
+    "termsOfServiceURL": "https://app.outset-vtt.gg/terms",
+    "defaultPrompt": [
+      "List my Outset campaigns and scenes.",
+      "Prepare this adventure in my Outset campaign.",
+      "Build a playable encounter from my map."
+    ],
+    "brandColor": "#6B1F2A",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
 }

@@ -9,8 +9,7 @@ import unittest
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {"author-outset-compendium", "build-outset-scenes",
-          "generate-outset-assets", "manage-outset-monsters"}
+SKILLS = {path.name for path in (ROOT / "plugins/outset-creator/skills").iterdir() if path.is_dir()}
 
 
 class PackagingTest(unittest.TestCase):
@@ -31,7 +30,8 @@ class PackagingTest(unittest.TestCase):
             expected = {"outset-creator.zip", "SHA256SUMS"} | {f"{skill}.zip" for skill in SKILLS}
             self.assertEqual({path.name for path in dist.iterdir()}, expected)
             with ZipFile(dist / "outset-creator.zip") as bundle:
-                self.assertIn(".codex-plugin/plugin.json", bundle.namelist())
+                for manifest in (".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".mcp.json"):
+                    self.assertIn(manifest, bundle.namelist())
                 for name in bundle.namelist():
                     self.assertNotIn("private-notes", name)
                     self.assertNotIn(".env", name)
