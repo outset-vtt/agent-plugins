@@ -1,6 +1,6 @@
 # Coordinates and maps
 
-Read this before any position, map upload, grid calibration, map-linked content or multi-level work.
+Read this before any position, map upload or grid calibration.
 
 ## Contents
 
@@ -8,37 +8,36 @@ Read this before any position, map upload, grid calibration, map-linked content 
 2. [Creatures and the ground](#creatures-and-the-ground)
 3. [Projection](#projection)
 4. [Map upload](#map-upload)
-5. [Grid calibration](#grid-calibration)
-6. [Map-linked content](#map-linked-content)
-7. [Movement checks](#movement-checks)
+5. [Place an uploaded map](#place-an-uploaded-map)
+6. [Grid calibration](#grid-calibration)
+7. [Map-linked content](#map-linked-content)
+8. [Movement checks](#movement-checks)
 
 ## Coordinate rules
 
-- Scene `[0,0,0]` is the world origin. `+X` is right, `+Y` is up, `+Z` is down the map as seen from above.
-- Two coordinate spaces exist and both are absolute world coordinates. Blueprints, blockers, the environment and every non-creature entity declare `world-v1`. Saved creature entities (`character`, `npc`, `monster`) declare `world-v2`, and their `position` is `[x,y,z]` at the feet. Read the space on each entity; do not rewrite it.
+- `+X` is right, `+Y` is up, `+Z` is down the map as seen from above.
+- Both coordinate spaces are absolute world coordinates. Saved creature entities declare `world-v2` with `position` at the feet; everything else declares `world-v1`. Read the space on each entity; do not rewrite it.
 - Entity transforms are `[x,y,z]`. Horizontal points and segments, such as blocker endpoints and `gridOrigin`, are `[x,z]`.
 - A map entity's position is its world center. Image pixels and `mapUv` start at the image's top-left corner, so pixel `[0,0]` is not world `[0,0]`. `get_scene` returns each map's `worldCorners` and `worldBounds`.
-- `gridOrigin` is a world `[x,z]` point and `gridLineSpacing` is a world distance. The grid is a measuring and snapping overlay. Changing it does not move or resize placed content.
+- `gridOrigin` is a world `[x,z]` point and `gridLineSpacing` is a world distance. The grid is a measuring and snapping overlay; changing it does not move or resize placed content.
 - Physical distance is `worldDistance / gridLineSpacing * feetPerGridUnit`.
 - `elevationStepWorld` is the world height of one floor. It is independent of grid spacing.
-- Grid coordinates are for reasoning only. Convert them to world before you put them in a blueprint. The exception is `draft_modular_dungeon_blueprint`, which takes grid cells and returns world transforms.
+- Blueprints take world coordinates, not grid coordinates. On a square grid, grid point `[c,r]` is world `gridOrigin + [c,r] * gridLineSpacing`, and a cell's center is half a spacing further on both axes. The exception is `draft_modular_dungeon_blueprint`, which takes grid cells and returns world transforms.
 
 ## Creatures and the ground
 
-Creatures stand on the scene's collision world: every prop and ordinary terrain piece with a collider, and every modular walkable surface. Nothing is flagged as walkable; a table is as solid as a floor. An empty scene has a ground plane at height zero.
+Creatures stand on the scene's collision world: every prop and ordinary terrain piece with a collider, and every modular walkable surface. Nothing is flagged as walkable; a table is as solid as a floor. An empty scene has a ground plane at height 0.
 
-- In a blueprint, place a monster with `horizontalPosition: [x,z]`. The server works out its Y from the ground there.
-- `altitude` is world units above that ground, not above zero. A monster on a second-floor balcony has altitude 0. Never put the floor's height into `altitude`.
-- `elevationLevel` selects which floor the creature belongs to. A build keeps the floor you name.
-- When a spot has stacked surfaces, a new creature lands on the highest walkable surface of its floor, so a monster placed over a dais stands on the dais.
-- On an update, omitting `altitude` keeps the creature's current height above the ground. Do not zero altitudes in bulk: an existing positive altitude can be a deliberate flyer.
-- Moving or replacing terrain under a creature changes what it stands on. Re-inspect afterward.
+- A blueprint gives a monster `horizontalPosition` `[x,z]`; the server works out its Y from the ground there.
+- `altitude` is world units above that ground, not above zero. A monster on a second-floor balcony has altitude 0.
+- `elevationLevel` selects the creature's floor. Where surfaces stack, a new creature lands on the highest walkable surface of that floor.
+- On an update, omitting `altitude` keeps the current height above the ground. Do not zero altitudes in bulk: a positive altitude can be a deliberate flyer.
 
-To confirm grounding, run `inspect_scene` on the build or saved scene with a `low` view focused on the creature. Each creature in the result has `grounding` with `altitude`, `support` and `contactAnchorWorld`. `support.status: "unresolved"` means nothing lies beneath it on its floor or a collider is not ready; fix that before you call the creature grounded.
+To confirm grounding, run `inspect_scene` with a `low` view focused on the creature. Each creature in the result has `grounding` with `altitude`, `support` and `contactAnchorWorld`. A `support.status` of `unresolved` means nothing lies beneath it on its floor or a collider is not ready; fix it.
 
 ## Projection
 
-Use `project_scene_coordinate` for every conversion between image pixels, `mapUv`, world and grid. Do not redo the arithmetic yourself; map rotation and scale are easy to get wrong. It needs a map entity that already exists in the scene.
+Use `project_scene_coordinate` to convert between image pixels, `mapUv` and world; map rotation and scale are easy to get wrong by hand. It needs a map entity already in the scene.
 
 ```json
 { "campaignId": "cmp_41c2", "sceneId": "scn_chapel",
@@ -58,13 +57,13 @@ Other `projection` shapes:
 
 ## Map upload
 
-Image bytes never travel inside a tool call.
+Image bytes never travel in a tool call.
 
-1. Compute the file's exact byte length and lowercase hex SHA-256. Limit: 7,340,032 bytes; PNG, JPEG, WebP or GIF.
-2. `begin_map_upload` with a fresh UUID `operationId`, `fileName`, `mimeType`, `byteLength`, `sha256`, and optionally `name`, `naturalWidth`, `naturalHeight`, `widthUnits`, `heightUnits`.
+1. Read the file's pixel size, exact byte length and lowercase hex SHA-256. Limit: 7,340,032 bytes; PNG, JPEG, WebP or GIF.
+2. `begin_map_upload` with a fresh UUID `operationId`, `fileName`, `mimeType`, `byteLength`, `sha256`, and optionally `name`, `naturalWidth` and `naturalHeight` (the pixel size).
 3. Send the raw bytes with the returned `method` (`PUT`) to `uploadUrl` with the returned `headers`, before `expiresAt`. The URL is a short-lived credential: do not print it or save it.
 4. `complete_map_upload` with `uploadId`. It returns a `draftId`.
-5. `finalize_map_import` with `draftId` and, when known, `name`, `widthUnits` and `heightUnits` (the map's placed width and depth in grid units, up to 200 each) and `grid` (`gridTopology`, `gridLineSpacing`, `originOffset`). Keep the image's aspect ratio in the two unit values.
+5. `finalize_map_import` with `draftId`, `name`, `widthUnits` and `heightUnits`. These two are the map's placed width and depth in world units, up to 200 each; without them a map is 30 by 20. Keep the image's aspect ratio. When the user gives the printed grid's pixels per square, use `naturalWidth / pixelsPerSquare` and `naturalHeight / pixelsPerSquare`: each printed square is then one world unit, which is one grid square at the default spacing. The result's `item.id` is the map's `libraryItemId`.
 
 ```json
 { "operationId": "0b6f6d0e-1c52-4d0a-9a44-6b0a3f1f8c2e", "fileName": "chapel.png", "mimeType": "image/png",
@@ -76,12 +75,36 @@ Repeating `begin_map_upload` with the same `operationId` and input is a safe ret
 
 `detectWalls: true` asks an AI to find walls. It is the only paid part: it needs `assets:generate` and spends credits, so get the user's approval first. The default is `false`.
 
-The result is a personal map in the user's account, not yet a campaign item. To place it:
+Finalizing stores no physical scale, and a build does not copy the optional `grid` argument into a scene. Set the grid in the scene's `environment`.
 
-- If the map is already in the campaign's Collection, it appears in `list_scene_build_inputs` with `kind: "terrain"`. Place it with a `collection` asset source.
-- Otherwise call `resolve_prepared_map` (by `libraryItem` or `asset`) to get its `libraryItemId`, and place it through an adventure package, which installs a personal map into the campaign. That flow belongs to `prepare-outset-adventures`. A newly installed map is centered at world `[0,0,0]` unless the package gives a transform.
+## Place an uploaded map
 
-Finalizing a map does not store a physical scale. Set `feetPerGridUnit` and `distanceDisplayUnit` in the scene's `environment`.
+The finalized map is a personal asset. A build places only campaign Collection items, so add it to the campaign first.
+
+1. `add_asset_to_campaign` with a fresh UUID `submissionId`, the `libraryItemId` and the `campaignId`. For an older personal map, `resolve_prepared_map` returns its `libraryItemId`.
+2. Poll `get_asset_installation` with the returned `id` until `status` is `ready` or `failed`. Keep `targetCollectionItemId`. The map now also appears in `list_scene_build_inputs` as a `terrain` item.
+3. Preview a blueprint that places it and sets the grid. This map is 2800 by 2100 pixels with 70 pixels per printed square, finalized at 40 by 30, at 5 feet per square:
+
+```json
+{
+  "version": 2,
+  "coordinateSpace": "world-v1",
+  "target": { "kind": "new", "campaignId": "cmp_41c2", "label": "Goblin Cave" },
+  "assets": [ { "key": "asset.cave-map", "source": { "kind": "collection", "collectionItemId": "<targetCollectionItemId>" } } ],
+  "entities": { "create": [ { "key": "terrain.cave-map", "assetKey": "asset.cave-map",
+    "patch": { "worldPosition": [0, 0, 0],
+      "visibility": { "audience": "everyone", "selectedMemberIds": [], "gmPresentation": "normal",
+        "playerMechanics": { "collision": false, "sightBlocking": false, "lighting": false } } } } ] },
+  "environment": { "gridTopology": "square", "gridLineSpacing": 1, "gridOrigin": [-20, -15],
+    "feetPerGridUnit": 5, "distanceDisplayUnit": "ft" }
+}
+```
+
+`gridOrigin` is the map's top-left corner, its center minus half its width and depth, when the printed grid starts at the image edge. If the print has a margin, shift the origin by `marginPixels / pixelsPerSquare`.
+
+4. Show, apply and follow the build as usual. Then read `get_scene`: the map's `worldBounds` must span 40 by 30. Project two neighboring printed corners with `pixelToWorld`; they must land one unit apart. If not, use the calibration procedure below.
+
+To place a personal map as part of a multi-scene adventure package, see `prepare-outset-adventures`.
 
 ## Grid calibration
 
@@ -96,24 +119,19 @@ Four separate things, each with its own field in the blueprint `environment`:
 
 Procedure for a map already placed in the scene:
 
-1. Collect evidence from the original image and the source text: a printed grid, a labeled scale bar, a stated distance per square or hex, and the start landmark. Treat the scene's current values as claims to check.
+1. Collect evidence from the original image and the source text: a printed grid, a labeled scale bar, a stated distance per square or hex. Treat the scene's current values as claims to check.
 2. Printed grid: project several grid corners (square) or hex centers with `pixelToWorld`. Their spacing in world units is `gridLineSpacing`; one real corner or center is `gridOrigin`.
 3. Scale bar: project both ends. With world length `L`, labeled distance `D` feet and distance per cell `F`: `gridLineSpacing = L * F / D`. If the printed cell spacing `S` is the authority instead: `feetPerGridUnit = D * S / L`.
-4. A scale bar with no printed grid and no stated distance per cell does not fix the grid. Keep the existing density or ask the user which travel unit they want.
-5. With no labeled scale at all, tell the user the scale is approximate.
-6. Never change a stated distance per cell to make the overlay look better.
-7. Preview a blueprint that contains only the `environment` change. Check that `L / gridLineSpacing` equals `D / feetPerGridUnit`, and that the whole map's implied size is plausible.
-8. Show the user `D`, `F`, `L`, the derived spacing, the topology and the origin anchor along with the diff.
-9. After apply, run `inspect_scene` with the `top` view at whole-map scale and at the start area.
+4. A scale bar with no printed grid and no stated distance per cell does not fix the grid: ask the user which unit they want. With no labeled scale at all, tell the user the scale is approximate. Never change a stated distance per cell to make the overlay look better.
+5. Preview a blueprint that contains only the `environment` change. Check that `L / gridLineSpacing` equals `D / feetPerGridUnit`, and that the whole map's implied size is plausible.
+6. Show the user the measured values, the derived spacing, the topology and the origin along with the diff.
+7. After apply, project a few printed corners again (`pixelToWorld`, then `worldToGrid`). On a square grid they must come back as whole numbers.
 
-A new map cannot be projected until it exists in the scene. Place it first using its exact aspect ratio, tell the user the scene is not yet calibrated, apply, then calibrate in a second approved build.
-
-For a travel map without a grid, anchor a hex center on a landmark icon, not on its label.
+A map cannot be projected until it is in the scene. When you do not know its pixels per square, place it at its exact aspect ratio, tell the user the scene is not yet calibrated, apply, then calibrate in a second approved build.
 
 ## Map-linked content
 
 - A `mapUv` point always belongs to one map entity. Never reuse a point projected through one map on another.
-- Blockers detected from a map carry a `source` naming that map and their `mapUv` endpoints. Blockers you author in a blueprint are plain `worldStart` and `worldEnd` segments with no map link.
 - Doors drawn on a map image, traps and spatial notes have their own tools and anchor rules. See `add-outset-traps-loot-and-doors`.
 
 ## Movement checks
@@ -125,6 +143,6 @@ For a travel map without a grid, anchor a hex center on a landmark icon, not on 
   "entityId": "ent_ghoul_a", "worldTarget": [7.5, 0, 2], "targetElevationLevel": 0 }
 ```
 
-Read `status` (`reachable`, `partial`, `blocked`), `route`, `clearance`, `directPathPropIds`, `directPathBarrierIds` and `propsPreventRequestedRoute`. That last flag is true only when removing ordinary prop collision would restore the route. A prop on the straight line does not prove there is no way around. The check ignores encounter movement budgets and flight. Limits: 2,500 entities and a target within 200 grid units.
+Read `status` (`reachable`, `partial`, `blocked`), `route`, `clearance`, `directPathPropIds`, `directPathBarrierIds` and `propsPreventRequestedRoute`. That last flag is true only when removing ordinary prop collision would restore the route. A prop on the straight line does not prove there is no way around. The check ignores encounter movement budgets and flight.
 
-Set `blocksMovement: false` on small decorative props unless they are meant to be obstacles.
+Set `blocksMovement` to false on small decorative props unless they are meant to be obstacles.

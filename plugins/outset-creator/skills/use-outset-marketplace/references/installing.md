@@ -36,15 +36,15 @@ Every install is preview, approval, install, poll. The preview arguments differ 
 
 ```json
 {
-  "productId": "prd_2c77b0",
-  "versionId": "ver_7a2b11",
+  "productId": "<productId>",
+  "versionId": "<latestVersionId>",
   "campaignName": "The Sunken Mill (Thursday group)"
 }
 ```
 
-The campaign stays hidden until the install succeeds, then appears in `list_campaign_scenes`. The adventure brings its own rules, scenes, private DM content and assets.
+The campaign stays hidden until the install succeeds, then appears in `list_campaign_scenes`. The adventure brings its own rules, scenes, private DM content, campaign trackers and assets.
 
-**Scene.** Adds one scene to an existing campaign. Send `destinationCampaignId`; the user must be a DM there and the grant needs `scenes:write`. The preview checks that the campaign's rules match what the scene needs and returns `generatedSceneLabels`, the label the new scene will get. An existing scene with the same label is not replaced.
+**Scene.** Adds one scene to an existing campaign. Send `destinationCampaignId` (from `list_campaign_scenes`); the user must be a DM there and the grant needs `scenes:write`. The preview checks that the campaign's rules match what the scene needs and returns `generatedSceneLabels`, the label the new scene will get. An existing scene with the same label is not replaced.
 
 **Rules pack.** Adds rules content to an existing campaign. Send `destinationCampaignId`. The preview checks it against the campaign's rules.
 
@@ -65,9 +65,9 @@ Then install:
 
 ```json
 {
-  "productId": "prd_2c77b0",
+  "productId": "<productId>",
   "submissionId": "0c9d8e7f-6a5b-4c3d-a2e1-f0a9b8c7d6e5",
-  "previewId": "ipv_19ad40",
+  "previewId": "<id from the installation preview>",
   "previewHash": "3a5c7e9b1d3f5a7c9e0b2d4f6a8c0e1a3b5d7f9c1e3a5b7d9f9f2c4e6a8b0d1f"
 }
 ```
@@ -100,8 +100,8 @@ A rules release is a published version of a rules system or an extension to one.
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
-  "releaseId": "rel_4b7e21",
+  "campaignId": "<campaignId>",
+  "releaseId": "<releaseId>",
   "submissionId": "6d5e4f3a-2b1c-4d0e-9f8a-7b6c5d4e3f2a",
   "expectedCurrentRevision": "<currentRevision from the preview>",
   "confirmWarnings": true
@@ -127,7 +127,7 @@ Terrain kits have their own listing, purchase and install tools. They do not use
 
 ```json
 {
-  "listingId": "tkl_88f2d1",
+  "listingId": "<listingId>",
   "submissionId": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d",
   "expectedPriceCreditMicros": 2000000
 }
@@ -146,7 +146,7 @@ Placing kit pieces in a scene belongs to build-outset-scenes. Authoring and publ
 
 | Failure | Do this |
 | --- | --- |
-| An active product entitlement is required | The user does not own the product, or the purchase was refunded. Buy it first |
+| An active product entitlement is required | The user does not own the product, or the purchase was refunded. Acquire it first, also when it is free |
 | Choose a destination campaign | A scene or rules pack preview needs `destinationCampaignId` |
 | Name the new campaign | An adventure preview needs `campaignName` |
 | Campaign DM access required | The user is not a DM of the destination. Pick another campaign |

@@ -54,7 +54,7 @@ Copy targets from `list_entity_interactions`. Inside a condition or effect, add 
 | `initialState` | Applied when a prop or creature is first configured. Later edits keep the current state. |
 | `blocking` | `movement` and `vision`: the states in which the object blocks each. Use `[]` for neither. A creature cannot block. |
 | `contents` | Optional `{ states, rangeFeet }`: the states in which bound loot is reachable, and the reach in feet. Needed for any loot container whose `access` points at this object. |
-| `discovery` | `{ secret, revealedTo }`. `secret: false` shows the object's menu to anyone who can see it. `secret: true` hides it from every player not listed in `revealedTo`, which is `"everyone"` or an array of member ids. |
+| `discovery` | `{ secret, revealedTo }`. `secret: false` shows the object's menu to anyone who can see it. `secret: true` hides it from every player not listed in `revealedTo`, which is `everyone` or an array of member ids. |
 | `actions` | Up to 20, in menu order. |
 
 Each action:
@@ -91,8 +91,8 @@ A locked chest. The key unlocks it and is kept. Opening it makes its loot reacha
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "payload": {
     "items": [
       {
@@ -168,8 +168,8 @@ For a lever that opens a distant gate, give the lever's action a state effect wh
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "target": { "kind": "prop", "entityId": "prop-chest" },
   "operationId": "3f8a6d1c-7b24-4e90-a5c3-9d0e2f4b6a78",
   "expectedRevision": "<revision from get_entity_interaction>",
@@ -177,7 +177,7 @@ For a lever that opens a distant gate, give the lever's action a state effect wh
 }
 ```
 
-`patch` takes `state`, `locked` and `revealedTo` (`"everyone"` or member ids from `get_entity_interaction`). Unlike an authoring declaration, opening an object this way reveals the ordinary loot bound to it. This is the tool for doors that have a saved interaction.
+`patch` takes `state`, `locked` and `revealedTo` (`everyone` or member ids from `get_entity_interaction`). Unlike an authoring declaration, opening an object this way reveals the ordinary loot bound to it. This is the tool for doors that have a saved interaction.
 
 ## Failures
 

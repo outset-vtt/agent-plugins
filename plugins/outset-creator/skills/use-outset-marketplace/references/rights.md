@@ -23,7 +23,7 @@ When `reviewRequired` is false, new content needs no declaration. Ask the seller
 
 ```json
 {
-  "previewId": "prv_5e21aa",
+  "previewId": "<id from the publication preview>",
   "previewHash": "9f2c4e6a8b0d1f3a5c7e9b1d3f5a7c9e0b2d4f6a8c0e1a3b5d7f9c1e3a5b7d9f",
   "policyHash": "c1e3a5b7d9f9f2c4e6a8b0d1f3a5c7e9b1d3f5a7c9e0b2d4f6a8c0e1a3b5d7f9",
   "declaration": {

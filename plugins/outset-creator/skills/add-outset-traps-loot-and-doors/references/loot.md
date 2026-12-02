@@ -19,7 +19,7 @@ Authoring never reveals, searches, opens or hands out anything. Entries added by
 A container has no lock of its own. Who can reach the contents is decided by `access`:
 
 - `unrestricted`: an open pile. A player with a character next to the entity can reach it.
-- `interaction`: the contents belong to an object (a chest prop, a door, a creature). That object's interaction decides open, closed and locked, and its definition must declare `contents` (the states in which contents are reachable, and the reach in feet). Without that, players cannot reach the contents. See [interactions](interactions.md).
+- `interaction`: the contents belong to an object (a chest prop, a door, a creature). That object's interaction decides open, closed and locked, and its definition must declare `contents` (the states in which contents are reachable, and the reach in feet). A saved definition without `contents` keeps players out. Save the interaction before or after the container; neither order reveals anything. See [interactions](interactions.md).
 
 When an unlocked object moves into a state that allows contents, ordinary entries are revealed. A container with a `searchCheck` stays concealed until a successful search.
 
@@ -27,7 +27,7 @@ When an unlocked object moves into a state that allows contents, ordinary entrie
 
 | Tool | Use |
 | --- | --- |
-| `discover_inventory_capabilities` | Returns `items` (`packId`, `entryId`, `name`), `currencies` (`id`, `label`, `abbreviation`), `checks`, `ownerKinds` and `semanticCapabilities` (capability ids already carried by characters or the party). |
+| `discover_inventory_capabilities` | Returns `items` (`packId`, `entryId`, `name` for every installed item, sorted by pack then name), `currencies` (`id`, `label`, `abbreviation`), `checks`, `ownerKinds` and `semanticCapabilities` (capability ids already carried by characters or the party). |
 | `get_inventory_compendium_entry` | Returns the `snapshot` for one installed item. Paste it unchanged into a `compendiumItem` entry. |
 | `list_loot_containers`, `get_loot_container` | Full private containers with integer `revision`, `discoveryState`, `searchState`, `depletionState` and entries. |
 | `preview_loot_container_batch` | Stores the batch and returns `baseRevision`, `previewHash`, `changes` and `unchangedContainerIds`. |
@@ -47,7 +47,7 @@ Each `upsert` carries a full `container`. An update replaces the entry list, so 
 | `id` | You choose it. Reuse it to update. |
 | `sceneId`, `entityId` | The scene and the prop or creature the container sits on. `sceneId` must equal the batch `sceneId`. |
 | `name` | Shown to players who can see the container. Do not put secrets in it. |
-| `searchCheck` | Optional `{ semantic, dc }` with a value from `checks`. |
+| `searchCheck` | Optional `{ semantic, dc }` with a value from `checks`, such as `perception` or `investigation` in the SRD 5.2.1 rules. |
 | `access` | `{ "kind": "unrestricted" }`, or `{ "kind": "interaction", "target": ... }` where the target is a `prop`, `creature`, `rasterDoor` or `modularTerrain` in the same scene. Required. |
 | `entries` | Up to 250 entries. |
 
@@ -58,7 +58,7 @@ Every entry has `id` (unique in the container), `kind`, `quantity` and `provenan
 | Kind | Extra fields |
 | --- | --- |
 | `compendiumItem` | `snapshot` from `get_inventory_compendium_entry`: `reference`, `item`, `contentHash`. Do not edit it. |
-| `currency` | `currency.denominationId` from `currencies[].id`; optional `label` and `abbreviation`. |
+| `currency` | `currency.denominationId` from `currencies[].id` (`cp`, `sp`, `ep`, `gp`, `pp` in the SRD 5.2.1 rules); optional `label` and `abbreviation`. |
 | `progressionItem` | `snapshot.item` (`id`, `name`, `category`, `quantity`, `actions`) and `snapshot.capabilities`: one or more `{ id, use }`. Use this for keys and quest items. |
 
 A capability is how a key opens a door. The door or interaction requires a `capabilityId`; any item carrying that id satisfies it. Choose an id such as `accessKey:crypt-door` and use the same string on both sides. `use` is `retained` (the item stays), `consumed` (used up) or `charged` (spends `chargeAmount`). A door `accessRequirement` needs a `retained` capability.
@@ -69,14 +69,14 @@ Item `category` is one of `weapon`, `armor`, `gear`, `consumable`, `tool`, `magi
 
 A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key. Contents are reachable when the chest's interaction is open.
 
-1. `discover_inventory_capabilities`. Find the potion in `items` and the gold id in `currencies` (`gp` in the SRD rules).
-2. `get_inventory_compendium_entry` with that `packId` and `entryId`. Keep the returned `snapshot`.
+1. `discover_inventory_capabilities`. Find the potion by `name` in `items` and the gold id in `currencies`. In the SRD 5.2.1 rules the potion is `packId: "dnd-srd-5-2-1-equipment"`, `entryId: "potion-of-healing"`, and gold is `gp`.
+2. `get_inventory_compendium_entry` with `campaignId` and that `packId` and `entryId`. Keep the returned `snapshot` (`reference`, `item`, and `contentHash` when the pack has one).
 3. `preview_loot_container_batch`:
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "operationId": "0b6f7d52-1c3e-4a9b-8f20-5d7e1a2c4b66",
   "operations": [
     {
@@ -84,7 +84,7 @@ A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key
       "container": {
         "schemaVersion": 1,
         "id": "loot-crypt-chest",
-        "sceneId": "scene_crypt",
+        "sceneId": "<crypt sceneId>",
         "entityId": "prop-chest",
         "name": "Iron-bound chest",
         "access": { "kind": "interaction", "target": { "kind": "prop", "entityId": "prop-chest" } },
@@ -102,9 +102,14 @@ A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key
             "quantity": 1,
             "provenance": { "sourceKind": "rulesCompendium" },
             "snapshot": {
-              "reference": { "packId": "<packId from the entry>", "entryId": "<entryId from the entry>", "entryType": "item" },
-              "item": { "id": "<item id from the entry>", "name": "Potion of Healing", "category": "consumable", "quantity": 1, "actions": [] },
-              "contentHash": "<contentHash from the entry>"
+              "reference": { "systemId": "dnd-srd-5-2-1", "packId": "dnd-srd-5-2-1-equipment", "entryId": "potion-of-healing", "entryType": "item", "source": "SRD 5.2.1 (CC-BY-4.0)" },
+              "item": {
+                "id": "compendium-dnd-srd-5-2-1-item-potion-of-healing",
+                "name": "Potion of Healing",
+                "category": "consumable",
+                "quantity": 1,
+                "actions": [{ "id": "drink", "label": "Drink Potion of Healing", "kind": "healing", "roll": { "expression": "2d4 + 2", "label": "Healing" }, "itemQuantityAmount": 1 }]
+              }
             }
           },
           {
@@ -124,7 +129,7 @@ A chest prop `prop-chest` holding 120 gold, one healing potion and the crypt key
 }
 ```
 
-The `snapshot` shown for the potion is illustrative. Send the one the server returned.
+The potion `item` is shortened here. Send the whole `snapshot` the server returned, unchanged: it also carries the description, weight and source reference the character sheet needs. The entry `quantity` (not `item.quantity`) sets how many are in the chest.
 
 4. Show the user the `changes`. After approval, `apply_loot_container_batch` with the same `operationId`, the `baseRevision` and the `previewHash`.
 5. `get_loot_container` with `containerId: "loot-crypt-chest"`. Every entry reads `visibility: "concealed"`.
@@ -137,7 +142,7 @@ To remove a container, send `{ "kind": "remove", "containerId": "...", "expected
 
 Use these only when the DM asks during play. Each takes a fresh UUID `operationId` and the container's current integer revision.
 
-These calls act as the DM, so they reach the contents even while the bound object is closed or locked. Players are still held to the object's state and their reach.
+These calls act as the DM, so they reach the contents even while the bound object is closed or locked, and `transfer_loot` can move entries that are still concealed. Players are still held to the object's state, their reach and what is revealed.
 
 - `set_loot_visibility` with `revealed: true` shows every remaining entry. `revealed: false` conceals them again. Nothing is transferred.
 - `search_loot_container` rolls the `searchCheck` for the creature in `actorEntityId` (required when the container has a check). Success reveals the contents. A container without a check is revealed by the call.
@@ -145,10 +150,10 @@ These calls act as the DM, so they reach the contents even while the bound objec
 
 ```json
 {
-  "campaignId": "cmp_123",
+  "campaignId": "<campaignId>",
   "operationId": "c9a1e4f7-62b0-4d35-a8c1-3f5b7e9d0a12",
-  "source": { "kind": "sceneContainer", "campaignId": "cmp_123", "sceneId": "scene_crypt", "containerId": "loot-crypt-chest" },
-  "destination": { "kind": "party", "campaignId": "cmp_123" },
+  "source": { "kind": "sceneContainer", "campaignId": "<campaignId>", "sceneId": "<crypt sceneId>", "containerId": "loot-crypt-chest" },
+  "destination": { "kind": "party", "campaignId": "<campaignId>" },
   "expectedSourceRevision": 2,
   "selections": [{ "entryId": "gold", "quantity": 120 }],
   "postReceiptToChat": true

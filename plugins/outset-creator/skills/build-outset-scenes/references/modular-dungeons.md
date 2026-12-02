@@ -42,13 +42,13 @@ Read the footprints before you design. Do not infer a piece from its name. If th
     { "key": "room.passage", "x": 6, "z": 1, "width": 3, "depth": 2 }
   ],
   "openings": [
-    { "key": "door.south", "start": [2, 0], "end": [3, 0], "collectionItemId": "col_door_wood" }
+    { "key": "door.north", "start": [2, 0], "end": [3, 0], "collectionItemId": "col_door_wood" }
   ],
   "elevationLevel": 0
 }
 ```
 
-- `x` and `z` are the lower-left grid cell of each rectangle. Overlapping rectangles are merged. Touching rectangles join with no wall between them.
+- `x` and `z` are the rectangle's corner with the smallest values (the schema calls it lower-left). The room covers `x` to `x + width` and `z` to `z + depth`, and `+Z` is down the map, so the `z` edge is the top wall seen from above. Overlapping rectangles are merged. Touching rectangles join with no wall between them.
 - Limits: 50 rooms, 100 wall runs, 100 openings, 100 Collection items, room sides up to 40 cells.
 - Half-cell coordinates need `coordinateResolution: 0.5`, and then every coordinate must be a multiple of 0.5.
 - For an existing scene use `target.kind: "existing"` with `sceneId` and the `baseRevision` from `get_scene`. The draft uses that scene's grid calibration. A changed scene returns a conflict; reload and draft again.
@@ -75,7 +75,7 @@ The draft fails if the result needs more than 2,500 placements. Add larger floor
 
 Secret doors:
 
-- Use the kit's secret or sliding panel piece as the opening. A panel from another kit will not match the wall courses beside it.
+- Use the kit's own secret or sliding panel piece as the opening when its `gridFootprint` is one unit wide and it has the `opening` tag. A wider secret wall (two units in some kits) is rejected as an opening; tell the user and offer a one-unit door there instead.
 - Trace the secret entrance from the public side first, then place the hidden room. If a short dead-end spur encloses unused space, try fitting the hidden room into that space behind a shared wall.
 - Inspect the closed panel next to ordinary wall bays from both sides with a `low` view. Stone courses, trim and coping must line up, with no gap or light leak.
 - Check the open leaf clears furniture and blockers.

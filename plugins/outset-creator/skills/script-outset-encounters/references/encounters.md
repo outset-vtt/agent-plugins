@@ -12,7 +12,7 @@
 | Object | Scope | Who sees it | MCP tools |
 | --- | --- | --- | --- |
 | Encounter preset | Campaign | DMs | `list_encounter_presets`, `upsert_encounter_preset`, `remove_encounter_preset` |
-| Encounter draft | One scene | DMs | `activate_encounter_preset` creates it, `start_scene_encounter` begins it |
+| Encounter draft | One scene | DMs | `activate_encounter_preset` creates it. The DM finishes and begins it in the app |
 | Active encounter | One scene, at most one | Everyone, filtered by audience | `get_scene_encounter`, `advance_scene_encounter_turn`, `set_scene_encounter_entry_state`, `end_scene_encounter` |
 | Encounter archive | One scene | DMs | Created by `end_scene_encounter` |
 
@@ -35,7 +35,7 @@ Each line:
 | `id`, `name` | strings | Stable line id and the row name. A quantity above 1 appends a number to the name |
 | `source` | see below | Where the participant comes from |
 | `initiativeGrouping` | `individual`, `shared-score` | One score per creature, or one score copied to every creature in the line. Each creature still gets its own turn |
-| `groupKey` | optional string | An optional label for the line's group |
+| `groupKey` | optional string | A stored label with no effect on initiative or turns. Omit it |
 | `initiativeBehavior` | `roll`, `manual`, `request-owner` | How the score is meant to be obtained: a DM roll, a score the DM types, or a request to the owning player. The DM resolves it during setup |
 | `audienceOverride` | optional audience | Overrides `defaultAudience` for this line on both surfaces |
 | `mapAudienceOverride`, `trackerAudienceOverride` | optional audience | Per-surface overrides, used with `separateSurfaceAudiences` |
@@ -53,6 +53,7 @@ Sources:
 Audience rules that change what players see:
 
 - `dms` hides the participant from players on the map and in the tracker. Its turn shows to players as a neutral DM turn.
+- The map audience is applied to the token when the encounter begins: `dms` hides a token players could see, and `everyone` reveals a token that was hidden. Choose it on purpose for `scene-token` lines.
 - `owners` shows it to the sheet's owners and DMs. A participant with no owner cannot use `owners`; the draft will not be ready.
 - `collection-monster` and `manual-event` lines default to `dms` when the line has no `audienceOverride`. Set `audienceOverride: "everyone"` if players should see them from the start.
 - Audience is presentation, not secrecy. Do not rely on it to protect a spoiler in a participant name.
@@ -73,31 +74,31 @@ Audience rules that change what players see:
 }
 ```
 
-- `draftId` is yours to choose and must be new. A used id fails with `409`. Repeating the call with the same `operationId` returns the same draft.
+- `draftId` is yours to choose and must be new. A used id fails with "Encounter draft ID is already in use." Repeating the call with the same `operationId` returns the same draft.
 - `name` is optional and defaults to the preset name. If the scene already has a draft with that name, the draft gets a numbered name.
-- The result is the draft: `revision` 1, `participants`, `initiative` rows in state `unresolved`, and a `readiness` object with `placement`, `initiative`, `review`, `orderedTurns` and `audience` flags.
-- Nothing starts. Players see no change.
+- The result is the draft: `revision` 1, `participants`, `initiative` rows in state `unresolved`, and a `readiness` object with `placement`, `initiative`, `review`, `orderedTurns` and `audience` flags. `placement`, `initiative` and `orderedTurns` are always `false` on a new draft.
+- Nothing starts. Players see no change. A `scene-token` participant keeps its token where it stands; other participants have no token yet.
 
-A draft is ready when every non-event participant has a valid placement, every initiative row has a score, no player answer is waiting for review, and every `owners` audience has an owner. Placement and initiative are done by the DM during encounter setup in the app. No MCP tool edits a draft.
+A draft is ready when the DM has opened it for setup in the app, every non-event participant has a valid placement, every initiative row has a score, no player answer is waiting for review, and every `owners` audience has an owner. No MCP tool opens a draft for setup, places its tokens, rolls or enters initiative, or reads a draft back. Tell the DM to open the Encounter panel, choose **Manage saved**, open the draft by name, place any tokens it asks for, resolve initiative and press **Begin**.
 
-`start_scene_encounter` takes `sceneId`, `draftId`, the draft's current `expectedRevision` and an `operationId`. Failures:
+`start_scene_encounter` takes `sceneId`, `draftId`, the draft's current `expectedRevision` and an `operationId`. It cannot begin a draft that only MCP has touched. Its failures:
 
 | Message | Cause |
 | --- | --- |
 | "End the Active encounter before beginning another." | The scene already has an Active encounter |
 | "Encounter draft changed. Refresh and retry." | The revision is stale, usually because the DM edited the draft in the app |
-| "Resolve placement, initiative review, order, and audience issues before Begin." | A `readiness` flag is false |
+| "Resolve placement, initiative review, order, and audience issues before Begin." | A `readiness` flag is false. Always the case for a draft the DM has not set up |
 | "Activate this draft and review placement before Begin." | The DM has not opened this draft for setup in the app |
 
-Because the DM's setup edits change the draft revision and no MCP read returns it, the reliable path is for the DM to press **Begin**. Then continue with the live tools below.
+The DM's setup changes the draft revision and no MCP read returns it, so the DM presses **Begin**. Then continue with the live tools below.
 
 ## The Active encounter
 
-`get_scene_encounter` returns the encounter as the calling DM sees it, or an empty result when none is running:
+`get_scene_encounter` returns the encounter as the calling DM sees it. When none is running the response has no `result`; that is not an error. Fields:
 
 | Field | Use |
 | --- | --- |
-| `revision` | Send as `expectedRevision` on the next live write |
+| `encounterId`, `revision` | Send `revision` as `expectedRevision` on the next live write |
 | `round`, `currentEntryId`, `currentTurnLabel` | Where the encounter is |
 | `entries[]` | `id`, `name`, `initiative`, `order`, `active`, `defeated`, `unconscious`, `audience`, `actorSheetId`, `entityId` |
 | `pausedBy` | Present while a DM is editing the roster in the app. Live writes fail until it clears |

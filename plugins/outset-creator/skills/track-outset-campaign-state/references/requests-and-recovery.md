@@ -31,7 +31,7 @@ Read this when you build a `request` payload, replace a source, import or export
 | number | A finite number |
 | text | A string |
 | enum | The option `value` string, not its label |
-| reference | `{ "kind": "actor", "id": "<id>" }`. `kind` is `scene`, `document`, `note`, `actor` or `interaction`. A document reference can add `"section"` |
+| reference | `{ "kind": "actor", "id": "<id>" }`. `kind` is `scene`, `document`, `note`, `actor` or `interaction`. A document reference can add `section` |
 | table | `[ { "rowId": "<UUID>", "cells": { "<column id>": <scalar> } } ]` |
 | any of them | `null` means not recorded |
 
@@ -53,7 +53,7 @@ Use sample values to show the user how the record reads in a later state:
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
+  "campaignId": "<campaignId>",
   "request": {
     "source": "---\nkind: campaign-tracker\n...",
     "values": { "cult_alarm": 4, "miller_fate": "rescued", "ledger_found": true }
@@ -67,7 +67,7 @@ Use sample values to show the user how the record reads in a later state:
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
+  "campaignId": "<campaignId>",
   "request": {
     "moduleId": "3b1f6c1e-8a55-4c0e-9d7a-2f4f0b6a9c10",
     "operationId": "c5a1b7f0-2d64-4a39-b1e8-6f0a3d9c7e21",
@@ -103,7 +103,7 @@ Preview first. The preview returns `definitionRevision`, `stateRevision` and `pr
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
+  "campaignId": "<campaignId>",
   "request": {
     "moduleId": "3b1f6c1e-8a55-4c0e-9d7a-2f4f0b6a9c10",
     "actionId": "advance_alarm",
@@ -114,13 +114,13 @@ Preview first. The preview returns `definitionRevision`, `stateRevision` and `pr
 ```
 
 - When `preview.ok` is true, `preview.changes` lists each change with `before` and `after`.
-- When `preview.ok` is false, `preview.guard` is `false` (not met) or `null` (unknown, or the inputs were invalid), and `preview.error` has a `message` plus `reasons` or `issues`.
+- When `preview.ok` is false, `preview.error` has a `message` plus `reasons` or `issues`. `preview.guard` is `false` when the guard is not met and `null` when it is unknown or the inputs were invalid. It stays `true` when the guard passed but the result breaks a field's bounds.
 
 Apply with the same `actionId`, `inputs` and `rowIds`, plus the write fields:
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
+  "campaignId": "<campaignId>",
   "request": {
     "moduleId": "3b1f6c1e-8a55-4c0e-9d7a-2f4f0b6a9c10",
     "actionId": "advance_alarm",

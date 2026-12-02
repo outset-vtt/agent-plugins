@@ -97,7 +97,9 @@ Use this for a player character or an NPC who acts like an adventurer.
 
 In SRD 5.2.1 the six ability scores and `experience` are writable, and `hp` is a resource. `level`, `armorClass` and the spell attack and save values are calculated and are rejected.
 
-There is no draft field for class levels, subclass, class features or spell lists. `className: "Rogue"` only labels the sheet. Do not fake a class by typing features into `abilities` when the user expects a working class build; tell them the class and level are chosen in the Outset app's character creation and level up. A sheet a player already built in the app carries that data, and `update_actor` keeps it as long as you do not replace lists you did not mean to change.
+No draft or patch field sets class levels, subclass, class features, spells, species or background. `className: "Rogue"` only labels the sheet, and the sheet starts with no class. The owner or a DM opens it in the Outset app and uses **Level Up** to choose the class and take each level; that fills in features, subclass, spells and the calculated values. Do not type class features into `abilities` in place of a class: nothing calculates from them.
+
+A sheet built in the app keeps its class data through `update_actor`, because `patch.rules` only touches `attributes`, `resources` and `conditions`. Its class features and spells are rows in `abilities`, so replacing that list removes them.
 
 ## Stat block adoption
 
@@ -109,7 +111,7 @@ There is no draft field for class levels, subclass, class features or spell list
 
 `tokenDefaults` keys: `assetId`, `creatureSize` (`tiny`, `small`, `medium`, `large`, `huge`, `gargantuan`), `rotation`, `scale`, `size` (each a three-number array), `tags`, `blocksMovement`, `light`, `vision`, `visibility`, `visible`.
 
-Omit it for the standard token; a stat block brings its own size. In a patch it replaces the token profile and keeps the placement. To give a sheet the look of a token that already exists in a scene, link the sheet to that token: linking saves the token's appearance on the sheet.
+Omit it for the standard token; a stat block brings its own size. In a patch it replaces the token profile and keeps the placement. `assetId` must be a character or NPC model already in the campaign; the server does not check it, so a wrong id leaves the token without its model. The reliable way to give a sheet a custom look is to link it to a token that already has that look: linking saves the token's appearance on the sheet.
 
 ## Lighting a carried item
 

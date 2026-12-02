@@ -39,7 +39,7 @@ Write generation prompts that describe the reusable object, not where it stands.
 | --- | --- |
 | `worldPosition` | `[x,y,z]` for props, terrain, markers. Rejected for creatures. |
 | `horizontalPosition`, `altitude` | Creatures only: `[x,z]` and height above the ground there. New creatures default to altitude 0. |
-| `rotation` | `[x,y,z]` in radians. Yaw is the Y value. |
+| `rotation` | `[x,y,z]` in radians. Yaw is the Y value: `[0, 1.5708, 0]` is a quarter turn. |
 | `scale`, `size` | Ordinary entities only. Modular pieces reject both. |
 | `elevationLevel` | Integer floor. |
 | `visibility` | Required on create. See below. |
@@ -54,7 +54,7 @@ Write generation prompts that describe the reusable object, not where it stands.
   "playerMechanics": { "collision": true, "sightBlocking": true, "lighting": true } }
 ```
 
-For a hidden entity use `"audience": "gmOnly"` with a `concealmentReason` of `trap`, `invisible`, `secret`, `reward` or `other`, and `"gmPresentation": "ghosted"`. `selectedMembers` needs at least one member id.
+For a hidden entity set `audience` to `gmOnly`, add a `concealmentReason` of `trap`, `invisible`, `secret`, `reward` or `other`, and set `gmPresentation` to `ghosted`. The `selectedMembers` audience needs at least one member id.
 
 An item's `placementUnits` decides scale. `grid` snapshots the scene's current grid spacing into the entity, and `absolute` uses scale 1. Later grid edits resize neither.
 
@@ -151,8 +151,8 @@ A `light` belongs to an entity. Required: `enabled`, `color` (`#rrggbb`), `inten
 A locked entity cannot be dragged on the map. Its interactions still work.
 
 - Terrain entities and modular pieces created by a build are locked. Nothing to do.
-- Props are created unlocked. Decide which should stay unlocked: anything a player or the DM picks up, opens, moves or carries during play, such as a chest, a lever, a removable relic or a door leaf. A fixed altar stays locked while the relic on it stays unlocked.
-- Tell the DM the result. In the app the DM uses **Lock all props** for the scene, then turns off **Lock on map** on each exception. `get_scene` shows `canvasLocked` on each entity, so you can confirm afterward.
+- Props are created unlocked, and no tool locks them or reports the lock. Decide which should stay unlocked: anything a player or the DM picks up, opens, moves or carries during play, such as a chest, a lever, a removable relic or a door leaf. A fixed altar is locked while the relic on it stays unlocked.
+- Give the DM that list. In the app the DM uses **Lock all props** for the scene, then turns off **Lock on map** on each exception.
 
 ## Scene settings and order
 

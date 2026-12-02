@@ -14,11 +14,13 @@ File bytes do not travel through MCP. `prepare_creator_asset_upload` returns a s
 | `monster` | `.glb` model | 100 MiB | `name`, optional `monsterStatBlock` with `stableSrdId` (needs `monsters:read`) |
 | `prop` | `.glb` model | 100 MiB | `name` |
 | `terrain` | `.glb` model | 100 MiB | `name` |
-| `audio` | audio file | 50 MiB | `name`, `audioKind` (`music`, `atmosphere`, `sfx`), optional `loop`, `uploadRightsConfirmed: true` |
-| `handout` | PNG, JPEG, WebP, GIF, MP4 (H.264) or WebM (VP8 or VP9) | 25 MiB image, 50 MiB video | `title`, `category`, `playback` (`still`, `loop`, `once`), optional `caption` |
-| `thumbnail` | image for an existing 3D or audio asset | 5 MiB | `libraryItemId`, `expectedCurrentRevisionId` |
+| `audio` | MP3, WAV, OGG, WebM, AAC or M4A, FLAC | 50 MiB | `name`, `audioKind` (`music`, `atmosphere`, `sfx`), optional `loop`, `uploadRightsConfirmed: true` |
+| `handout` | PNG, JPEG, WebP, GIF, MP4 (H.264, optional AAC audio) or WebM (VP8 or VP9, optional Opus or Vorbis audio); video up to 5 minutes | 25 MiB image, 50 MiB video | `title`, `category`, `playback` (`still`, `loop`, `once`; a video needs `loop` or `once`), optional `caption` |
+| `thumbnail` | image for an existing 3D or audio asset (PNG, JPEG or WebP for audio) | 5 MiB | `libraryItemId`, `expectedCurrentRevisionId` |
 
 The response field `maxBytes` states the limit the server applied.
+
+Send the file's real MIME type as `mimeType`: `model/gltf-binary` for a `.glb`; for audio `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`, `audio/aac`, `audio/mp4` or `audio/flac`; for a Handout `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4` or `video/webm`. `submissionId` is a fresh UUID version 4.
 
 `uploadRightsConfirmed` must come from the user. Ask "Do you have the right to upload and use this audio?" and send `true` only after a yes. Do not answer for them.
 
@@ -39,13 +41,13 @@ The response field `maxBytes` states the limit the server applied.
 ```
 
 3. The result has `uploadUrl`, `method` (`PUT`), `headers` with the `Content-Type` to send, and `expiresAt` (ten minutes after the call).
-4. PUT the raw file bytes to `uploadUrl` with exactly that `Content-Type` header, for example:
+4. PUT the raw file bytes to `uploadUrl` with exactly that `Content-Type` header. Send no `Authorization` header; the address carries the permission. For example:
 
 ```sh
 curl -X PUT -H "Content-Type: model/gltf-binary" --data-binary @iron-brazier.glb "<uploadUrl>"
 ```
 
-5. The PUT response body is JSON with the saved library item and its job. Keep the item `id` and `currentRevisionId`.
+5. The PUT answers HTTP 201 with JSON holding `item` (the saved library item) and `job`. Keep `item.id` and `item.currentRevisionId`.
 6. Confirm with `get_asset_library_item`.
 
 The signed address is the only credential for the upload. Do not print it in messages to the user or save it in files.

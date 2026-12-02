@@ -7,7 +7,7 @@
 
 ## Encounter scripts
 
-An encounter script is a private phase chart for one scene: named phases, the phases each one can lead to, and the things the DM should do when a phase starts. A script is a checklist with memory. A transition records the new phase and returns that phase's hooks. It does not roll tables, add reinforcements, start an encounter or show players anything. Act on the hooks with the other tools, or tell the DM what they are.
+An encounter script is a private phase chart for one scene: named phases, the phases each one can lead to, and the things the DM should do when a phase starts. A script is a checklist with memory. A transition records the new phase and returns that phase's hooks. It does not roll tables, add reinforcements, create or start an encounter, or show players anything. Act on the hooks with the other tools, or tell the DM what they are.
 
 `create_encounter_script` fields:
 
@@ -60,7 +60,7 @@ An encounter script is a private phase chart for one scene: named phases, the ph
 }
 ```
 
-Creating the same id with identical content returns the existing script; different content fails with `409`. `update_encounter_script` takes `scriptId`, the exact `expectedRevision` and a full `script` object without `id`. `remove_encounter_script` also deletes the script's phase state.
+Creating the same id with identical content returns the existing script; different content fails with "Encounter script ID already exists." `update_encounter_script` takes `scriptId`, the exact `expectedRevision` and a full `script` object without `id`. `remove_encounter_script` also deletes the script's phase state.
 
 `transition_encounter_script` moves the script:
 
@@ -102,7 +102,8 @@ A roaming actor is a persistent character or NPC with a private record of where 
 
 - `expectedActorRevision` is the 64-character `actorRevision` from `get_actor`. Read it immediately before the call.
 - `expectedStateRevision` is `0` for an actor with no roaming record, otherwise the record's `revision` from `list_roaming_actors`.
-- `entityId` is the actor's existing token id when it has one; for a first placement, choose a new stable id.
-- The scene must not be archived. `worldPosition` is `world-v1`; the token is grounded at that point.
+- `entityId` is the token id. Use the actor's current one (`sheet.token.placement.entityId` from `get_actor`) to move it within its scene. Choose a new id for a first placement or a move to another scene.
+- The scene must not be archived. `worldPosition` is `world-v1`; the token stands on the ground at that `[x, z]`. A token that is already placed and finds the spot blocked lands on the nearest open space within 6 grid spaces.
 - Both `locationName` and `attitude` are required on every call. Resend the current values to change only the position.
-- The receipt contains the new `state`. A placement that cannot complete fails with `409` and saves nothing.
+- The receipt contains the new `state`. A placement that cannot complete fails with the placement error and saves no roaming record.
+- "Actor revision is stale." or "Roaming state revision is stale." means re-read `get_actor` and `list_roaming_actors`, then resend with a new `operationId`.

@@ -37,9 +37,9 @@ With this profile, the kit gets approved material master images, and the support
 
 One local unit is five feet. Footprints are the same for both heights.
 
-Built from masters: floors (including diagonal and curved backfills), straight walls, corners, diagonal and curved walls, raised platforms, door and secret-door frames and leaves, portcullises, straight stairs, and all outdoor ground tiles. Generated as models: junctions, arches, fences, prison bars, their gates, dressing and rocks. The plan's per-component `method` is the authority for a given selection.
+Built from masters: floors (including diagonal and curved backfills), straight walls, corners, diagonal and curved walls, raised platforms, single and double doors, secret walls, portcullises, straight stairs, and all outdoor ground tiles. Generated as models: the open arch (a required piece), T and cross junctions, trapdoor, pillar, bridge, fences, prison bars and their gates, dressing and rocks. The plan's per-component `method` is the authority for a given selection.
 
-Use the profile for every new kit. Omit it only to keep the original catalog dimensions with every component generated as an individual paid model. `create_terrain_kit` always applies shared surfaces to an `outdoor` kit; pass the profile to `plan_terrain_kit` as well so the plan reports the same methods.
+Use the profile for every new kit. Omit it only to keep the original catalog dimensions with every component generated as an individual paid model. An `outdoor` kit always uses shared surfaces at `residential` height, in the plan and in the draft, whatever profile you pass.
 
 Masters give regular, bounded silhouettes. They do not produce projecting rock relief or irregular wall tops. Tell the user this when they ask for a rough cave look.
 
@@ -49,7 +49,7 @@ Masters give regular, bounded silhouettes. They do not produce projecting rock r
 
 Pick with the scene builder in mind:
 
-- **Floors.** Add 2×2 and 4×4 floors. Room layouts pack the largest floors that fit, which lowers piece counts in a scene.
+- **Floors.** Add 2×2 and 4×4 floors. Room layouts use larger floors where they fit, which lowers piece counts in a scene.
 - **Walls.** Add the 2 and 4 unit straight walls for the same reason. Rooms need the 90° corner, which is required.
 - **Half and quarter unit walls, compact corners, T and cross junctions.** Add them when interior walls must branch or end inside a room.
 - **Openings.** The open arch is required. Add the single door for ordinary rooms; double door, portcullis and secret wall as the adventure needs. Fence and prison-bar sections pair with their matching gates.
@@ -57,7 +57,7 @@ Pick with the scene builder in mind:
 - **Curves and diagonals.** Each curved or diagonal wall pairs with its floor backfill. Select both.
 - **Dressing.** Rubble, crates and barrels, chest, altar, brazier. These are placed as ordinary props once installed.
 
-A piece with moving parts has more than one component (a single door has a frame and a leaf). Component count, not piece count, drives generation batches. One generation call accepts at most 25 piece ids and at most 25 model generations; split larger selections.
+A piece with moving parts has more than one component (a single door has a frame and a leaf). Component count, not piece count, limits a batch: `estimate_terrain_generation` and `generate_terrain_pieces` accept at most 25 piece ids whose components total at most 25. Split larger selections. The guided flow batches the initial pieces itself.
 
 You can add pieces later with `add_terrain_kit_pieces`, but only after the kit reaches stage `review`, so choose the full set now when you know it.
 
@@ -80,7 +80,7 @@ The kit has three masters: `grass-master`, `path-master`, `road-master`. Approve
 `plan_terrain_kit` returns `pieceCount`, `componentCount`, and under `generation` the `sharedSurfaceComponentCount`, `generatedModelComponentCount` and a `billing` sentence. It does not return prices. Prices come from the estimate tools at each stage:
 
 1. `estimate_terrain_guided_artifact` for the `mock-scene`.
-2. `estimate_terrain_guided_approval` before each approval, for the work that approval starts.
-3. `estimate_terrain_generation` for pieces you generate yourself, such as pieces added later.
+2. `estimate_terrain_guided_approval` before each approval, for the work that approval starts. Approving the masters starts the 2D references for generated-model components, and that estimate covers those references only.
+3. `estimate_terrain_generation` for selected pieces. It prices a reference plus a model for each generated-model component, so it also bounds the model work that `approve_terrain_references` starts. It is refused until the masters are approved.
 
-Tell the user up front that a kit is paid in several steps and that no total is fixed in advance. Recipe components estimate at zero; masters and generated models carry the cost.
+Tell the user up front that a kit is paid in several steps and that no total is fixed in advance. Shared-surface components estimate at zero; the guided images and generated models carry the cost.

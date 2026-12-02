@@ -19,7 +19,7 @@ A Handout is a personal asset of type `handout`. It is never placed on a map. Ge
 2. Choose `output`: `image` for a still, `animated` for a still that is then animated into a loop. Choose `category`: `artwork`, `maps-clues`, `characters`, `cinematics` or `other`.
 3. Call `estimate_handout_generation`. For `animated` the estimate covers the image and the animation.
 4. Show the prompt, estimate and reservation. Get approval for a ceiling.
-5. Call `generate_handout` with the same fields, a fresh UUID `submissionId` and the ceiling:
+5. Call `generate_handout` with the same fields, a fresh UUID version 4 `submissionId` and the ceiling:
 
 ```json
 {
@@ -33,10 +33,10 @@ A Handout is a personal asset of type `handout`. It is never placed on a map. Ge
 }
 ```
 
-6. Poll `get_asset_generation_job` with the returned job id until `status` is "awaiting_review".
+6. Poll `get_asset_generation_job` with the returned job `id` as `jobId` until `status` is `awaiting_review`.
 7. View the image with `view_creator_image_preview` and check every label and number against the source. Generated text is often wrong; a good-looking image is not a text check. Refine or approve as described in [reference review and jobs](reference-review-and-jobs.md).
 8. Approving a still completes the Handout: poll the job to `ready` and read `resultLibraryItemId`.
-9. Approving an `animated` Handout can spend credits. It archives the approved still and starts a separate job of kind `ambient-loop` for the animation. If the approval result is not that job, find it with `list_asset_generation_jobs`. Follow "Review a loop" below. The Handout exists only after the loop is accepted.
+9. Approving an `animated` Handout spends credits on the animation. The approval returns the still's job, which becomes `ready`; the still is archived and a separate job of `kind` `ambient-loop` starts. Find that job with `list_asset_generation_jobs`: its `ambientLoop.source.libraryItemId` equals the still job's `resultLibraryItemId`. Follow "Review a loop" below. The Handout exists only after the loop is accepted. If the still's job carries an `error` after approval, the animation did not start and the still remains in the library as an unarchived illustration; report the error.
 
 ## Make a Handout from an existing asset
 
@@ -50,7 +50,7 @@ To turn the user's own file into a Handout, upload it with a `handout` target; s
 
 ## Getting a Handout into a campaign
 
-`add_asset_to_campaign` rejects Handouts. A DM adds a Handout to a campaign in the app: Creator Studio, My assets, select the Handout, **Add to Handouts**. Tell the user this step is theirs and report the Handout's `libraryItemId` and title. A Handout in a campaign stays private to the DM until the DM reveals it.
+`add_asset_to_campaign` rejects Handouts. A DM adds a Handout to a campaign in the app: Creator Studio, My assets, open the Handout, **Add to Handouts**. Tell the user this step is theirs and report the Handout's `libraryItemId` and title. A Handout in a campaign stays private to the DM until the DM reveals it.
 
 ## Animate a saved still
 
@@ -84,13 +84,13 @@ Source rules: the `image` file of a saved asset, or the `mapImage` file of a pre
 }
 ```
 
-5. Poll `get_asset_generation_job`. `ambientLoop.stage` moves through `planning` and `rendering` to "motion_review", where `status` is "awaiting_review".
+5. Poll `get_asset_generation_job` with the returned job `id`. `ambientLoop.stage` moves through `planning` and `rendering` to `motion_review`, where `status` is `awaiting_review`.
 
 ## Review a loop
 
 Nothing is saved until the preview is accepted.
 
-1. Read the job. Keep `ambientLoop.previewRevision`. The preview video addresses are in `ambientLoop.preview`. They are paths on the Outset site that open in the user's signed-in browser; you cannot view video inline, so ask the user to watch the preview in Creator Studio and tell you the decision.
+1. Read the job. Keep `ambientLoop.previewRevision`. `ambientLoop.preview` holds `videoMp4Url` and `videoWebmUrl`. They are paths on the Outset site that load only in a browser signed in to the user's Outset account, and no tool returns the video inline. Ask the user to watch the preview in Creator Studio and tell you the decision.
 2. Choose an action:
    - `accept`: save the loop as an asset. Free.
    - `cancel`: discard the preview. Free. Credits already spent are not returned.
@@ -98,7 +98,7 @@ Nothing is saved until the preview is accepted.
    - `reanalyze`: plan the motion again and render. Paid.
 3. For `rerender` and `reanalyze`, call `estimate_ambient_loop_action` with the action and options, and get approval for the ceiling.
 4. Call `review_ambient_loop` with `jobId`, `expectedPreviewRevision`, `action`, a fresh UUID `idempotencyId` and `maxEstimatedCreditMicros` (`0` for `accept` and `cancel`). Paid actions also need the `assets:generate` scope.
-5. After `accept`, poll the job to `ready`. After a paid action, poll back to "motion_review" and review the new `previewRevision`.
+5. After `accept`, the stage is `publishing`; poll the job to `ready` and read `resultLibraryItemId`. After a paid action, poll back to `motion_review` and review the new `previewRevision`.
 
 Repeat a lost `review_ambient_loop` call with the same `idempotencyId` and input; it returns the first result.
 
@@ -106,6 +106,6 @@ Repeat a lost `review_ambient_loop` call with the same `idempotencyId` and input
 
 - "The loop preview changed": read the job again and use the current `previewRevision`.
 - Rendering at capacity: the account or the service already has loops in progress. Wait, then submit again with the same `submissionId`.
-- Ambient loop generation not enabled: the server is not accepting new loops. Report it; do not retry.
+- "Ambient loop generation is not enabled.": this server has animation turned off. `generate_ambient_loop` answers with this error and creates no job; an animated Handout stops after its still as described in step 9. The estimate tools do not report it. Tell the user; do not retry.
 - A preview left unreviewed expires after seven days.
 - A failed job: see the retry steps in [reference review and jobs](reference-review-and-jobs.md).

@@ -13,17 +13,17 @@
 
 ## What a package is
 
-An adventure package is one JSON object that describes changes across several scenes of one campaign. `preview_adventure_package` validates and stores it and returns one diff and one estimate. `apply_adventure_package` applies that stored preview in dependency order, so the DM approves once.
+An adventure package is one JSON object that describes changes across the scenes of one campaign. `preview_adventure_package` validates and stores it and returns one diff and one estimate. `apply_adventure_package` applies that stored preview in dependency order.
 
-The tool input shows `package` as an open object, but the server validates it strictly. Load the full shape first:
+The server validates `package` strictly. Load the full shape first:
 
 ```json
 { "contract": "adventurePackage" }
 ```
 
-Send that to `get_authoring_payload_schema`. The returned schema is the authority for every nested field, including the scene blueprint.
+Send that to `get_authoring_payload_schema`. The returned schema is the authority for every nested field.
 
-Required top-level fields: `schemaVersion: 2`, `coordinateSpace: "world-v1"`, `campaignId`, `packageId` (a fresh UUID v4) and `name`. The package needs at least one item. Unknown fields are rejected.
+Required top-level fields: `schemaVersion` 2, `coordinateSpace` `world-v1`, `campaignId`, `packageId` (a fresh UUID v4) and `name`. A package needs at least one item. Unknown fields are rejected.
 
 ## What a package can carry
 
@@ -46,7 +46,7 @@ A package does not carry adventure documents, briefings or campaign trackers.
 
 ## Keys, references and order
 
-- Every item has a `key` (letters, digits, `.`, `_`, `-`; up to 80 characters), unique across the whole package.
+- Every item has a `key` (letters, digits, `.`, `_`, `-`; up to 80 characters), unique in the package.
 - Items point at each other by key:
 
 | To point at | Use |
@@ -60,23 +60,24 @@ A package does not carry adventure documents, briefings or campaign trackers.
 | A package map, from a blueprint asset | `{ "kind": "packageMap", "mapKey": "..." }` |
 
 - The server orders items from these references: maps, then scene builds, then everything that names them. Add `dependencies` only for an order the references do not imply. A scene build can depend only on maps and other scene builds.
+- No reference kind names an actor token this package places. To put one in an encounter, use `existingEntity` with the same `scene` and the placement's `entityId`, and add `{ "key": "<preset key>", "dependsOn": ["<actor placement key>"] }` to `dependencies`.
 - Each scene build takes its own UUID `submissionId`. Each actor, monster and door placement takes its own UUID `operationId`, and placements take a new `entityId` you choose.
 - Creature positions are `horizontalPosition` (world `[x, z]`) plus optional `altitude` above the ground beneath them. Everything else in a blueprint uses `worldPosition` (world `[x, y, z]`).
-- Every entity a blueprint creates states its `visibility`. For a creature players should not see yet, use `audience: "gmOnly"` with a `concealmentReason`.
+- Every entity a blueprint creates states its `visibility`. Hide a creature from players with the `gmOnly` audience and a `concealmentReason`.
 
 ## Two packages: scenes, then keyed content
 
-Note, trap, loot, portal and terrain items carry a literal `sceneId`. The server assigns a new scene's id during preview, so those items cannot target a scene the same package creates.
+Actor, monster, door and encounter items point at a scene by reference, so they can target a scene the same package builds. Note, trap, loot, portal and terrain items carry a literal `sceneId`, which a new scene gets only at preview. Prepare a new scene in two packages:
 
 1. **Scene package:** `maps`, `sceneBuilds`, actors, monsters, `encounterPresets`. Preview, approve, apply to `completed`.
-2. Read each new `sceneId` from the operation's `items[].resolvedIds`, and entity ids from `get_scene`.
-3. **Content package:** `spatialNoteBatches`, `trapBatches`, `lootBatches`, doors and portals, with a new `packageId`. It costs no credits; still show the DM its preview.
+2. Read each new `sceneId` from the preview's `sceneBuilds[].build.sceneId` or the operation's `items[].resolvedIds`. Read entity ids and positions from `get_scene`.
+3. **Content package:** `spatialNoteBatches`, `trapBatches`, `lootBatches`, portals and `rollTables`, with a new `packageId`. It costs no credits; still show its preview.
 
 When every scene already exists, one package is enough.
 
 ## Worked example: scene package
 
-A new scene on an owned map with a named NPC, a hidden monster and an encounter.
+A new scene on an owned map with an NPC, a hidden monster and an encounter.
 
 ```json
 {
@@ -181,11 +182,13 @@ A new scene on an owned map with a named NPC, a hidden monster and an encounter.
 }
 ```
 
-Copy `collectionItemId` from `list_scene_build_inputs`, and `packId` and `entryId` from `list_monster_compendium_entries`. Calibrate map scale, grid and origin with `build-outset-scenes`.
+Copy `collectionItemId` from an item's `id` in `list_scene_build_inputs`. Copy `packId` from `list_monster_compendium_entries`; `entryId` is that entry's `id`. A package with no `generate` asset source estimates 0 credits.
+
+For a scene with no map, build its rooms from an installed terrain kit: `draft_modular_dungeon_blueprint` returns a blueprint you can use as a scene build's `blueprint` (see `build-outset-scenes`, also for map scale and grid).
 
 ## Worked example: content package
 
-One private GM note in the scene the first package created. Every note field shown except `key` is required; leave unused text fields empty.
+One private GM note in the scene the first package created. Every note field shown except `key` is required; leave unused text empty.
 
 ```json
 {
@@ -252,9 +255,7 @@ Creating a note never shows it to players.
 | `visualDiff` | One summary per item, by `key` and `domain` |
 | `estimate` | `expectedCreditMicros` and `reservationCreditMicros` for the whole package |
 
-To show the DM a picture of a scene, call `get_scene_build_preview_artifact` with that build's `id`. Never apply child scene builds yourself; the package applies them.
-
-Previewing the identical package again returns the stored preview.
+To show the DM a picture of a scene, call `get_scene_build_preview_artifact` with that build's `id`. Never apply child scene builds yourself; the package applies them. Previewing the identical package again returns the stored preview.
 
 ## Apply and poll
 
@@ -267,14 +268,14 @@ Previewing the identical package again returns the stored preview.
 }
 ```
 
-`maxEstimatedCreditMicros` is the ceiling the DM approved, at least `estimate.reservationCreditMicros`. Use 0 for a package that generates nothing.
+`maxEstimatedCreditMicros` is the ceiling the DM approved, at least `estimate.reservationCreditMicros`. Use 0 when nothing is generated.
 
 The operation has `status`, `items` (each with `key`, `domain`, `status`, `resolvedIds`, `error`) and `sceneBuilds` (each with `key`, `buildId`, `status`).
 
 | Operation `status` | Do |
 | --- | --- |
-| `pending` | A scene build or placement is still running. Poll `get_scene_build_summary` with each `buildId`. When the builds finish, call `apply_adventure_package` again with the same arguments; it skips completed items and continues |
+| `pending` | A scene build or placement is still running. Poll `get_scene_build_summary` with each `buildId`. When they finish, call `apply_adventure_package` again with the same arguments; it skips completed items |
 | `completed` | Terminal. Read `resolvedIds` for the new ids |
-| `failed` | Read `error` and the failed item. Earlier items stay applied. Fix the cause, then call apply again with the same arguments |
+| `failed` | The apply call returned an error. Read `error` and the failed item with `get_adventure_package_operation`. Earlier items stay applied. Fix the cause, then call apply again with the same arguments |
 
-A scene build that finishes with failed generation items stops the package. Retry those items with `retry_scene_build_items` (see `build-outset-scenes`), then call apply again. If a scene changed after the preview, its build reports a conflict. Build a new package against the current scene revision.
+A scene build that finishes with failed generation items stops the package. Retry those items with `retry_scene_build_items` (see `build-outset-scenes`), then call apply again. If an existing scene changed after the preview, its build is refused and the package fails. Build a new package, with a new `packageId` and `submissionId`, against the scene's current `revision`, holding only the items not yet completed.

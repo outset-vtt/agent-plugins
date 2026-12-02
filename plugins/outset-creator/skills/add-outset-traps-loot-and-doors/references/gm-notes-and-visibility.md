@@ -32,7 +32,7 @@ An upsert replaces the whole note. To edit, start from `get_spatial_gm_note` and
 
 | Field | Notes |
 | --- | --- |
-| `schemaVersion`, `coordinateSpace` | Always `2` and `"world-v1"`. |
+| `schemaVersion`, `coordinateSpace` | Always `2` and `world-v1`. |
 | `id`, `sceneId` | You choose `id`. Reuse it to update. |
 | `key`, `name` | The room key (`"7"`, `"B2"`) and title. |
 | `anchor` | `world`: `worldPoint` `[x, y, z]`, `elevationLevel`, `worldRegion`. Or `entityLocal`: `entityId`, `localPoint`, `heightOffsetWorld`, `localRegion`; the pin then follows that entity when it moves. |
@@ -46,20 +46,20 @@ An upsert replaces the whole note. To edit, start from `get_spatial_gm_note` and
 | `links` | `entityIds`, `encounterIds`, `assetIds` (all three required, `[]` if none), optional `trapIds`. Links let the DM jump from the room to its pieces. They reveal nothing. |
 | `audioCues` | Optional `{ assetId, cue }` reminders; each `assetId` must also be in `links.assetIds`. |
 | `tags`, `status` | `status` is `prepared`, `visited` or `resolved`. |
-| `provenance` | `{ "sourceKind": "mcp" }`. Source ids and hashes only; never adventure text. |
+| `provenance` | `{ "sourceKind": "mcp" }`. |
 
-All text fields are required; send `""` for an empty one.
+`readAloud`, `handout`, `secrets`, `creatures`, `treasure` and `developments` are required; send `""` for an empty one. `key` is optional. Put boss tactics in `creatures` and anything else players must not learn in `secrets`. Before creating a note for a room, check `list_spatial_gm_notes` for one with that `key` and update it instead.
 
 ## Worked example: key a room
 
 ```json
 {
-  "campaignId": "cmp_123",
+  "campaignId": "<campaignId>",
   "note": {
     "schemaVersion": 2,
     "coordinateSpace": "world-v1",
     "id": "note-crypt-7",
-    "sceneId": "scene_crypt",
+    "sceneId": "<crypt sceneId>",
     "key": "7",
     "name": "Treasury of the Ashen Knight",
     "anchor": {
@@ -98,7 +98,7 @@ For several rooms, use `preview_spatial_gm_note_batch` with `campaignId`, `scene
 
 ## Reveal and revoke
 
-Reveal only when the DM asks, and confirm two things first: which block (`"read_aloud"` or `"handout"`) and which audience (all players, or named players).
+Reveal only when the DM asks, and confirm two things first: which block (`read_aloud` or `handout`) and which audience (all players, or named players).
 
 1. `get_spatial_gm_note` for the current `revision`. Read the block back to the DM if it was edited recently; the server sends the stored text, and you cannot substitute other text.
 2. For selected players, `list_campaign_members` and take the `memberId` of each. Recipients must have role `player`.
@@ -106,7 +106,7 @@ Reveal only when the DM asks, and confirm two things first: which block (`"read_
 
 ```json
 {
-  "campaignId": "cmp_123",
+  "campaignId": "<campaignId>",
   "noteId": "note-crypt-7",
   "noteRevision": 1,
   "revealId": "reveal-crypt-7-read-aloud-1",
@@ -115,7 +115,7 @@ Reveal only when the DM asks, and confirm two things first: which block (`"read_
 }
 ```
 
-For named players: `"target": { "kind": "selected", "memberIds": ["mem_ana", "mem_tobias"] }`.
+For named players: `"target": { "kind": "selected", "memberIds": ["<memberId of Ana>", "<memberId of Tobias>"] }`.
 
 `revealId` is an id you choose. Keep it; it is the only handle for revoking. Reusing it with the same request returns the same receipt. Reusing it with a different block or audience is refused.
 
@@ -131,16 +131,16 @@ Entity visibility decides which members receive a scene entity at all. A conceal
 | --- | --- |
 | `conceal_scene_entity` | Hide one entity from everyone but the DM (`gmOnly`), or show it only to chosen players (`selectedMembers`). |
 | `reveal_scene_entity` | Return one entity to everyone. |
-| `set_scene_entity_visibility_batch` | Up to 500 mixed changes checked together. All apply or none do. |
+| `set_scene_entity_visibility_batch` | Up to 500 mixed changes. Every change is checked before any is written, so one stale revision or unknown member rejects the whole batch. |
 
-Each call needs the entity's visibility revision from `get_scene` as integer `expectedRevision`. An entity that has never had its visibility changed is at revision 1.
+Each call needs the entity's visibility revision as integer `expectedRevision`: `visibility.revision` on that entity in `get_scene` `entities`. It is separate from the scene `revision`. An entity that has never had its visibility changed is at revision 1, and each change adds 1.
 
 Conceal a statue that hides a passage, but keep it solid for players:
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "entityId": "prop-secret-statue",
   "expectedRevision": 1,
   "audience": "gmOnly",
@@ -155,7 +155,7 @@ Conceal a statue that hides a passage, but keep it solid for players:
 - `gmPresentation`: `ghosted` draws it half-transparent for the DM; `normal` draws it as usual.
 - `playerMechanics`: what the unseen entity still does to players who cannot see it. `collision` blocks their movement, `sightBlocking` blocks their line of sight, `lighting` lets its light reach them. Set all three `false` for an entity that should not exist for them.
 
-In a batch, each transition carries `entityId`, `expectedRevision` and a full `visibility` object (`audience` may also be `everyone`). Resending states that already hold is safe.
+In a batch, each transition carries `entityId`, `expectedRevision` and a full `visibility` object (`audience` may also be `everyone`, which takes no `concealmentReason`). Resending states that already hold is safe, so after any failure fix the cause and resend the whole batch.
 
 Concealing or revealing one end of a linked portal applies the same audience to the other end. Players receive a loot container only when they can see the entity it sits on, so concealing that entity hides the container too. Concealing does not change the traps, notes or interactions linked to the entity.
 

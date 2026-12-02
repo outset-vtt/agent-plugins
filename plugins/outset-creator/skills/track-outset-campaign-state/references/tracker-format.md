@@ -159,7 +159,7 @@ A `reference` field with `target: interaction` points at one door, prop, creatur
 - Read them as `{ live: <field id>.<fact> }` in expressions and `{{live.<field id>.<fact>}}` in the body.
 - The value is unknown while the field is not recorded or the target cannot be read.
 - Live values are never stored. The receipt of an action whose guard read one keeps the observed value.
-- The reference id is a JSON array written as a string. Take `sceneId` and the target from `list_entity_interactions`: `["<sceneId>","prop","<entityId>"]`, `["<sceneId>","creature","<entityId>"]`, `["<sceneId>","rasterDoor","<doorId>"]` or `["<sceneId>","modularTerrain","<entityId>","<interactionId>"]`.
+- The reference id is a JSON array written as a string. Take `sceneId` and the target from `list_entity_interactions`: `["<sceneId>","prop","<entityId>"]`, `["<sceneId>","creature","<entityId>"]`, `["<sceneId>","rasterDoor","<doorId>"]` or `["<sceneId>","modularTerrain","<entityId>","<interactionId>"]`. As a field value: `{ "kind": "interaction", "id": "[\"<sceneId>\",\"rasterDoor\",\"<doorId>\"]" }`.
 - Props, creatures and modular terrain resolve only after their interaction behavior is saved. Doors on a map image resolve without that step.
 
 ## Limits

@@ -32,22 +32,22 @@ One generation item is one component of one piece. A piece with a frame and a le
 Three facts prevent wrong conclusions:
 
 - Only `pieces[].reviewStatus` `approved` means a piece is approved. An item status of `review` or `ready` describes a model result, not an approval.
-- Draft status `ready` means the required core pieces are covered. It does not mean every optional piece is approved.
+- Draft status `ready` means every required piece is approved. It does not mean every optional piece is approved.
 - Batch labels such as `reference-review` and `partial` are history and are not rewritten. Use `activitySummary` for what is pending now: `pendingGuidedReviews`, `pendingReferenceReviews`, `pendingModelReviews`, `heldPieces`, `heldComponents`.
 
 A piece's `acceptedAssetIds` lists its approved component assets. Rejection clears it.
 
 ## Reviewing 2D references
 
-Components that need model generation produce a reference image first. For each item with status `reference-review`:
+Components with `method` `generated-model` produce a reference image first. For each item with status `reference-review`:
 
 1. Call `view_terrain_reference` with `kind: "generation"` and the item id as `artifactId`. Show the image.
-2. Accept: collect the item ids and call `approve_terrain_references`. All ids in one call must come from the same batch (`batchId`); make one call per batch.
-3. Refuse: call `reject_terrain_reference`. The item becomes `reference-rejected` and no model work starts. Then call `estimate_terrain_reference_regeneration`, and after approval `regenerate_terrain_reference` with a `changeRequest` that says what to change. The replacement returns to `reference-review`.
+2. Accept: collect the item ids and call `approve_terrain_references`. All ids in one call must share one `batchId`; make one call per batch. The call is refused unless every id is still in `reference-review`.
+3. Refuse: call `reject_terrain_reference`. The item becomes `reference-rejected` and no model work starts. Then call `estimate_terrain_reference_regeneration`, and after approval `regenerate_terrain_reference` with a `changeRequest` that says what to change. The replacement is a new item in a new batch and returns to `reference-review`.
 
 Check each reference for geometry before style: correct footprint, straight constant-thickness walls, thin wall-free floors, freestanding dressing with no surrounding scenery. A reference with the wrong shape produces a model that fails validation or does not join its neighbors.
 
-Approving a reference starts its paid 3D model. The call takes no ceiling, so the user's acceptance of the image is the only gate.
+Approving a reference starts its paid 3D model, and the call takes no ceiling. In the guided flow and after `regenerate_terrain_reference`, the estimate the user approved earlier covered the reference image only. Before approving, call `estimate_terrain_generation` with the items' `pieceDraftId` values and show it as the upper bound: it prices a new reference plus a model for every generated-model component of those pieces. When the batch came from `generate_terrain_pieces` or `regenerate_terrain_models` with `reviewReferences: true`, that call's estimate already included the models.
 
 ## Rendering previews
 
@@ -64,7 +64,7 @@ Approving a reference starts its paid 3D model. The call takes no ceiling, so th
 
 A selection that names an unknown, duplicate, incomplete or out-of-view piece fails instead of dropping it.
 
-If a large view is refused for size or memory, render fewer pieces. If a single idle piece still fails, stop and report it; regenerating the asset does not fix a renderer limit and costs credits.
+If a large view is refused for size or memory, render fewer pieces. If a single piece still fails, stop and report it; regenerating the asset does not fix a renderer limit and costs credits. "Rendering is busy" means two previews are already running: wait and repeat the call.
 
 ### Trying a yaw correction
 
@@ -91,13 +91,15 @@ Call `approve_terrain_piece_preview` with:
 
 The server renders again and compares source files, revision, components, yaw and pixels before saving the approval and the yaw together. Any difference fails with a request for a fresh preview. No credits are spent.
 
-Approval changes the piece's `updatedAt`, which the `previewId` is bound to. Render a new preview before approving another piece from the same view. After a lost response, re-read the piece; a saved approval cannot be repeated with the old preview.
+Approval changes the piece's `updatedAt`, which the `previewId` is bound to. Render a new preview before approving another piece from the same view. `draft.revision` does not change on approval, so keep the same `expectedRevision`. After a lost response, re-read the piece; a saved approval cannot be repeated with the old preview.
+
+Approving the last required piece sets `draft.guidedStage` to `review` and `draft.status` to `ready`.
 
 `review_terrain_piece` with `approved: true` is the direct path: pass exactly one valid asset id per component in component order, and `modelYawOffsets` when calibrated. It skips the pixel check, so use it only when the user reviewed the models another way.
 
 ## Rejecting a piece
 
-Call `review_terrain_piece` with `approved: false`, `assetIds: []` and `notes` that say why. The piece becomes held: it leaves approved previews and cannot be published until repaired and approved.
+Call `review_terrain_piece` with `approved: false`, `assetIds: []` and `notes` that say why. The piece becomes held and leaves approved previews. A held required piece moves the stage back to `pieces` and blocks installation and publication; a held optional piece is left out of the delivered kit.
 
 ## Retrying a failed item
 
@@ -122,4 +124,4 @@ Rules:
 
 ## Generating pieces yourself
 
-The guided flow generates the initial pieces. Call `estimate_terrain_generation` and `generate_terrain_pieces` directly for pieces added with `add_terrain_kit_pieces`, or to rebuild every component of a piece that is not yet approved. Pass `reviewReferences: true` to stop at `reference-review` for each generated-model component; without it, model work runs straight through. Generation is refused before the masters are approved and on published or archived kits.
+The guided flow generates the initial pieces. Call `estimate_terrain_generation` and `generate_terrain_pieces` directly for pieces added with `add_terrain_kit_pieces`, or to rebuild every component of a piece that is not yet approved. Pass `reviewReferences: true` to stop at `reference-review` for each generated-model component; without it, model work runs straight through. One call covers at most 25 components. Generation is refused before the masters are approved and on published or archived kits.

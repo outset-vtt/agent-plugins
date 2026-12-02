@@ -1,6 +1,6 @@
 # Terrain kit tool map
 
-Every terrain creator tool, grouped by job. "Paid" tools need an approved estimate and a `maxEstimatedCreditMicros` ceiling, except `approve_terrain_references`, which spends under the batch estimate approved earlier.
+Every terrain creator tool, grouped by job. "Paid" tools need an approved estimate and a `maxEstimatedCreditMicros` ceiling, except `approve_terrain_references`, which takes no ceiling: show an estimate from `estimate_terrain_generation` first.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Every terrain creator tool, grouped by job. "Paid" tools need an approved estima
 | Read template ids, heights and resolved sizes | `get_terrain_creator_catalog` | Pass a `generationProfile` to see exact sizes, door apertures and stairs. |
 | Resolve a selection into pieces and components | `plan_terrain_kit` | Free. Adds required pieces. Returns `templateCatalogId`. |
 | Find your kits | `list_terrain_kit_drafts` | Includes archived kits. Filter by name with `query`; page with `cursor`. |
-| Read one kit in full | `get_terrain_kit_draft` | The only read that confirms a write. Returns `draft`, `pieces`, `guidedArtifacts`, `batches`, `generationItems`, `assets`, `validationReports`, `generation`, `nextActions`, `activitySummary`. |
+| Read one kit in full | `get_terrain_kit_draft` | The only read that confirms a write. Returns `draft`, `pieces`, `guidedArtifacts`, `batches`, `generationItems`, `assets`, `validationReports`, `generation` (each component's `method`), `nextActions` (generic hints) and `activitySummary`. |
 | See an image | `view_terrain_reference` | `kind: "guided"` with a guided artifact id, or `kind: "generation"` with a generation item id. |
 
 ## Draft
@@ -50,9 +50,9 @@ Every terrain creator tool, grouped by job. "Paid" tools need an approved estima
 
 | Job | Tool | Paid |
 | --- | --- | --- |
-| Estimate selected pieces | `estimate_terrain_generation` | No |
+| Estimate selected pieces (reference plus model) | `estimate_terrain_generation` | No |
 | Generate selected pieces | `generate_terrain_pieces` | Yes |
-| Approve 2D references and start models | `approve_terrain_references` | Yes |
+| Approve 2D references and start models | `approve_terrain_references` | Yes, no ceiling |
 | Reject a 2D reference | `reject_terrain_reference` | No |
 | Estimate a replacement reference | `estimate_terrain_reference_regeneration` | No |
 | Generate a replacement reference | `regenerate_terrain_reference` | Yes |
@@ -81,7 +81,8 @@ Every terrain creator tool, grouped by job. "Paid" tools need an approved estima
 | Preview a private installation | `preview_private_terrain_installation` | Returns `previewHash`, `pieceCount`, `assetCount`. |
 | Install privately into a campaign | `install_private_terrain_kit` | No credits, no publication. |
 | Prepare publication | `preview_terrain_publication` | Returns the draft id as `id` and a `previewHash`. |
-| Submit rights evidence | `submit_terrain_rights` | The declaration comes from the user. |
+| Read the rights policy | `get_marketplace_rights_policy` | `reviewRequired` decides whether a declaration is needed. |
+| Submit a rights declaration | `submit_terrain_rights` | Only when review is required. The declaration comes from the user. |
 | Publish to the Marketplace | `publish_terrain_kit` | Needs explicit user approval of price and rights. |
 
 ## Marketplace kits from other creators

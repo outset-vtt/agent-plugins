@@ -29,7 +29,7 @@ A publication preview captures the exact content that will be sold and returns:
 
 Any edit to the source after the preview makes publishing fail. Preview again, and get the seller's approval again for the new preview. Rights submitted for the old preview do not carry over.
 
-Publishing packages a clean starting state. For scenes and adventures, encounters, audio playback, conditions, revealed areas, exploration, traps and loot are reset to their starting state, and the selected scenes' private DM content (notes, traps, loot) is packaged for the buyer's DM. Tell the seller, so they remove anything they do not want to sell.
+Publishing packages a clean starting state. For scenes and adventures, encounters, audio playback, conditions, revealed areas, exploration, traps and loot are reset to their starting state. The selected scenes' private DM content is packaged for the buyer's DM: keyed GM notes, traps, loot containers, object interactions, and hidden creatures and objects. An adventure also carries the campaign's encounter presets, roll tables, item definitions, compendium documents, handouts linked from notes, and the source of every campaign tracker that is not archived (buyers start with fresh values). Party inventory, journal notes and live play state stay behind. Tell the seller, so they remove or archive anything they do not want to sell.
 
 Preview blocks on content the seller cannot redistribute or that would break for a buyer: assets bought from another seller, portals to scenes outside the selection, unresolved references, and loot that was already taken and cannot be restored. Fix these in the campaign, then preview again.
 
@@ -52,10 +52,10 @@ The seller must be a DM of the campaign. A scene product takes exactly one scene
 
 ```json
 {
-  "campaignId": "cmp_8f2k1",
+  "campaignId": "<campaignId>",
   "productKind": "adventure",
-  "sceneIds": ["scn_mill_yard", "scn_mill_cellar", "scn_upper_loft"],
-  "coverSceneId": "scn_mill_yard",
+  "sceneIds": ["<mill yard sceneId>", "<mill cellar sceneId>", "<upper loft sceneId>"],
+  "coverSceneId": "<mill yard sceneId>",
   "overview": "A two-session rescue for new parties. The cult's alarm rises as the party makes noise.",
   "compatibility": {
     "partySize": { "min": 3, "max": 5 },
@@ -77,8 +77,8 @@ Read the asset with `get_asset_library_item` and pass its id and current revisio
 
 ```json
 {
-  "libraryItemId": "lib_3d9a7c",
-  "libraryRevisionId": "rev_0b41f2",
+  "libraryItemId": "<libraryItemId>",
+  "libraryRevisionId": "<currentRevisionId>",
   "useAssetPreview": true
 }
 ```
@@ -96,7 +96,7 @@ Call `get_marketplace_rights_policy` before publishing. When `reviewRequired` is
 ```json
 {
   "submissionId": "b7c1d2e3-4f50-4a61-9b72-8c93d0e1f2a3",
-  "previewId": "prv_5e21aa",
+  "previewId": "<id from the publication preview>",
   "previewHash": "9f2c4e6a8b0d1f3a5c7e9b1d3f5a7c9e0b2d4f6a8c0e1a3b5d7f9c1e3a5b7d9f",
   "priceCreditMicros": 4500000,
   "title": "The Sunken Mill",
@@ -107,7 +107,7 @@ Call `get_marketplace_rights_policy` before publishing. When `reviewRequired` is
 ```
 
 - `title` is up to 120 characters, `description` up to 2,000, `releaseNotes` up to 20,000. All three are required.
-- `priceCreditMicros` is a multiple of 10,000. Use 0 for a free product. The example is 4.50 credits. On a paid sale the seller receives 80 percent of the price in credits.
+- `priceCreditMicros` is a multiple of 10,000. Use 0 for a free product. The example is 4.50 credits. On each paid sale the seller receives 80 percent of the price in credits and Outset keeps 20 percent.
 - The call returns a publication with `id` and `status`. Poll `get_marketplace_product_publication` until `status` is `succeeded` or `failed`. `queued` and `running` are not finished.
 - On `succeeded`, read `productId` and `versionId`. On `failed`, read `failureReason`.
 - Retry an uncertain response with the same `submissionId` and input. A new `submissionId` on a new product creates a second listing.
@@ -127,7 +127,7 @@ Buyers who already own the product can install the new version. Copies they alre
 
 ```json
 {
-  "productId": "prd_2c77b0",
+  "productId": "<productId>",
   "expectedUpdatedAt": "2026-03-14T18:22:05.000Z",
   "title": "The Sunken Mill",
   "description": "A two-session rescue adventure for levels 1 to 2, with three mapped scenes.",
@@ -153,5 +153,7 @@ Buyers who already own the product can install the new version. Copies they alre
 | The release needs an approved rights declaration | The review is not approved yet. Report it as pending |
 | Asked to accept the publisher agreement | The seller accepts it in the Outset app, then retry |
 | Only the creator can publish updates | The user is not the product's seller. Stop |
+| Publishing a new version cannot change the listing price | Send the product's current price, then change it with `update_marketplace_product` |
+| Scene and adventure products, or rules packs, are not enabled | Outset has that product kind switched off. Report it; nothing in the request fixes it |
 | The listing changed, reload before editing | Read the product again and use the new `updatedAt` |
 | Publication `failed` with a source changed or source linked elsewhere reason | The asset link changed after the preview, or the asset already backs another product. Preview again; do not retry the same submission |

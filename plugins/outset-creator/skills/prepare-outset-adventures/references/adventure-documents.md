@@ -68,8 +68,8 @@ A fenced code block with the info string `vtt` renders a monster card. A DM can 
 type: monster
 key: drowned-warden
 name: Drowned Warden
-packId: <packId from list_monster_compendium_entries>
-entryId: <entryId from list_monster_compendium_entries>
+packId: <packId of the entry in list_monster_compendium_entries>
+entryId: <id of that entry>
 description: A salt-caked sentinel that guards the lower stair.
 ```
 ````
@@ -79,7 +79,7 @@ description: A salt-caked sentinel that guards the lower stair.
 | `type` | yes | Always `monster` |
 | `key` | yes | Your stable key, unique in the document. It is the `monsterKey` the tools take |
 | `packId` | yes | An installed monster pack in this campaign |
-| `entryId` | yes | The stat block entry in that pack |
+| `entryId` | yes | The `id` of the stat block entry in that pack |
 | `name` | no | Display name for a renamed creature |
 | `description` | no | One or two lines for the card |
 | `image` | no | HTTPS or `asset://` URL |
@@ -174,4 +174,4 @@ To place a full roster while preparing, use `monsterPlacements` in an adventure 
 | "This compendium creation identity is already in use" | `operationId` reused with different content | Replace the existing document, or use a new UUID for a truly new one |
 | "Choose at least one player for selected access" | `selectedMembers` with no ids | List members and pass their ids |
 | "This monster block is not actionable" | No fence has that `monsterKey`, or the fence has an error | Fix the fence and replace the document |
-| Install or place fails after the fence is found | The fence's `packId` or `entryId` is not installed in this campaign | Copy both from `list_monster_compendium_entries`, or have the DM install that rules content |
+| Install or place fails after the fence is found | The fence's `packId` or `entryId` is not installed in this campaign | Copy `packId` and the entry `id` from `list_monster_compendium_entries`, or have the DM install that rules content (see `use-outset-marketplace`) |

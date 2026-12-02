@@ -15,8 +15,7 @@ Read this when the pieces are approved and the user wants to use the kit, sell i
 Private installation and publication share the same gate. The server refuses both until:
 
 - the draft is not archived;
-- `draft.guidedStage` is `review`;
-- every required piece has `reviewStatus` `approved`;
+- `draft.guidedStage` is `review`, which it reaches when every required piece has `reviewStatus` `approved`;
 - no required piece has an unfinished component rebuild;
 - every accepted component is a ready, validated asset.
 
@@ -28,7 +27,7 @@ Both paths take a snapshot. Later changes to the draft do not reach an installed
 
 Use this when the kit is for the user's own table. It spends no credits, publishes nothing and needs no rights review. The user must be a DM of the target campaign.
 
-1. Resolve the campaign id with `list_campaign_scenes`. Do not guess it from a name.
+1. Resolve the campaign id with `list_campaign_scenes`, which also returns the user's role. Do not guess the id from a name.
 2. Call `preview_private_terrain_installation` with `draftId` and `campaignId`. It returns `previewHash`, `pieceCount` and `assetCount`. Show the counts and the campaign.
 3. Call `install_private_terrain_kit` with the same `draftId` and `campaignId`, that `previewHash`, and a new `submissionId`.
 4. Confirm the returned `installationId`.
@@ -52,17 +51,20 @@ If the kit changed after the preview, the install is refused. Preview again and 
 
 After installation the pieces are in the campaign's Collection. They appear in `list_scene_build_inputs` with their kit identity, and the `build-outset-scenes` skill places them. Installation does not place anything in a scene.
 
-A draft that is already published cannot be installed privately. Install its listing with `install_terrain_kit` instead; the seller needs no purchase.
+A draft that is already published cannot be installed privately, because its stage is `published`. Install its listing with `install_terrain_kit` and the `listingId` from `publish_terrain_kit` or from `list_marketplace_terrain_kits` with `sellerOnly: true`; the seller needs no purchase.
 
 ## Publication
 
-Publication creates a Marketplace listing that other users can acquire. It is outward-facing and its files are immutable afterwards. Get explicit approval for the price and the rights statement first.
+Publication creates a Marketplace listing that other users can acquire. It is outward-facing and its files are immutable afterwards. The user needs an active seller account. Get explicit approval for the price first.
 
 1. Call `preview_terrain_publication` with `draftId`. It returns `id` (the draft id, used as `previewId`) and `previewHash`.
-2. Call `get_marketplace_rights_policy`. It returns the policy text, its `policyHash` and whether review is required. Show the policy text to the user.
+2. Call `get_marketplace_rights_policy`. It returns `reviewRequired` and `policy`: an object with `policyHash`, `policyVersion` and `policyText`, or null. Besides the publication scopes, this tool needs `scenes:read`, `gm-notes:read`, `traps:read` and `loot:read`.
+   - `reviewRequired` false: ask the user to confirm they hold the rights to everything in the kit, then go to step 6. Do not submit a declaration; once one exists for this kit, publication waits for its approval.
+   - `reviewRequired` true and `policy` null: the policy is not available yet. Stop and report it.
+   - `reviewRequired` true with a policy: show `policyText` and continue.
 3. Collect the declaration from the user. Never invent ownership, permissions, attestations or evidence. The declaration object has exactly these keys:
    - `schemaVersion`: `1`.
-   - `policyVersion`: the version returned by the policy tool.
+   - `policyVersion`: `policy.policyVersion`.
    - `creator` and `rightsHolder`: names, as the user states them.
    - `authority`: `"original-rights-holder"` or `"express-platform-license"`.
    - `licenseText`: the license the user grants. `licenseUrl` is optional and must be HTTPS.
@@ -70,8 +72,8 @@ Publication creates a Marketplace listing that other users can acquire. It is ou
    - `restrictions`: all of `standalone-extraction`, `standalone-distribution`, `resale`, `buyer-sublicensing`, `model-training`, `standalone-remixing`, `unrelated-products`, `unrelated-advertising`, `endorsements`, `political-campaign-material`, `unrelated-off-platform-media`.
    - `attribution`: `{ "required": false }`, or `{ "required": true, "text": "...", "placement": "description-or-credits" }`.
    - `attestation`: `authorizedForAllComponents`, `grantsPlatformDelivery`, `grantsGameplayCapture`, `acceptsExternalUseRestrictions`, `noConflictingTerms`, `audioRightsCleared`, each `true`. Read each one to the user; set it only on their confirmation.
-4. Call `submit_terrain_rights` with `draftId`, `previewId`, `previewHash`, `policyHash`, `declaration` and `privateEvidence` (the user's supporting statement, kept private). It returns `id`, `status` and `revision`.
-5. If review is required, the submission waits for Outset to approve it. Report the status and stop. Do not poll in a loop; publication is refused with "needs an approved rights declaration" until approval.
+4. Call `submit_terrain_rights` with `draftId`, `previewId`, `previewHash`, `policy.policyHash` as `policyHash`, `declaration` and `privateEvidence` (the user's supporting statement, kept private, required). It returns `id`, `status` and `revision`. If it fails asking to accept the current publisher agreement, the user must accept that agreement for this kit in the Outset app; no tool does it. Then repeat the call.
+5. The submission waits for Outset to approve it. Report the status and stop. No terrain tool reads the review result; publication is refused with "needs an approved rights declaration" until approval, so try step 6 when the user says it was approved.
 6. Call `publish_terrain_kit` with `draftId`, the same `previewHash`, a new `submissionId`, `priceCreditMicros` and `rightsConfirmed: true`. `priceCreditMicros` is a whole-cent amount: a multiple of 10000. Use `0` for a free kit.
 7. Confirm the returned `listingId`. The draft becomes `published`.
 

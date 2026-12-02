@@ -22,7 +22,7 @@ A roll table is a private, weighted list of results. `upsert_roll_table` sends t
 | `table.hidden` | `true` makes it a secret table: its results can never be shared to chat, and a player asked to roll on it sees "Secret table" instead of the name |
 | `table.entries[]` | 1 to 1,000 entries with unique `id`, an integer `weight` of 1 or more, and one `result` |
 
-The server computes the die from the weights and returns it as `formula`. Weights 3, 2 and 1 give `1d6`, with the first entry on 1 to 3. Do not send a formula.
+The server computes the die from the weights and returns it as `formula`: one die whose size is the sum of the weights. Weights 3, 2 and 1 give `1d6`, with the first entry on 1 to 3; six entries of weight 1 are a plain d6. Do not send a formula.
 
 Result kinds:
 
@@ -35,7 +35,7 @@ Result kinds:
 | `lootBundle` | `name`, `entries[]` | Each entry is a `compendiumItem`, `currency` or `progressionItem` line with a `fixed` or `dice` `quantity` |
 | `nestedTable` | `tableId` | Another table that exists. Cycles are rejected |
 
-A missing reference fails the save with `409`. Create referenced presets, notes and nested tables first.
+A missing reference fails the save, for example "Roll table encounter preset reference not found." Create referenced presets, notes and nested tables first.
 
 A `lootBundle` line of kind `compendiumItem` needs the complete item `snapshot` and its `contentHash` copied from `get_inventory_compendium_entry`; never write a snapshot by hand. The `add-outset-traps-loot-and-doors` skill covers those reads and the `loot:read` scope.
 
@@ -58,7 +58,7 @@ Worked example, a random encounter table with a nested weather table created bef
 }
 ```
 
-`remove_roll_table` needs the exact revision and fails while another roll table or an encounter script references the table. Past roll receipts are kept.
+`remove_roll_table` needs the exact revision and fails while another roll table or an encounter script references the table.
 
 ## Rolling
 
@@ -84,15 +84,15 @@ The receipt contains:
 
 Rules that matter:
 
-- A roll is a decision, not an action. It does not post to chat, reveal a note, create an encounter draft, place a creature or grant loot. The receipt also appears in the DM's roll history in the app, where the DM can share it or apply it.
+- A roll does not post to chat, reveal a note, create an encounter draft, place a creature or grant loot. The receipt also appears in the DM's roll history in the app, where the DM can share it or apply it.
 - To act on a result yourself, use the matching tool with the DM's instruction: `activate_encounter_preset` for an `encounterPreset` result, `update_roaming_actor` for a `creaturePlacement` result. Loot bundles can only be turned into loot by the DM in the app.
-- Repeating the same `operationId` returns the same receipt. Use a new `operationId` for a new roll.
+- Repeating the same `operationId` returns the same receipt.
 - A table with a broken reference fails to roll. Fix the table with `upsert_roll_table`, then roll at the new revision.
-- Report the die result and the outcome to the DM only. Players have not seen it.
+- Report the die result and the outcome to the DM. Players have not seen it.
 
 ## Campaign macros
 
-A macro is a button the calling DM sees in the app. It is bound to one actor sheet and holds a command of one or more lines. The DM runs it in the app; no MCP tool runs a macro. The list, get and remove tools only see macros owned by the calling DM.
+A macro is a button the calling DM sees in the app. It is bound to one actor sheet and holds a command of one or more lines. The DM runs it in the app; no MCP tool runs a macro. The macro tools only see macros owned by the calling DM.
 
 `upsert_campaign_macro` fields:
 
@@ -100,7 +100,7 @@ A macro is a button the calling DM sees in the app. It is bound to one actor she
 | --- | --- |
 | `macroId` | Your stable id |
 | `actorSheetId` | Required when creating; must be an actor sheet in the campaign. Omit on update to keep the current binding |
-| `expectedRevision` | Omit to create. Send the exact `revision` to update. Sending one for a new id fails with `409` |
+| `expectedRevision` | Omit to create. Send the exact `revision` to update. Sending one for a new id fails |
 | `title` | Up to 80 characters. Longer titles are cut |
 | `icon` | `placeholder`, `sword`, `shield`, `heart`, `sparkles`, `crosshair`, `flame` or `zap` |
 | `command` | Up to 4,000 characters |
@@ -109,9 +109,9 @@ Command lines run top to bottom as if the DM typed each into chat as the bound a
 
 - A plain line posts a chat message.
 - `/roll` followed by dice notation rolls, for example `/roll 2d6+3`.
-- `/action` lines run a rules action. Copy these from an existing macro returned by `get_campaign_macro`; do not compose them.
+- `/action <systemId> <actorType> <actionId>` runs one of the rules system's actions for the bound actor, for example `/action dnd-srd-5-2-1 monster initiative`. All three must match the bound sheet's `rules.systemId`, its `rules.actorType` and an action the rules system defines for that actor type; `get_monster_authoring_context` (`monsters:read`) lists the system's actions under `rules.actions`. Use `/roll` when you are not sure an action id exists.
 
-The whole command is checked when the DM runs it. One invalid line stops the macro before anything is posted, so keep dice notation simple. Updates never change the button color the DM chose.
+The whole command is checked when the DM runs it, not when you save it. One invalid line stops the macro before anything is posted. Updates never change the button color the DM chose.
 
 ```json
 {
@@ -126,7 +126,7 @@ The whole command is checked when the DM runs it. One invalid line stops the mac
 
 ## Sound cues
 
-A cue is a named, reusable way to play one sound effect from the campaign Collection in one scene. Cues are private; players only ever hear the sound.
+A cue plays one sound effect from the campaign Collection in one scene. Cues are private; players only hear the sound.
 
 `create_sfx_cue` fields:
 
@@ -134,19 +134,21 @@ A cue is a named, reusable way to play one sound effect from the campaign Collec
 | --- | --- |
 | `id`, `sceneId`, `name` | Stable id, the scene (not archived) and a name up to 120 characters |
 | `assetId` | A ready sound effect in the campaign Collection. Either the Collection item id or its asset id is accepted |
-| `volume` | 0 to 1 |
+| `volume` | Required, 0 to 1 |
 | `playbackMode` | `sfx` (default) plays once. `ambient` keeps playing for its duration |
 | `durationSeconds` | 1 to 86,400. Used for targeted and ambient playback. Defaults to 30 for `sfx` and 3,600 for `ambient` |
 | `audience` | Optional. Omit for the whole scene |
 
-If the asset is missing, not ready or not a sound effect, the call fails with "SFX cue requires a ready SFX Collection item." Creating or uploading sounds and adding them to the campaign belongs to the `generate-outset-assets` skill.
+To find the sound, call `list_scene_build_inputs` with `query: "sfx"` (add a word from its name to narrow it). It lists the calling DM's ready Collection items; sound effects have `asset.type` `sfx`. Use the item's `id`. Music and atmosphere items are not accepted.
+
+If the asset is missing, not ready or not a sound effect, the call fails with "SFX cue requires a ready SFX Collection item." Generating or uploading a sound and adding it to the campaign belongs to the `generate-outset-assets` skill and can cost credits; ask the user first.
 
 Who hears a cue when `play_sfx_cue` is called:
 
 | Cue settings | Recipients |
 | --- | --- |
-| No `audience`, `sfx` mode | Everyone currently in the cue's scene, DMs included |
-| No `audience`, `ambient` mode | Every player in the campaign |
+| No `audience`, `sfx` mode | Everyone who has the cue's scene open, DMs included |
+| No `audience`, `ambient` mode | Every player in the campaign, in any scene. DMs do not hear it |
 | `audience.kind: "members"` | The listed `memberIds`. Each must be a current player |
 | `audience.kind: "controlledActors"` | The players who own the listed `actorSheetIds` |
 | `audience.kind: "perceptionProfile"` | The players resolved from the profile `profileId` |

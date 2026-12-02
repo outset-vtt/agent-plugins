@@ -12,7 +12,7 @@ Every generated or uploaded asset has one generation job. A batch item points to
 | `get_asset_generation_job` | Read one job: `status`, `revision`, `referenceImageRevision`, `resultLibraryItemId`, `error`, and loop state under `ambientLoop`. |
 | `list_asset_generation_batches` | Recover batch ids. Then read each with `get_asset_generation_batch`. |
 
-Job `status` values: `queued`, `generating`, "awaiting_review", `canceled`, `ready`, `failed`. `ready`, `failed` and `canceled` are terminal. "awaiting_review" means the job is paused until you act.
+Job `status` values: `queued`, `generating`, `awaiting_review`, `canceled`, `ready`, `failed`. `ready`, `failed` and `canceled` are terminal. `awaiting_review` means the job is paused until you act.
 
 A job carries three different revision numbers. Send the one each tool asks for:
 
@@ -22,7 +22,7 @@ A job carries three different revision numbers. Send the one each tool asks for:
 
 ## Reference review
 
-Scene, item and illustration jobs (including Handouts) generate a reference image first and stop in "awaiting_review". Nothing further happens until the image is approved, refined or canceled. In a batch, such an item shows `generating` while its job waits; read the job to see the real state.
+Scene, item and illustration jobs (including Handouts) generate a reference image first and stop in `awaiting_review`. Nothing further happens until the image is approved, refined or canceled. In a batch, such an item shows `generating` while its job waits; read the job to see the real state.
 
 1. Call `get_asset_generation_job` and keep `referenceImageRevision`.
 2. Call `view_creator_image_preview` with `kind: "reference"`, the `jobId` and that revision as `expectedRevision`. It returns the actual image inline. Check it against the request. For text-bearing images, compare every word and number with the source.
@@ -31,7 +31,7 @@ Scene, item and illustration jobs (including Handouts) generate a reference imag
 ### Approve
 
 1. Call `estimate_asset_reference_action` with `action: "approve"`. Approval is free for an item image and for a still illustration or Handout. It costs credits when it starts more work: a 3D item model, a scene world, or the animation of an animated Handout.
-2. Show the estimate. Get approval for a ceiling at or above `reservationCreditMicros`.
+2. Show `estimatedCreditMicros` and `reservationCreditMicros`. Get approval for a ceiling at or above the reservation.
 3. Call `approve_asset_reference`:
 
 ```json
@@ -48,8 +48,8 @@ Use `0` only when the estimate's reservation is 0. Then poll the job to `ready`,
 
 1. Write short correction notes (up to 2,000 characters) that say what to change and what to keep.
 2. Call `estimate_asset_reference_action` with `action: "refine"` and the notes as `refinementPrompt`. Refinement is paid.
-3. After approval of the ceiling, call `refine_asset_reference` with the same `refinementPrompt`, a fresh UUID `refinementId` and the ceiling.
-4. Poll the job. When it returns to "awaiting_review" it has a new `referenceImageRevision`. View the new image before deciding again. Never approve a revision you have not viewed.
+3. After approval of the ceiling, call `refine_asset_reference` with the same `refinementPrompt`, a fresh UUID version 4 `refinementId` and the ceiling.
+4. Poll the job. When it returns to `awaiting_review` it has a new `referenceImageRevision`. View the new image before deciding again. Never approve a revision you have not viewed.
 
 ### Cancel
 
@@ -78,5 +78,5 @@ If the `error` says the generation provider refused the account or billing, retr
 ## Finding lost work
 
 - Lost a response from a paid call: repeat the call with the same submission id and the same input. It returns the existing job or batch.
-- Lost the id: `list_asset_generation_jobs` with `status: "awaiting_review"` or `"generating"`, or `list_asset_generation_batches`.
+- Lost the id: `list_asset_generation_jobs` with `status` `awaiting_review` or `generating`, or `list_asset_generation_batches`.
 - A job is `ready` but you do not know the asset: `resultLibraryItemId` is the id for `get_asset_library_item`.

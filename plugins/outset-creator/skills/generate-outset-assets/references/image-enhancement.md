@@ -25,7 +25,7 @@ The asset must have the file named by `fileKey`.
 ## Enhance
 
 1. Call `estimate_asset_image_enhancement`. Show the estimate and get approval for a ceiling.
-2. Call `enhance_asset_image` with the same fields, a fresh UUID `submissionId` and the ceiling:
+2. Call `enhance_asset_image` with the same fields, a fresh UUID version 4 `submissionId` and the ceiling:
 
 ```json
 {
@@ -40,8 +40,8 @@ The asset must have the file named by `fileKey`.
 }
 ```
 
-3. Poll `get_asset_image_enhancement` with the returned job id. `status` values: `queued`, `generating`, "awaiting_review", `applied`, `discarded`, `failed`.
-4. At "awaiting_review", call `view_creator_image_preview` with `kind: "enhancement"`, the `jobId`, and the job `revision` as `expectedRevision`. Compare the candidate with the original. For a map, check that walls, doors and scale did not move: the grid calibration saved with the map is not redone.
+3. Poll `get_asset_image_enhancement` with the returned job id. `status` values: `queued`, `generating`, `awaiting_review`, `applied`, `discarded`, `failed`.
+4. At `awaiting_review`, call `view_creator_image_preview` with `kind: "enhancement"`, the `jobId`, and the job `revision` as `expectedRevision`. Compare the candidate with the original. For a map, check that walls, doors and scale did not move: the grid calibration saved with the map is not redone.
 5. Decide with the user:
    - `apply_asset_image_enhancement` with `jobId`, the job `revision` as `expectedJobRevision`, and the job `sourceImageRevision` as `expectedSourceImageRevision`. Free. The candidate becomes the current image.
    - `discard_asset_image_enhancement` with `jobId` and `expectedJobRevision`. Free. The original stays. Credits spent on the candidate are not returned.
@@ -58,7 +58,7 @@ Applying changes only this personal asset. Campaign copies and published Marketp
 
 ## Restore an earlier image
 
-Each enhanced file keeps its earlier images. On the asset, `rasterImages.byFileKey` has an entry per file key with `revision` (a number), `currentRevisionId`, `originalRevisionId` and the retained `revisions`.
+Each enhanced file keeps its earlier images. In the `get_asset_library_item` result, `asset.rasterImages.byFileKey` has an entry per enhanced file key with `revision` (a number), `currentRevisionId`, `originalRevisionId` and the retained `revisions`, each with an `id`.
 
 Call `restore_asset_image_revision` with:
 

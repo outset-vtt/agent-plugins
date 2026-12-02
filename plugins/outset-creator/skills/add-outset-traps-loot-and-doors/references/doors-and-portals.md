@@ -24,14 +24,14 @@ A raster door replaces a stretch of an existing wall. Closed, it blocks movement
 
 ### Create
 
-1. `get_scene`. Find the map entity id and the wall in `blockers` that the door sits on. Each blocker has an `id` and `worldStart` and `worldEnd` as `[x, z]` points.
+1. `get_scene`. Take the map entity id from `maps[].entityId` and find the wall in `blockers` that the door sits on. Each blocker has an `id` and `worldStart` and `worldEnd` as `[x, z]` points. If the user describes the doorway by room names, ask which wall or coordinates they mean.
 2. Choose `worldStart` and `worldEnd` on that wall: the two ends of the doorway, as `[x, z]`.
 3. Call `create_raster_door`:
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "operationId": "7e2b9c40-5a1f-4d83-b6e7-2c9f0a1d3e55",
   "sourceMapEntityId": "map-crypt",
   "worldStart": [20, -5],
@@ -43,7 +43,7 @@ A raster door replaces a stretch of an existing wall. Closed, it blocks movement
 }
 ```
 
-The result is `door` with a server-assigned `id`, a string `revision`, `discoveryState`, `physicalState` and `locked`. Every new door starts closed.
+The result is `door` with a server-assigned `id`, a string `revision`, `discoveryState`, `physicalState` and `locked`. Every new door starts closed. `locked: true` alone makes a door only the DM can unlock; add `accessRequirement` when a key should open it.
 
 - `behavior: "normal"` creates a door players can see.
 - `behavior: "secret"` creates a door with `discoveryState: "concealed"`. Players see an unbroken wall until it is revealed.
@@ -60,8 +60,8 @@ Geometry cannot be changed. To move a door, delete it and create it again.
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "doorId": "<id from create_raster_door>",
   "operationId": "a4d1f6b8-0c27-4e59-9b3a-8e1c5d7f2a90",
   "expectedRevision": "<revision from get_raster_door>",
@@ -80,8 +80,8 @@ Terrain doors come with the terrain pieces placed by `build-outset-scenes`. Find
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_keep",
+  "campaignId": "<campaignId>",
+  "sceneId": "<sceneId>",
   "entityId": "terrain-gatehouse",
   "interactionId": "portcullis",
   "expectedRevision": "<revision from get_terrain_interaction>",
@@ -107,12 +107,12 @@ A portal endpoint is an entity in a scene. Two linked endpoints, in the same or 
 
 ### Create endpoints
 
-`create_portal_endpoint` once per end. You choose `entityId`.
+Call `list_portal_endpoints` for each scene first; stairs or a gate may already have an endpoint. Otherwise call `create_portal_endpoint` once per end. You choose `entityId`. Put `worldPosition` where creatures should stand to travel and arrive, for example on the stairs prop's `position` from `get_scene`.
 
 ```json
 {
-  "campaignId": "cmp_123",
-  "sceneId": "scene_crypt",
+  "campaignId": "<campaignId>",
+  "sceneId": "<crypt sceneId>",
   "entityId": "portal-crypt-stairs-up",
   "name": "Stairs to the chapel",
   "worldPosition": [32, 0, -10],
@@ -134,12 +134,12 @@ Creating an endpoint links nothing. Calling again with the same `entityId` and i
 
 ```json
 {
-  "campaignId": "cmp_123",
+  "campaignId": "<campaignId>",
   "links": [
     {
       "operationId": "d2c8e1a6-9f43-4b70-a15d-6e0b3c7f8d21",
-      "source": { "sceneId": "scene_crypt", "entityId": "portal-crypt-stairs-up" },
-      "target": { "sceneId": "scene_chapel", "entityId": "portal-chapel-stairs-down" }
+      "source": { "sceneId": "<crypt sceneId>", "entityId": "portal-crypt-stairs-up" },
+      "target": { "sceneId": "<chapel sceneId>", "entityId": "portal-chapel-stairs-down" }
     }
   ]
 }
@@ -175,4 +175,5 @@ Once linked, changing the audience of one end through the visibility tools appli
 | "Opening an interaction requires it to be unlocked and revealed." | Patch `locked: false` and `revealed: true` with the open. |
 | "Linked portal endpoints must have the same player audience." | Align both audiences, then preview again. |
 | "Portal link preview is stale. Preview it again." | An endpoint changed. Preview again and re-confirm. |
+| "Portal endpoint ... is already linked." | Unlink it with `unlink_portal_endpoint` first, after the user agrees to drop the old destination. |
 | "Portal endpoint revision is stale. List endpoints again." | Reload with `list_portal_endpoints`. |
