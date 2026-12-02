@@ -62,7 +62,7 @@ Your agent picks the skill from your request. [use-outset](plugins/outset-creato
 - **You approve before anything is spent or applied.** Your agent shows a preview of scene and adventure changes, and an estimate before any generation that uses credits.
 - **Changing a campaign needs the DM role** in that campaign.
 - **Private content stays private.** GM notes, traps and hidden creatures are visible only to you until you ask for a reveal.
-- **You can disconnect at any time** in Outset under Campaign settings > Agents > Manage Connected Agents.
+- **You can disconnect at any time** on [your connected agents page](https://api.outset-vtt.gg/oauth/connections).
 
 ## Update
 

@@ -63,10 +63,10 @@ If you connected this way before and now install the plugin, keep either one. Bo
 | The browser shows the Outset sign-in page instead of the consent page | Sign in to Outset first; you are returned to the consent page |
 | Your campaign is missing from the list | You are signed in to a different Outset account, or you are not a member of that campaign |
 | Reading works but a change is refused | Changing a campaign needs the DM role in that campaign |
-| A change is refused for a missing permission | Disconnect in Outset (Campaign settings > Agents > Manage Connected Agents), then sign in again from your agent |
+| A change is refused for a missing permission | Revoke the connection on [your connected agents page](https://api.outset-vtt.gg/oauth/connections), then sign in again from your agent |
 | `outset-creator@agent-plugins` is not found | The marketplace is named `outset-vtt`: use `outset-creator@outset-vtt` |
 | The connection fails outright | Use the API URL ending in `/mcp`, not the app URL. Check that your network allows `api.outset-vtt.gg` |
 
 ## Disconnect
 
-In Outset, open **Campaign settings > Agents > Manage Connected Agents** and choose **Revoke access**. That ends the agent's access immediately. To remove the plugin: `claude plugin uninstall outset-creator@outset-vtt` or `codex plugin remove outset-creator@outset-vtt`.
+Open [your connected agents page](https://api.outset-vtt.gg/oauth/connections) and choose **Revoke access**. That ends the agent's access immediately. To remove the plugin: `claude plugin uninstall outset-creator@outset-vtt` or `codex plugin remove outset-creator@outset-vtt`.
