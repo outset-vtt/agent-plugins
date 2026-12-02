@@ -11,7 +11,7 @@ Create, edit, place and assign persistent character and NPC sheets in an Outset 
 
 - Tools: `list_actor_campaigns`, `get_actor_authoring_context`, `list_campaign_actors`, `get_actor`, `create_actor`, `build_character`, `get_authoring_payload_schema`, `update_actor`, `delete_actor`, `place_actor_token`, `relocate_actor_token`, `link_actor_to_token`, `unlink_actor_from_token`, `get_actor_operation`, `set_actor_owners`, `get_control_assignments`, `set_scene_entity_controllers`.
 - Scopes: reads need `actors:read`, writes need `actors:write`. Finding a stat block with `list_monster_compendium_entries` needs `monsters:read`. Reading token ids and prop positions with `get_scene` needs `scenes:read`.
-- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`). None of these tools spends credits.
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`).
 - If the Outset tools are missing, read the `use-outset` skill.
 
 ## Choose the sheet
@@ -30,7 +30,7 @@ Create, edit, place and assign persistent character and NPC sheets in an Outset 
 
 1. Load the `characterBuild` contract with `get_authoring_payload_schema`.
 2. Call `build_character` with `mode: "preview"`, an `actorId` you choose, and a `build` holding what you know: `name`, `classId`, `level`, `speciesId`, `backgroundId`, `abilityScores`, and the player's `memberId` in `ownerMemberIds`.
-3. While `status` is `incomplete`, nothing is written. Each entry of `missingChoices` and `invalidChoices` gives a `path` in `build`, a `count`, the `options` and a `message`. Get the player's picks, put them at each `path` and preview again. Later levels are listed only once level 1 is complete.
+3. While `status` is `incomplete`, nothing is written. Each entry of `missingChoices` and `invalidChoices` gives a `path` in `build`, a `count`, the `options` and a `message`; show an equipment option's `contents`. Get the player's picks, put them at each `path` and preview again. Later levels are listed only once level 1 is complete.
 4. At `valid`, show the user the sheet in `actor`. Then send the same call with `mode: "apply"`.
 
 Read [character builds](references/character-builds.md) for the build fields and an example.

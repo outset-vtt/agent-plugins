@@ -39,7 +39,7 @@ You choose the ids of what you create; use short stable strings such as `forest-
 3. Call `upsert_encounter_preset` with `expectedRevision: 0` to create, or the current `revision` from `list_encounter_presets` to replace. Send every line; the whole preset is replaced.
 4. Re-read with `list_encounter_presets`.
 
-Worked example: an ambush by bandit tokens already in the scene (one of four lines shown). `audienceOverride: "dms"` keeps them out of the players' tracker and, when the encounter begins, hides their tokens from players on the map.
+Worked example: an ambush by bandit tokens already in the scene. `audienceOverride: "dms"` keeps them out of the players' tracker and, when the encounter begins, hides their tokens from players on the map.
 
 ```json
 {
@@ -73,11 +73,11 @@ Read [encounters](references/encounters.md) for preset fields and audiences, [dr
 ## Start and run an encounter
 
 1. Get a draft. From tokens on the map: `prepare_scene_encounter_draft` with a new `draftId`, an `operationId` and token ids from `get_scene` as `entityIds`; a token hidden on the map joins as DMs only. From a preset: `activate_encounter_preset` with the `sceneId`, `presetId`, a new `draftId` and an `operationId`, then prepare that `draftId` with the draft's `revision` as `expectedRevision`. A preset from a scene build or an adventure package already has a draft; find it with `list_scene_encounter_drafts`.
-2. In the prepare call, `rollUnresolvedInitiative: true` rolls every row without a score, player characters included; `initiative` enters scores the table rolled; `placements` positions participants with no token in the scene.
+2. In the prepare call, `rollUnresolvedInitiative: true` rolls the unresolved rows set to roll (every row of a token draft; `roll` lines of a preset); `initiative` enters scores the table rolled; `rollInitiativeIds` rolls named rows whatever their setting; `placements` positions participants with no token.
 3. Read `ready` and `blockers`. Fix each blocker with another prepare call: the returned `draft.revision` as `expectedRevision`, a new `operationId`, no `entityIds`.
 4. Show the DM `ready`, every blocker, the participants and their scores. Starting is a live-table action: every player sees the encounter open at once. On the DM's go-ahead call `start_scene_encounter` with the `draftId`, the latest `draft.revision` as `expectedRevision` and a new `operationId`.
-5. `get_scene_encounter` returns no `result` until an encounter has begun. After that it returns the `revision` and `entries`.
-6. Every live write takes that `revision` as `expectedRevision` and a new `operationId`. Re-read after each write.
+5. `get_scene_encounter` returns no `result` until an encounter has begun.
+6. Every live write takes its `revision` as `expectedRevision` and a new `operationId`. Re-read after each write.
 7. `advance_scene_encounter_turn` with `direction: "next"` ends the current turn. `end_scene_encounter` stops tracking; tokens, hit points and conditions stay as they are.
 
 ## Tables, macros and sound

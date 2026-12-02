@@ -71,7 +71,7 @@ Each entry of `missingChoices` and `invalidChoices` has:
 
 A spell choice offers only spells that no other pick of the build takes. A choice that prepares spells offers the spells the build has learned. An entry in `choices` that no rule asks for is reported as invalid with the message to remove it.
 
-Ask the player for each choice, or tell the user which ones you made for them. These are the player's decisions. Starting equipment options are labelled only "Option A", "Option B" and so on; the class and background entries in the rules say what each holds.
+Ask the player for each choice, or tell the user which ones you made for them. These are the player's decisions. A starting equipment option is labelled only "Option A", so it also carries `contents`: `items` (each `name` and `quantity`) and `currency` (each `id`, `label` and `amount`). Show the user the contents of every option, not the labels.
 
 ## Worked example
 
@@ -98,7 +98,7 @@ A level 3 human fighter for a player. First preview with the origin only:
 }
 ```
 
-The result is `incomplete` at stage `creation` with nine `missingChoices`. Two of them:
+The result is `incomplete` at stage `creation` with nine `missingChoices`. Two of them (option `b` left out):
 
 ```json
 [
@@ -116,7 +116,12 @@ The result is `incomplete` at stage `creation` with nine `missingChoices`. Two o
     "path": "choices.class:starting-package", "id": "class:starting-package", "kind": "equipment", "level": 1,
     "label": "Starting equipment", "count": 1, "selected": [],
     "message": "Starting equipment: choose 1 more.",
-    "options": [{ "id": "a", "label": "Option A" }, { "id": "b", "label": "Option B" }, { "id": "c", "label": "Option C" }]
+    "options": [
+      { "id": "a", "label": "Option A", "contents": {
+        "items": [{ "name": "Chain Mail", "quantity": 1 }, { "name": "Greatsword", "quantity": 1 }, { "name": "Flail", "quantity": 1 }, { "name": "Javelin", "quantity": 8 }, { "name": "Dungeoneer's Pack", "quantity": 1 }],
+        "currency": [{ "id": "gp", "label": "Gold Piece", "amount": 4 }] } },
+      { "id": "c", "label": "Option C", "contents": { "items": [], "currency": [{ "id": "gp", "label": "Gold Piece", "amount": 155 }] } }
+    ]
   }
 ]
 ```

@@ -26,7 +26,7 @@ A scene build's `encounter` section and an adventure package's `encounterPresets
 | `id`, `name` | strings up to 240 characters | Your stable id and the display name |
 | `defaultAudience` | `everyone`, `owners`, `dms` | Who sees each participant on the map and in the tracker unless a line overrides it |
 | `separateSurfaceAudiences` | boolean | When `true`, `mapAudienceOverride` and `trackerAudienceOverride` on a line can differ |
-| `defaultInitiativeBehavior` | `roll`, `manual`, `request-owner` | Default for new lines in the app's editor |
+| `defaultInitiativeBehavior` | `roll`, `manual`, `request-owner` | Default for new lines in the app's editor, and the setting for party members added to a draft outside the preset's lines |
 | `lines` | up to 500 | The roster |
 
 Each line:
@@ -37,7 +37,7 @@ Each line:
 | `source` | see below | Where the participant comes from |
 | `initiativeGrouping` | `individual`, `shared-score` | One score per creature, or one score copied to every creature in the line. Each creature still gets its own turn |
 | `groupKey` | optional string | A stored label with no effect on initiative or turns. Omit it |
-| `initiativeBehavior` | `roll`, `manual`, `request-owner` | How the score is meant to be obtained: a DM roll, a score the DM types, or a request to the owning player. It records intent only: every row starts `unresolved`, and setup resolves it |
+| `initiativeBehavior` | `roll`, `manual`, `request-owner` | How the score is meant to be obtained: a DM roll, a score the DM types, or a request to the owning player. Every row starts `unresolved`. `rollUnresolvedInitiative` rolls only `roll` rows; the others wait for a score or a named roll |
 | `audienceOverride` | optional audience | Overrides `defaultAudience` for this line on both surfaces |
 | `mapAudienceOverride`, `trackerAudienceOverride` | optional audience | Per-surface overrides, used with `separateSurfaceAudiences` |
 
