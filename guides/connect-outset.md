@@ -2,6 +2,8 @@
 
 Installing the Outset Creator plugin gives your agent the Outset skills and the Outset connection together. Then you sign in once with your Outset account. No API key is involved.
 
+To have your agent do the install, paste this into Claude Code or Codex: "Install the Outset Creator plugin from https://github.com/outset-vtt/agent-plugins, then tell me how to sign in."
+
 ## Claude Code
 
 ```sh

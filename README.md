@@ -25,6 +25,10 @@ Sign in with your Outset account in the browser window that opens, then start a 
 
 **Claude on the web or desktop:** open **Customize > Plugins**, add the marketplace `outset-vtt/agent-plugins`, install Outset Creator, then connect Outset on the plugin's Connectors tab.
 
+**Or let your agent do it.** Paste this into Claude Code or Codex:
+
+> Install the Outset Creator plugin from https://github.com/outset-vtt/agent-plugins, then tell me how to sign in.
+
 The plugin includes the skills and the connection. You do not need an API key. [Setup guide and troubleshooting](guides/connect-outset.md) · [Other ways to install](guides/install-skills.md)
 
 ## Check that it works
