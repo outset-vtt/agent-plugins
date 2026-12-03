@@ -23,7 +23,7 @@ codex mcp login outset
 
 Sign in with your Outset account in the browser window that opens, then start a new Codex session.
 
-**Claude on the web or desktop:** open **Customize > Plugins**, add the marketplace `outset-vtt/agent-plugins`, install Outset Creator, then connect Outset on the plugin's Connectors tab.
+**Claude on the web or desktop:** open **Plugins**, choose **Add > Add marketplace > Add from a repository**, enter `outset-vtt/agent-plugins`, add Outset creator, then choose **Connect** next to its outset connector.
 
 **Or let your agent do it.** Paste this into Claude Code or Codex:
 

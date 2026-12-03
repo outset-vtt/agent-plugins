@@ -25,9 +25,10 @@ Your browser opens the Outset consent page; choose **Allow connection**. Start a
 
 ## Claude on the web or desktop
 
-1. Open **Customize > Plugins**, choose **Add**, then **Add marketplace**, and enter `outset-vtt/agent-plugins`.
-2. Install **Outset Creator**.
-3. Open the plugin's **Connectors** tab and connect **Outset**. Sign in and choose **Allow connection**.
+1. Open **Plugins** in the sidebar, choose **Add**, then **Add marketplace**, then **Add from a repository**. Enter `outset-vtt/agent-plugins`, select it, and choose **Sync**.
+2. Open **Outset creator** in the list and choose **Add**.
+3. Next to the **outset** connector, choose **Connect**, then **Continue**, then **Add**. Keep the detected sign-in settings.
+4. Sign in to Outset if asked and choose **Allow connection**. The connector shows **Connected**.
 
 If your organization manages plugins or connectors, an owner may need to allow them first.
 
@@ -49,7 +50,7 @@ Any agent that supports remote MCP servers with browser sign-in can connect dire
 | --- | --- |
 | Claude Code | `claude mcp add --transport http --scope user outset https://api.outset-vtt.gg/mcp`, then `/mcp` and sign in |
 | Codex | `codex mcp add outset --url https://api.outset-vtt.gg/mcp` (sign-in starts by itself; if it does not, run `codex mcp login outset`) |
-| Claude | **Customize > Connectors > Add custom connector**, enter the URL, choose browser sign-in |
+| Claude | **Plugins > Add > Add custom connector**, enter the URL, keep the detected sign-in settings |
 | Other | Add a remote HTTP MCP server with the URL and choose OAuth. Outset registers your client automatically; leave client id and secret empty |
 
 If you connected this way before and now install the plugin, keep either one. Both point at the same server and your agent connects once.
@@ -59,7 +60,7 @@ If you connected this way before and now install the plugin, keep either one. Bo
 | What you see | What to do |
 | --- | --- |
 | The agent says it has no Outset tools | Start a new session after installing. In Claude Code check `/mcp`; in Codex check `codex mcp list` |
-| "Needs authentication" or "Not logged in" | Sign in: `/mcp` in Claude Code, `codex mcp login outset` in Codex, the Connectors tab in Claude |
+| "Needs authentication" or "Not logged in" | Sign in: `/mcp` in Claude Code, `codex mcp login outset` in Codex, **Connect** next to the outset connector on the plugin page in Claude |
 | The browser shows the Outset sign-in page instead of the consent page | Sign in to Outset first; you are returned to the consent page |
 | Your campaign is missing from the list | You are signed in to a different Outset account, or you are not a member of that campaign |
 | Reading works but a change is refused | Changing a campaign needs the DM role in that campaign |

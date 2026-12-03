@@ -26,7 +26,7 @@ For one repository only, copy into its `.agents/skills/` instead. Then [connect 
 
 Each [release](https://github.com/outset-vtt/agent-plugins/releases/latest) attaches one ZIP per skill. In Claude, open **Customize > Skills**, upload the ZIPs you want, and turn them on. Then add Outset as a custom connector as described in [connect without the plugin](connect-outset.md#connect-without-the-plugin).
 
-`outset-creator.zip` in the same release is the whole plugin. Claude accepts it under **Customize > Plugins > Add > Upload plugin**.
+`outset-creator.zip` in the same release is the whole plugin. Claude accepts it under **Plugins > Add > Upload plugin**.
 
 ## Verify a download
 

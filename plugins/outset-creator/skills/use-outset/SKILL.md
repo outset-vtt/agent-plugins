@@ -25,7 +25,7 @@ Look for a tool named `list_campaign_scenes`. Hosts prefix tool names (for examp
 | --- | --- |
 | Claude Code | Run `/mcp`, choose the Outset server and sign in |
 | Codex | Run `codex mcp login outset` in a terminal, then start a new session |
-| Claude (web or desktop) | Open the Outset Creator plugin's **Connectors** tab and connect Outset |
+| Claude (web or desktop) | Open **Plugins**, open Outset creator, and choose **Connect** next to the outset connector |
 
 **No Outset tools and no Outset server.** The connection is not installed in this host. The Outset Creator plugin includes it. Give the user the commands for their host, then ask them to sign in as above and start a new session.
 
