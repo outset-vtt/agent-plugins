@@ -26,7 +26,7 @@ A scene build's `encounter` section and an adventure package's `encounterPresets
 | `id`, `name` | strings up to 240 characters | Your stable id and the display name |
 | `defaultAudience` | `everyone`, `owners`, `dms` | Who sees each participant on the map and in the tracker unless a line overrides it |
 | `separateSurfaceAudiences` | boolean | When `true`, `mapAudienceOverride` and `trackerAudienceOverride` on a line can differ |
-| `defaultInitiativeBehavior` | `roll`, `manual`, `request-owner` | Default for new lines in the app's editor, and the setting for party members added to a draft outside the preset's lines |
+| `defaultInitiativeBehavior` | `roll`, `manual`, `request-owner` | Default for new lines in the app's editor. Every line still sends its own `initiativeBehavior` |
 | `lines` | up to 500 | The roster |
 
 Each line:
@@ -59,6 +59,42 @@ Audience rules that change what players see:
 - `collection-monster` and `manual-event` lines default to `dms` when the line has no `audienceOverride`. Set `audienceOverride: "everyone"` if players should see them from the start.
 - Audience is presentation, not secrecy. Do not rely on it to protect a spoiler in a participant name.
 
+Worked example: a wolf pack the players can see from the start, with one player character who rolls their own initiative. The ids come from `list_scene_build_inputs` with `kind: "monster"` and from `list_campaign_actors`:
+
+```json
+{
+  "campaignId": "<campaignId>",
+  "expectedRevision": 0,
+  "operationId": "3f6c1d0e-7a41-4b6e-9a55-2f0c8d1e4b7a",
+  "preset": {
+    "id": "wolf-pack",
+    "name": "Wolf pack",
+    "defaultAudience": "everyone",
+    "separateSurfaceAudiences": false,
+    "defaultInitiativeBehavior": "roll",
+    "lines": [
+      {
+        "id": "wolves",
+        "name": "Wolf",
+        "source": { "kind": "collection-monster", "collectionItemId": "<wolf collectionItemId>", "quantity": 3 },
+        "initiativeGrouping": "shared-score",
+        "initiativeBehavior": "roll",
+        "audienceOverride": "everyone"
+      },
+      {
+        "id": "aria",
+        "name": "Aria",
+        "source": { "kind": "character", "actorSheetId": "<Aria actorSheetId>" },
+        "initiativeGrouping": "individual",
+        "initiativeBehavior": "request-owner"
+      }
+    ]
+  }
+}
+```
+
+Add one `character` line for each player character. Activating this preset gives participants `<draftId>:wolves:1` to `:3` with the one initiative row `<draftId>:wolves:initiative`, and `<draftId>:aria:1` with the row `<draftId>:aria:1:initiative`.
+
 `remove_encounter_preset` takes `presetId`, the exact `expectedRevision` and an `operationId`. Drafts already created from the preset keep their rosters. Check `list_encounter_scripts` and `list_roll_tables` for references to the preset first; a removed preset breaks them.
 
 ## From preset to draft
@@ -78,6 +114,7 @@ Audience rules that change what players see:
 - `draftId` is yours to choose and must be new. A used id fails with "Encounter draft ID is already in use." Repeating the call with the same `operationId` returns the same draft.
 - `name` is optional and defaults to the preset name. If the scene already has a draft with that name, the draft gets a numbered name.
 - The result is the draft: `revision` 1, `participants`, and `initiative` rows in state `unresolved`.
-- Nothing starts. Players see no change. A `scene-token` participant keeps its token where it stands; other participants have no token yet and need a placement.
+- Nothing starts. Players see no change. A `scene-token` participant keeps its token where it stands; other participants need a placement.
+- Only the preset's lines join. No MCP tool adds a participant to an existing draft, so add missing player characters to the preset first.
 
 Next, read [drafts and starting](drafts-and-starting.md) to prepare the draft and start it.

@@ -77,7 +77,9 @@ These still take literal ids. Add them once the scene exists, with the sibling s
 - A trap with an `attachment` to a host entity, in a scene this package creates. Preview refuses it; a region trap works.
 - A note's entity anchor, a loot container's `access.interaction` target, trap geometry that names an entity, and teleport destinations.
 
-A literal id is known early only for a token this package places, because you choose its `entityId`.
+A literal id is known early only for an entity whose id you choose: a token this package places, or a portal endpoint. A prop the blueprint creates gets its id at apply; read it with `get_scene` afterwards. A package carries no object interactions, so a lock is always added after apply. For a locked chest, put its loot in the package with `access: {"kind":"unrestricted"}` only if players cannot reach the scene before you add the lock; otherwise add the loot together with the lock (see `add-outset-traps-loot-and-doors`).
+
+A portal to an existing scene takes one `portalEndpoints` item per end, the existing end with `existingScene` and a `worldPosition` read from `get_scene`, and one `portalLinks` entry naming both `entityId` values. Both ends need the same `visibility` audience. The link is applied after both endpoints without `dependencies`.
 
 ## Worked example
 

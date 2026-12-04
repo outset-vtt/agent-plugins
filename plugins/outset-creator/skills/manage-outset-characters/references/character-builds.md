@@ -15,7 +15,7 @@ How `build_character` creates a player character with a class and levels.
 
 `build_character` creates a new player character of one class at level 1 to 20. It runs the same rules as character creation and **Level Up** in the Outset app: level 1 is built as the creation wizard builds it, then the later levels are gained in one level-up. The sheet gets its class features, subclass, Hit Points, spell slots, spells and starting equipment.
 
-Nothing is guessed. A choice is filled in for you only when the rules leave no alternative. The subclass is always asked for, even when the rules offer one.
+Nothing is guessed. A choice is filled in for you only when the rules leave no alternative. The subclass is always asked for, even when the rules offer only one.
 
 The tool needs `actors:write` and a DM of the campaign. It spends no credits, rolls no dice and posts nothing to chat.
 
@@ -66,6 +66,7 @@ Each entry of `missingChoices` and `invalidChoices` has:
 | `options` | The `id` values the choice accepts, each with a `label`; a spell option carries its `level`, and some carry `recommended` |
 | `message` | What is wrong, for example "Subclass: choose 1 more." |
 | `kind`, `level`, `label`, `selected` | The choice type, the character level it is made at, its name, and what the build already holds |
+| `optional` | `true` when the choice may stay empty |
 
 `stage` says how far the build got: `origin` (class, species or background unknown), `creation` (level 1) or `levelUp`. Choices of later levels are listed only once level 1 is complete, because their options depend on it. Expect at least two rounds for a character above level 1.
 
@@ -170,5 +171,6 @@ The ids above are from SRD 5.2.1. Other rules use other ids; read them from `opt
 
 - One class. Multiclassing is done in the app.
 - New characters only. An existing character gains levels with **Level Up** in the app. `update_actor` cannot change class, level, subclass, species or background.
-- An `actorId` already used to create a different sheet fails with "Actor ID was used with a different creation draft." Choose a new id.
+- The `actorId` must be new, in preview too. A taken id fails with "Actor ID already exists.", or with "Actor ID was used with a different creation draft." when it was created from other input. Choose a new id.
+- To give the character an item no equipment option offers, add an `inventory` row with `update_actor` after creation, sending every existing row too (see [sheet drafts](sheet-drafts.md)).
 - After creation the sheet is an ordinary character sheet. Never replace its `abilities` list with `update_actor`: class features and spells are rows in it.
