@@ -25,7 +25,7 @@ Look for a tool named `list_campaign_scenes`. Hosts prefix tool names (for examp
 | --- | --- |
 | Claude Code | Run `/mcp`, choose the Outset server and sign in |
 | Codex | Run `codex mcp login outset` in a terminal, then start a new session |
-| Claude (web or desktop) | Open the Outset Creator plugin's **Connectors** tab and connect Outset |
+| Claude (web or desktop) | Open **Plugins**, open Outset creator, and choose **Connect** next to the outset connector |
 
 **No Outset tools and no Outset server.** The connection is not installed in this host. The Outset Creator plugin includes it. Give the user the commands for their host, then ask them to sign in as above and start a new session.
 
@@ -57,9 +57,9 @@ Do not write Outset content to local files as a substitute for a missing connect
 | Turn an adventure (PDF, notes, an idea) into a prepared campaign | `prepare-outset-adventures` |
 | Build or change one scene: map, grid, terrain, props, lighting | `build-outset-scenes` |
 | Create or edit monsters and their tokens | `manage-outset-monsters` |
-| Create or edit player characters and named NPCs | `manage-outset-characters` |
+| Build player characters with a class and level; create or edit named NPCs | `manage-outset-characters` |
 | Add traps, loot, doors, portals, interactive objects, private GM notes | `add-outset-traps-loot-and-doors` |
-| Set up or run encounters, encounter scripts, roaming NPCs, roll tables, macros, sound cues | `script-outset-encounters` |
+| Set up, start or run encounters, encounter scripts, roaming NPCs, roll tables, macros, sound cues | `script-outset-encounters` |
 | Track quests, clocks and campaign flags | `track-outset-campaign-state` |
 | Generate or upload models, images, Handouts, animated loops, audio | `generate-outset-assets` |
 | Author, install or publish your own modular terrain kit | `create-outset-terrain-kits` |
@@ -75,7 +75,7 @@ Two close calls: one custom monster for this campaign is `manage-outset-monsters
 The server has about 290 tools. Find them by the words in the table above. These rules hold across all of them:
 
 1. **Read before you write.** Get ids from list and get tools. Pass back the revision you last read. A revision conflict returns the current state; reload and redo the change on top of it.
-2. **Load strict shapes on demand.** Scene, adventure, monster, item, interaction and tracker payloads have full schemas behind `get_authoring_payload_schema`. Load the contract before building one of those payloads.
+2. **Load strict shapes on demand.** Scene, adventure, monster, character build, item, interaction and tracker payloads have full schemas behind `get_authoring_payload_schema`. Load the contract before building one of those payloads.
 3. **Preview, then apply.** Scene builds, adventure packages, trap, loot and note batches, portal links and interactions have a preview step. Show the user the preview and apply only that exact preview.
 4. **Paid work needs approval first.** Generation and Marketplace purchases spend the user's credits. Amounts are in credit micros: 1 credit is 1,000,000 credit micros. Show the estimate, propose a credit ceiling, and wait for a yes. Changing the request means a new estimate.
 5. **Destructive work needs an explicit request.** Delete, remove, unlink, replace and revert only when the user asked for that exact target.

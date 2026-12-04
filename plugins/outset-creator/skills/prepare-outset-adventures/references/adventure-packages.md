@@ -5,11 +5,8 @@
 - [What a package is](#what-a-package-is)
 - [What a package can carry](#what-a-package-can-carry)
 - [Keys, references and order](#keys-references-and-order)
-- [Two packages: scenes, then keyed content](#two-packages-scenes-then-keyed-content)
-- [Worked example: scene package](#worked-example-scene-package)
-- [Worked example: content package](#worked-example-content-package)
-- [Read the preview](#read-the-preview)
-- [Apply and poll](#apply-and-poll)
+- [One package: a scene and its keyed content](#one-package-a-scene-and-its-keyed-content)
+- [Worked example](#worked-example)
 
 ## What a package is
 
@@ -33,7 +30,7 @@ Required top-level fields: `schemaVersion` 2, `coordinateSpace` `world-v1`, `cam
 | `sceneBuilds` | 25 | One scene blueprint each, for a new scene or an exact revision of an existing one | `build-outset-scenes` |
 | `actorDefinitions`, `actorOwnerAssignments`, `actorPlacements` | 250 each | New persistent NPC or character sheets (an `actorId` you choose and a `draft`), their owners, and their tokens | `manage-outset-characters` |
 | `monsterPlacements`, `monsterLinks` | 250 each | A monster token from a stat block entry (`packId`, `entryId`) with its own sheet; a link from an existing token to a campaign monster | `manage-outset-monsters` |
-| `encounterPresets` | 100 | An encounter preset and its draft in the scene. Only the DM can begin it, in the app | `script-outset-encounters` |
+| `encounterPresets` | 100 | An encounter preset and its draft in the scene. Nothing starts | `script-outset-encounters` |
 | `rollTables`, `encounterScripts`, `macros`, `sfxCues` | 250, 100, 250, 250 | Random tables, phased encounters, sheet macros, sound cues | `script-outset-encounters` |
 | `spatialNoteBatches` | 25 | Private GM notes pinned to the map: read-aloud, secrets, checks, treasure, links | `add-outset-traps-loot-and-doors` |
 | `trapBatches`, `lootBatches` | 25 each | Traps and loot containers | `add-outset-traps-loot-and-doors` |
@@ -65,19 +62,26 @@ A package does not carry adventure documents, briefings or campaign trackers.
 - Creature positions are `horizontalPosition` (world `[x, z]`) plus optional `altitude` above the ground beneath them. Everything else in a blueprint uses `worldPosition` (world `[x, y, z]`).
 - Every entity a blueprint creates states its `visibility`. An encounter entry's `visibility` is applied to its tokens when the encounter begins: `dm` hides them, `everyone` reveals them.
 
-## Two packages: scenes, then keyed content
+## One package: a scene and its keyed content
 
-Actor, monster, door and encounter items point at a scene by reference, so they can target a scene the same package builds. Note, trap, loot, portal and terrain items carry a literal `sceneId`, which a new scene gets only at preview. Prepare a new scene in two packages:
+Every item names its scene by reference, so one package can build a scene and fill it.
 
-1. **Scene package:** `maps`, `sceneBuilds`, actors, monsters, `encounterPresets`. Preview, approve, apply to `completed`.
-2. Read each new `sceneId` from the preview's `sceneBuilds[].build.sceneId` or the operation's `items[].resolvedIds`. Read entity ids and positions from `get_scene`.
-3. **Content package:** `spatialNoteBatches`, `trapBatches`, `lootBatches`, portals and `rollTables`, with a new `packageId`. It costs no credits; still show its preview.
+- `spatialNoteBatches`, `trapBatches`, `lootBatches` and `portalEndpoints` take a `scene` beside `key`. Each `source` and `target` of a `portalLinks` link takes a `scene` beside `entityId`. Use `existingScene` for a scene that exists and `sceneBuild` for one this package builds.
+- The batch `request` and the records inside it (`note`, `declaration`, `container`, the endpoint `draft`) carry no `sceneId`. The server refuses one, for existing scenes too. The sibling skills show these records for their own tools, where each carries `sceneId` and a loot container carries `entityId`; in a package leave both out.
+- A loot `container` names its holder with `entity`, one of the entity references above, in the batch's scene. `sceneBuildPlacement` puts loot in a prop the blueprint creates.
+- A `sceneBuildKey` that names no scene build in the package fails preview with a message naming the item.
 
-When every scene already exists, one package is enough.
+These still take literal ids. Add them once the scene exists, with the sibling skills or a later package:
 
-## Worked example: scene package
+- `terrainUpdates`.
+- A trap with an `attachment` to a host entity, in a scene this package creates. Preview refuses it; a region trap works.
+- A note's entity anchor, a loot container's `access.interaction` target, trap geometry that names an entity, and teleport destinations.
 
-A new scene on an owned map with an NPC, a hidden monster and an encounter.
+A literal id is known early only for a token this package places, because you choose its `entityId`.
+
+## Worked example
+
+A new scene on an owned map with an NPC, a hidden monster, an encounter, a chest of loot and a private GM note. Every note field shown except `key` is required; leave unused text empty.
 
 ```json
 {
@@ -86,10 +90,8 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
     "coordinateSpace": "world-v1",
     "campaignId": "<campaignId>",
     "packageId": "6f0c1e52-3b7a-4c1d-9e2f-0a1b2c3d4e5f",
-    "name": "The Salt Cellars: scenes",
-    "maps": [
-      {"key":"map.cellar","source":{"kind":"existingCollection","collectionItemId":"<map collectionItemId>"}}
-    ],
+    "name": "The Salt Cellars",
+    "maps": [{"key":"map.cellar","source":{"kind":"existingCollection","collectionItemId":"<map collectionItemId>"}}],
     "sceneBuilds": [
       {
         "key": "scene.cellar",
@@ -99,7 +101,8 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
           "coordinateSpace": "world-v1",
           "target": {"kind":"new","campaignId":"<campaignId>","label":"Flooded Cellar"},
           "assets": [
-            {"key":"cellar-map","source":{"kind":"packageMap","mapKey":"map.cellar"}}
+            {"key":"cellar-map","source":{"kind":"packageMap","mapKey":"map.cellar"}},
+            {"key":"chest-model","source":{"kind":"collection","collectionItemId":"<chest collectionItemId>"}}
           ],
           "entities": {
             "create": [
@@ -107,12 +110,25 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
                 "key": "floor",
                 "assetKey": "cellar-map",
                 "patch": {
-                  "worldPosition": [0, 0, 0],
+                  "worldPosition": [0,0,0],
                   "visibility": {
                     "audience": "everyone",
                     "selectedMemberIds": [],
                     "gmPresentation": "normal",
                     "playerMechanics": {"collision":false,"sightBlocking":false,"lighting":false}
+                  }
+                }
+              },
+              {
+                "key": "chest",
+                "assetKey": "chest-model",
+                "patch": {
+                  "worldPosition": [8,0,5],
+                  "visibility": {
+                    "audience": "everyone",
+                    "selectedMemberIds": [],
+                    "gmPresentation": "normal",
+                    "playerMechanics": {"collision":true,"sightBlocking":false,"lighting":false}
                   }
                 }
               }
@@ -139,7 +155,7 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
         "scene": {"kind":"sceneBuild","sceneBuildKey":"scene.cellar"},
         "entityId": "token-maren-holt",
         "operationId": "c2a4e6f8-1b3d-4f5a-9c7e-2d4f6a8b0c12",
-        "horizontalPosition": [2, -3]
+        "horizontalPosition": [2,-3]
       }
     ],
     "monsterPlacements": [
@@ -150,7 +166,7 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
         "entityId": "token-drowned-warden",
         "packId": "<packId>",
         "entryId": "<entryId>",
-        "horizontalPosition": [6, 4],
+        "horizontalPosition": [6,4],
         "name": "Drowned Warden",
         "visibility": {
           "audience": "gmOnly",
@@ -177,33 +193,36 @@ A new scene on an owned map with an NPC, a hidden monster and an encounter.
           }
         ]
       }
-    ]
-  }
-}
-```
-
-Copy `collectionItemId` from an item's `id` in `list_scene_build_inputs`. Copy `packId` from `list_monster_compendium_entries`; `entryId` is that entry's `id`. A package with no `generate` asset source estimates 0 credits.
-
-For a scene with no map, build its rooms from an installed terrain kit: `draft_modular_dungeon_blueprint` returns a blueprint you can use as a scene build's `blueprint` (see `build-outset-scenes`, also for map scale and grid).
-
-## Worked example: content package
-
-One private GM note in the scene the first package created. Every note field shown except `key` is required; leave unused text empty.
-
-```json
-{
-  "package": {
-    "schemaVersion": 2,
-    "coordinateSpace": "world-v1",
-    "campaignId": "<campaignId>",
-    "packageId": "7a1d2f63-4c8b-4d2e-8f30-1b2c3d4e5f60",
-    "name": "The Salt Cellars: keyed content",
+    ],
+    "lootBatches": [
+      {
+        "key": "loot.cellar",
+        "scene": {"kind":"sceneBuild","sceneBuildKey":"scene.cellar"},
+        "request": {
+          "campaignId": "<campaignId>",
+          "operationId": "f5d7b9c1-4e6a-4c8d-8f2b-5a7c9d1e3f45",
+          "operations": [
+            {
+              "kind": "upsert",
+              "container": {
+                "schemaVersion": 1,
+                "id": "loot-cellar-chest",
+                "name": "Salt-crusted chest",
+                "entity": {"kind":"sceneBuildPlacement","sceneBuildKey":"scene.cellar","placementKey":"chest"},
+                "access": {"kind":"unrestricted"},
+                "entries": [{"id":"gold","kind":"currency","quantity":40,"provenance":{"sourceKind":"mcp"},"currency":{"denominationId":"gp"}}]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "spatialNoteBatches": [
       {
         "key": "notes.cellar",
+        "scene": {"kind":"sceneBuild","sceneBuildKey":"scene.cellar"},
         "request": {
           "campaignId": "<campaignId>",
-          "sceneId": "<sceneId>",
           "operationId": "e4c6a8b0-3d5f-4b7c-9e1a-4f6b8c0d2e34",
           "operations": [
             {
@@ -212,21 +231,15 @@ One private GM note in the scene the first package created. Every note field sho
                 "schemaVersion": 2,
                 "coordinateSpace": "world-v1",
                 "id": "note-cellar-1",
-                "sceneId": "<sceneId>",
                 "key": "1",
                 "name": "Flooded stair",
-                "anchor": {
-                  "kind": "world",
-                  "worldPoint": [6, 0, 4],
-                  "elevationLevel": 0,
-                  "worldRegion": {"kind":"circle","radius":3}
-                },
+                "anchor": {"kind":"world","worldPoint":[6,0,4],"elevationLevel":0,"worldRegion":{"kind":"circle","radius":3}},
                 "readAloud": "Cold water laps the fourth step.",
                 "handout": "",
                 "secrets": "The warden rises when anyone enters the water.",
                 "checks": [{"id":"spot-warden","label":"Notice the shape below","dc":13,"ability":"Wisdom (Perception)"}],
                 "creatures": "1 Drowned Warden. It does not leave the water.",
-                "treasure": "",
+                "treasure": "40 gp in the chest.",
                 "developments": "",
                 "tags": ["cellar"],
                 "links": {"entityIds":["token-drowned-warden"],"encounterIds":["enc-cellar-ambush"],"assetIds":[]},
@@ -242,38 +255,8 @@ One private GM note in the scene the first package created. Every note field sho
 }
 ```
 
-## Read the preview
+Copy `collectionItemId` from an item's `id` in `list_scene_build_inputs`. Find a stat block with `list_monster_compendium_entries` and `query` set to part of its name; copy its `packId`, and its `id` as `entryId`. A package with no `generate` asset source estimates 0 credits.
 
-| Field | Meaning |
-| --- | --- |
-| `previewHash`, `packageId` | Pass both to apply |
-| `readiness.ready` | Apply refuses while this is false |
-| `readiness.diagnostics` | Each has `severity`, `code`, `message` and often a `path` into the package |
-| `sceneBuilds[].build` | The child scene preview: `id`, `sceneId`, `diff`, `warnings`, `estimate` |
-| `visualDiff` | One summary per item, by `key` and `domain` |
-| `estimate` | `expectedCreditMicros` and `reservationCreditMicros` for the whole package |
+For a scene with no map, build its rooms from an installed terrain kit: `draft_modular_dungeon_blueprint` returns a blueprint you can use as a scene build's `blueprint` (see `build-outset-scenes`, also for map scale and grid).
 
-To show the DM a picture of a scene, call `get_scene_build_preview_artifact` with that build's `id`. Never apply child scene builds yourself; the package applies them. Previewing the identical package again returns the stored preview.
-
-## Apply and poll
-
-```json
-{
-  "campaignId": "<campaignId>",
-  "packageId": "6f0c1e52-3b7a-4c1d-9e2f-0a1b2c3d4e5f",
-  "previewHash": "9c1f4e2a7b3d5f60819a2b4c6d8e0f1a3b5c7d9e1f20426486a8cae0b2d4f617",
-  "maxEstimatedCreditMicros": 0
-}
-```
-
-`maxEstimatedCreditMicros` is the ceiling the DM approved, at least `estimate.reservationCreditMicros`. Use 0 when nothing is generated.
-
-The operation has `status`, `items` (each with `key`, `domain`, `status`, `resolvedIds`, `error`) and `sceneBuilds` (each with `key`, `buildId`, `status`).
-
-| Operation `status` | Do |
-| --- | --- |
-| `pending` | A scene build or placement is still running. Poll `get_scene_build_summary` with each `buildId`. When they finish, call `apply_adventure_package` again with the same arguments; it skips completed items |
-| `completed` | Terminal. Read `resolvedIds` for the new ids |
-| `failed` | The apply call returned an error. Read `error` and the failed item with `get_adventure_package_operation`. Earlier items stay applied. Fix the cause, then call apply again with the same arguments |
-
-A scene build that finishes with failed generation items stops the package. Retry those items with `retry_scene_build_items` (see `build-outset-scenes`), then call apply again. If an existing scene changed after the preview, its build is refused and the package fails. Build a new package, with a new `packageId` and `submissionId`, against the scene's current `revision`, holding only the items not yet completed.
+Next, read [preview and apply](preview-and-apply.md) to read the preview, apply it and resume a pending apply.

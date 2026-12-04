@@ -99,7 +99,7 @@ A chamber with a ready brazier, a generated altar, one hostile monster, a sight 
 
 The server creates the token's own monster sheet. Do not supply a sheet id.
 
-The `encounter` section saves a campaign encounter preset named "<label> encounter" and a draft of it in the scene. Nothing starts and players see no change. `mode` is `manual` (the DM types each score) or `numeric-roll`. An entry's `visibility` is applied to its tokens when the encounter begins: `dm` hides them from players and `everyone` reveals them, whatever the entity patch said. No tool can begin the draft; the DM does that in the app. `script-outset-encounters` has the exact steps and the live tools. A new scene with no rally point gets one automatically; move it with an `entities.update` on the marker tagged `rally-point`.
+The `encounter` section saves a campaign encounter preset named "<label> encounter" and a draft of it in the scene. Nothing starts and players see no change. `mode` is `manual` (the DM types each score) or `numeric-roll`. An entry's `visibility` is applied to its tokens when the encounter begins: `dm` hides them from players and `everyone` reveals them, whatever the entity patch said. `script-outset-encounters` has the steps to prepare the draft and, on the DM's go-ahead, start it. A new scene with no rally point gets one automatically; move it with an `entities.update` on the marker tagged `rally-point`.
 
 ## Existing-scene merge
 

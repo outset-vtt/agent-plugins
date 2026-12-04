@@ -38,7 +38,7 @@ Build one playable scene at a time: its map or modular terrain, props, lights, e
 - Never write a creature's Y. In a blueprint a creature takes `horizontalPosition` `[x,z]` and optional `altitude` above the ground there; `worldPosition` is for everything else. Creatures stand on every prop and terrain piece with a collider, so a token placed over a table stands on it. Leave altitude at 0 unless it flies.
 - An existing-scene blueprint merges. Omitted content stays. Only `entities.remove`, `blockers.remove` and `encounter.removeEntryIds` delete.
 - A build locks the terrain it creates against dragging, uploaded maps and modular pieces included. Props and creatures are created unlocked and no tool sets the lock; the DM locks fixed scenery in the app. See [blueprint patterns](references/blueprint-patterns.md#locks-on-the-map).
-- An `encounter` section saves an encounter preset and a draft. Nothing starts: only the DM can begin it, in the app (see `script-outset-encounters`).
+- An `encounter` section saves an encounter preset and a draft. Nothing starts until the DM says so (see `script-outset-encounters`).
 - `update_scene_settings` and `update_campaign_scene_layout` apply at once, with no preview. A settings change advances the scene revision, so refresh any pending preview afterward.
 
 ## Workflow

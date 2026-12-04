@@ -23,7 +23,7 @@ codex mcp login outset
 
 Sign in with your Outset account in the browser window that opens, then start a new Codex session.
 
-**Claude on the web or desktop:** open **Customize > Plugins**, add the marketplace `outset-vtt/agent-plugins`, install Outset Creator, then connect Outset on the plugin's Connectors tab.
+**Claude on the web or desktop:** open **Plugins**, choose **Add > Add marketplace > Add from a repository**, enter `outset-vtt/agent-plugins`, add Outset creator, then choose **Connect** next to its outset connector.
 
 **Or let your agent do it.** Paste this into Claude Code or Codex:
 
@@ -46,9 +46,9 @@ You should see your campaigns, your role in each, and their scenes. Nothing is c
 | "Prepare this adventure PDF in my campaign" | [prepare-outset-adventures](plugins/outset-creator/skills/prepare-outset-adventures/SKILL.md) |
 | "Build an encounter scene from this map" | [build-outset-scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) |
 | "Add an ogre chieftain with a custom club attack" | [manage-outset-monsters](plugins/outset-creator/skills/manage-outset-monsters/SKILL.md) |
-| "Create the innkeeper as an NPC and give her a shop inventory" | [manage-outset-characters](plugins/outset-creator/skills/manage-outset-characters/SKILL.md) |
+| "Create the innkeeper as an NPC with a shop inventory", "Build a level 3 fighter for Sam" | [manage-outset-characters](plugins/outset-creator/skills/manage-outset-characters/SKILL.md) |
 | "Trap the corridor and put a locked chest in the vault" | [add-outset-traps-loot-and-doors](plugins/outset-creator/skills/add-outset-traps-loot-and-doors/SKILL.md) |
-| "Set up the ambush and a wandering monster table" | [script-outset-encounters](plugins/outset-creator/skills/script-outset-encounters/SKILL.md) |
+| "Set up the ambush, roll initiative, and start it when I say", "Add a wandering monster table" | [script-outset-encounters](plugins/outset-creator/skills/script-outset-encounters/SKILL.md) |
 | "Track the cult's progress and the party's reputation" | [track-outset-campaign-state](plugins/outset-creator/skills/track-outset-campaign-state/SKILL.md) |
 | "Generate a 3D model for this boss and a handout of the map" | [generate-outset-assets](plugins/outset-creator/skills/generate-outset-assets/SKILL.md) |
 | "Make a crypt terrain kit" | [create-outset-terrain-kits](plugins/outset-creator/skills/create-outset-terrain-kits/SKILL.md) |
@@ -60,6 +60,7 @@ Your agent picks the skill from your request. [use-outset](plugins/outset-creato
 ## What to expect
 
 - **You approve before anything is spent or applied.** Your agent shows a preview of scene and adventure changes, and an estimate before any generation that uses credits.
+- **Nothing starts at the table until you say so.** Your agent prepares an encounter and shows you what is ready; it starts the encounter, which every player sees, only on your go-ahead.
 - **Changing a campaign needs the DM role** in that campaign.
 - **Private content stays private.** GM notes, traps and hidden creatures are visible only to you until you ask for a reveal.
 - **You can disconnect at any time** on [your connected agents page](https://api.outset-vtt.gg/oauth/connections).

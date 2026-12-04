@@ -1,6 +1,6 @@
 ---
 name: manage-outset-characters
-description: Create and manage player character and named NPC sheets in an Outset campaign through MCP. Use for "add an NPC", merchants, guards, quest givers, character sheets, sheet edits, owners, who controls a token, placing or moving a character token, and deleting a sheet. Not for unnamed or combat-only creatures (use manage-outset-monsters) or maps and props (use build-outset-scenes).
+description: Create and manage player character and named NPC sheets in an Outset campaign through MCP. Use for "add an NPC", merchants, guards, "build a level 5 wizard", character sheets, sheet edits, owners, who controls a token, placing or moving a character token, and deleting a sheet. Not for unnamed or combat-only creatures (use manage-outset-monsters) or maps and props (use build-outset-scenes).
 ---
 
 # Manage Outset characters
@@ -9,49 +9,41 @@ Create, edit, place and assign persistent character and NPC sheets in an Outset 
 
 ## Before you start
 
-- Tools: `list_actor_campaigns`, `get_actor_authoring_context`, `list_campaign_actors`, `get_actor`, `create_actor`, `update_actor`, `delete_actor`, `place_actor_token`, `relocate_actor_token`, `link_actor_to_token`, `unlink_actor_from_token`, `get_actor_operation`, `set_actor_owners`, `get_control_assignments`, `set_scene_entity_controllers`.
+- Tools: `list_actor_campaigns`, `get_actor_authoring_context`, `list_campaign_actors`, `get_actor`, `create_actor`, `build_character`, `get_authoring_payload_schema`, `update_actor`, `delete_actor`, `place_actor_token`, `relocate_actor_token`, `link_actor_to_token`, `unlink_actor_from_token`, `get_actor_operation`, `set_actor_owners`, `get_control_assignments`, `set_scene_entity_controllers`.
 - Scopes: reads need `actors:read`, writes need `actors:write`. Finding a stat block with `list_monster_compendium_entries` needs `monsters:read`. Reading token ids and prop positions with `get_scene` needs `scenes:read`.
-- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`). None of these tools spends credits.
+- The user must be a DM of the campaign (`role` is `dm` in `list_campaign_scenes`).
 - If the Outset tools are missing, read the `use-outset` skill.
 
 ## Choose the sheet
 
 | Creature | What to create |
 | --- | --- |
-| Named NPC with a role (merchant, guard, innkeeper, priest) | `create_actor` with `kind: "npc"` and `draft.compendiumSource` set to the closest installed stat block. Good SRD starting points: Commoner, Guard, Noble, Bandit, Cultist, Priest, Mage, Knight, Spy, Scout, Tough. |
+| Named NPC with a role (merchant, guard, innkeeper, priest) | `create_actor` with `kind: "npc"` and `draft.compendiumSource` set to the closest installed stat block. Good SRD starting points: Commoner, Guard, Noble, Bandit, Cultist, Priest, Mage, Knight. |
 | Named NPC who acts like an adventurer | `kind: "npc"` with `draft.rules.actorType` set to a type whose `sheetKind` is `character`. |
-| Player character | `kind: "character"` with `draft.rules` on a type whose `sheetKind` is `character`. See below. |
+| Player character with a class and level | `build_character`. See below. |
 | Existing NPC that has no rules | `update_actor` with `patch.compendiumSource`. Its name, notes, inventory, owners and token are kept. |
 | Unnamed crowd or combat-only creature | A monster token. Use the `manage-outset-monsters` skill. |
 
 ## Player characters and class levels
 
-These tools cannot set a class, subclass, level, class features, spells, species or background; `className` and `race` are display labels. They set the name, ability scores, hit points, inventory, notes and owners.
+`build_character` creates a new player character of one class at level 1 to 20 with the app's own character creation and Level Up rules, including class features, spells and starting equipment.
 
-A character you create starts with no class. Create it with `draft.rules` (the campaign's `systemId` and a `character` actor type) and the player as owner:
+1. Load the `characterBuild` contract with `get_authoring_payload_schema`.
+2. Call `build_character` with `mode: "preview"`, an `actorId` you choose, and a `build` holding what you know: `name`, `classId`, `level`, `speciesId`, `backgroundId`, `abilityScores`, and the player's `memberId` in `ownerMemberIds`.
+3. While `status` is `incomplete`, nothing is written. Each entry of `missingChoices` and `invalidChoices` gives a `path` in `build`, a `count`, the `options` and a `message`; show an equipment option's `contents`. Get the player's picks, put them at each `path` and preview again. Later levels are listed only once level 1 is complete.
+4. At `valid`, show the user the sheet in `actor`. Then send the same call with `mode: "apply"`.
 
-```json
-{
-  "campaignId": "<campaignId>",
-  "actorId": "pc-thorn",
-  "draft": {
-    "kind": "character",
-    "name": "Thorn",
-    "ownerMemberIds": ["<memberId>"],
-    "rules": { "systemId": "dnd-srd-5-2-1", "actorType": "character" }
-  }
-}
-```
+Read [character builds](references/character-builds.md) for the build fields and an example.
 
-The owner or a DM then opens the sheet in the Outset app and uses **Level Up** to choose a class and take each level. A `character` sheet created without `rules` has no **Level Up**. Tell the user this step is theirs. When the player wants the guided build with species, background and starting equipment, have them create the character in the app instead, and use these tools afterward for owners, notes, inventory and the token. Never replace `abilities` on a sheet a player built: that list holds their class features.
+`build_character` cannot level up an existing character or multiclass. Those stay in the Outset app: **Level Up** on the sheet. `create_actor` and `update_actor` cannot set a class, subclass, level, species or background; `className` and `race` are display labels. Never replace `abilities` on a sheet that has a class: that list holds its class features.
 
-Homebrew species, backgrounds, feats, spells and items a character can choose are rules content the DM imports. Write that content with `author-outset-compendium`.
+Homebrew species, backgrounds, feats and spells are rules content the DM imports; write it with `author-outset-compendium`.
 
 ## Create and place a named NPC
 
 1. `list_actor_campaigns` returns each `campaignId`.
 2. `get_actor_authoring_context` returns `members` (match the player's `displayName`, use `memberId`), `scenes` (use `sceneId`), and `rules.systemId` with `rules.actorTypes`.
-3. Page `list_monster_compendium_entries` (`limit` up to 100, sorted by name, no name search) to the stat block. Keep the entry's `packId` and pass its `id` as `entryId`.
+3. Find the stat block with `list_monster_compendium_entries` and `query` set to part of its name, such as `noble`. Keep the entry's `packId` and pass its `id` as `entryId`.
 4. Create the sheet. `actorId` is an id you choose and keep; it must be new in the campaign.
 
 ```json
@@ -124,4 +116,4 @@ Read [sheet drafts](references/sheet-drafts.md) before writing `rules`, `fields`
 
 **Verify.** Re-read with `get_actor` (and `get_control_assignments` when control changed). Check the name, `kind`, `ownerMemberIds`, that `rules` is present when a stat block was expected, and that `token.placement` names the intended `sceneId` and `entityId`.
 
-**Report.** The campaign, actor id, sheet kind, the stat block used, owners by display name, the token's scene, each operation's final status, and anything left for the user to do in the app, such as **Level Up** on a new character.
+**Report.** The campaign, actor id, sheet kind, the stat block or the class and level used, choices you made for the player, owners by display name, the token's scene, each operation's final status, and anything left for the user to do in the app.
