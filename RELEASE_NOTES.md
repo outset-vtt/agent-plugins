@@ -1,3 +1,11 @@
+# Outset Creator 0.6.1
+
+Corrections to three 0.6.0 skills. No server change is needed.
+
+- **Encounters.** "Roll for the goblins" now rolls only the monsters: rolling every unresolved row of a draft made from tokens also rolls the player characters. The skill explains how players roll their own initiative (the DM requests it in the app, you accept each result), that a preset adds only its own lines, that every character line needs a placement, and what to do when another draft was prepared since.
+- **Characters.** The skill says where the player's member id comes from, how to pick a named variant such as Wood Elf, how to choose starting equipment by its contents, and why a level-up must not be faked by rebuilding a character.
+- **Adventures.** A `pending` apply now names what to poll for each kind of item. The package reference covers locked chests (the lock is added after apply) and portals back to an existing scene.
+
 # Outset Creator 0.6.0
 
 This release needs the matching Outset server release. The skills describe tools and package fields that older servers do not have.

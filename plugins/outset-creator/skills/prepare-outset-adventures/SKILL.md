@@ -24,13 +24,13 @@ A purchased adventure belongs to its publisher.
 ## Workflow
 
 1. **Read the whole source.** List locations, keyed areas, named NPCs, monsters, traps, treasure, random tables, handouts and state to track (clocks, quests). Note party size and level. Rooms that share a map are keyed areas of one scene, not separate scenes.
-2. **Load the campaign.** Call `list_campaign_scenes` for the `campaignId` and existing scenes, then `get_adventure_authoring_context` for members (`memberId`) and Collection items. Page `list_scene_build_inputs` (`kind`, `query`, `modularOnly`) for maps, models and terrain kit pieces the campaign already has. Find each creature with `list_monster_compendium_entries` and `query` set to part of its name; keep its `packId` and its `id`, which is the `entryId` other tools ask for. Call `list_adventure_compendium_documents` so you replace existing documents instead of duplicating.
+2. **Load the campaign.** Call `list_campaign_scenes` for the `campaignId` and existing scenes, then `get_adventure_authoring_context` for members (`memberId`) and Collection items. Page `list_scene_build_inputs` (`kind`, `query`, `modularOnly`) for maps, models and terrain kit pieces the campaign already has. Find each creature with `list_monster_compendium_entries` and `query` set to part of its name; keep its `packId`, and its `id` as `entryId`. Call `list_adventure_compendium_documents` to replace existing documents, not duplicate them.
 3. **Write the preparation plan** (next section). Change nothing before the DM approves it.
 4. **Create the documents.** Read [adventure documents](references/adventure-documents.md) for the Markdown format, then call `create_adventure_compendium_document`. Documents cost no credits.
 5. **Preview the package.** One package builds the scenes and fills them: creatures, encounters, GM notes, traps, loot and portals name a new scene by its `sceneBuildKey`. Read [adventure packages](references/adventure-packages.md) for the structure and a worked example, load the `adventurePackage` contract with `get_authoring_payload_schema`, and call `preview_adventure_package`. Preview changes nothing in play.
-6. **Show the preview and get the credit ceiling approved.** Show each scene's diff and warnings, every generation prompt, and `estimate` (1 credit is 1,000,000 credit micros). Propose `estimate.reservationCreditMicros` as the ceiling. A package with no generated asset estimates 0; when the DM asked for nothing paid, confirm that before going on.
-7. **Apply and poll.** Call `apply_adventure_package` with `campaignId`, `packageId`, the approved `previewHash` and the ceiling as `maxEstimatedCreditMicros`. While the result is `pending`, poll `get_scene_build_summary` with each `sceneBuilds[].buildId` until it is `completed`, then call apply again with the same arguments to resume. Stop at `completed`; [preview and apply](references/preview-and-apply.md) has each status. A failed step returns an error; see below.
-8. **Add what needs existing ids.** Terrain interactions, a trap attached to a host entity in a new scene, and note anchors or loot access that name an entity take literal ids. Add them with the sibling skills once the scenes exist.
+6. **Show the preview and get the credit ceiling approved.** Show each scene's diff and warnings, every generation prompt, and `estimate` (1 credit is 1,000,000 micros). Propose `estimate.reservationCreditMicros` as the ceiling. A package with no generated asset estimates 0; when the DM asked for nothing paid, confirm that before going on.
+7. **Apply and poll.** Call `apply_adventure_package` with `campaignId`, `packageId`, the approved `previewHash` and the ceiling as `maxEstimatedCreditMicros`. `pending` means apply stopped at an item that is still running, and nothing after it has run yet. Poll that item's child operation, then call apply again with the same arguments to resume. Stop at `completed`. [Preview and apply](references/preview-and-apply.md) says what to poll for each item.
+8. **Add what the package cannot carry.** Locks and other object interactions, terrain interactions, a trap attached to a host entity in a new scene, and note anchors or loot access that name a prop the blueprint creates. Read those props' ids with `get_scene`, then add them with the sibling skills.
 9. **Set briefings** if the DM supplied videos; read [briefings](references/briefings.md).
 10. **Validate and report.** See Finish.
 
@@ -47,7 +47,7 @@ Show this before any write:
 | Keyed content | Private GM notes, traps, loot, encounters, roll tables and trackers per scene |
 | Cost | Which steps are paid, or "no credits" when nothing is generated. The exact estimate comes with the package preview |
 
-Make low-risk creative choices yourself. Ask when a choice changes cost, the campaign used, or what players can see. When the DM rules out paid work and no owned map or kit fits a scene, offer the choices in the plan (upload a map, build on the bare ground, allow generation) instead of generating.
+Make low-risk creative choices yourself. Ask when a choice changes cost, the campaign used, or what players can see. When the DM rules out paid work and no owned map or kit fits a scene, offer the choices (upload a map, bare ground, generation) instead of generating.
 
 ## Which skill owns each part
 
@@ -77,7 +77,7 @@ Give every named NPC a persistent NPC sheet (a package `actorDefinitions` entry 
 }
 ```
 
-The result's `id` equals `operationId`. Keep it and `updatedAt` for a later replacement.
+The result's `id` equals `operationId`. Keep it and `updatedAt` to replace it later.
 
 ## Recover from failures
 
