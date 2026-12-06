@@ -1,3 +1,7 @@
+# Outset Creator 0.6.2
+
+The compendium skill links to authoring guide 0.4.2, whose reading-edition examples use the format names Outset now writes (`outset-publication`, `outset-publication-book`). No server change is needed.
+
 # Outset Creator 0.6.1
 
 Corrections to three 0.6.0 skills. No server change is needed.

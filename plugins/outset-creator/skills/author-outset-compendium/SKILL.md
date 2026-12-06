@@ -15,7 +15,7 @@ Write rules content as plain Markdown files. The user imports them in Outset's R
   - [Field values](references/field-values.md): read before writing any template. Rules for every entry, action section fields, and all monster fields.
   - [Item fields](references/item-fields.md): read before writing an item, magic item, weapon, armor, shield, potion or consumable.
   - [Character option fields](references/character-option-fields.md): read before writing a species, background, feat or spell.
-- Optional further reading: the public [authoring guide](https://github.com/outset-vtt/compendium-authoring-guide/tree/v0.4.0) has twelve [example entries](https://github.com/outset-vtt/compendium-authoring-guide/tree/v0.4.0/examples/barrowdale/markdown) and a [delivery](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.0/guides/delivery.md) page.
+- Optional further reading: the public [authoring guide](https://github.com/outset-vtt/compendium-authoring-guide/tree/v0.4.2) has twelve [example entries](https://github.com/outset-vtt/compendium-authoring-guide/tree/v0.4.2/examples/barrowdale/markdown) and a [delivery](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.2/guides/delivery.md) page.
 - Creating one monster sheet directly in a campaign is the `manage-outset-monsters` skill. Adventure documents are the `prepare-outset-adventures` skill.
 - If the user also wants the result placed in a campaign and the Outset tools are missing, read the `use-outset` skill.
 
@@ -24,8 +24,8 @@ Write rules content as plain Markdown files. The user imports them in Outset's R
 | The user wants | Write | Format reference |
 | --- | --- | --- |
 | A monster, item, weapon, armor, potion, species, background, feat or spell that works at the table | A Markdown template: one `.md` file per entry, or several entries in one file (1 MiB limit per file) | The three references above |
-| A readable chapter or book for the in-app reader | A reading edition: `*.publication.md` files and a `*.book.md` outline | The guide's [reading editions](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.0/guides/reading-editions.md) page |
-| A whole system as JSON, only when the user asks for JSON | A source bundle | The guide's [rules content](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.0/guides/rules-content.md) page |
+| A readable chapter or book for the in-app reader | A reading edition: `*.publication.md` files and a `*.book.md` outline | The guide's [reading editions](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.2/guides/reading-editions.md) page |
+| A whole system as JSON, only when the user asks for JSON | A source bundle | The guide's [rules content](https://github.com/outset-vtt/compendium-authoring-guide/blob/v0.4.2/guides/rules-content.md) page |
 
 Markdown templates are the default. Reading editions and source bundles are documented only in the guide, so they need web access.
 
