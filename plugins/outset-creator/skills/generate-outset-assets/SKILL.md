@@ -1,11 +1,13 @@
 ---
 name: generate-outset-assets
-description: Generate, upload, review, fix and install Outset assets. Use for "generate a monster model", "make a prop", "make music or a sound effect", "make a Handout", "animate this image", "upload my GLB", "add it to my campaign". Not for placing assets in scenes (build-outset-scenes), terrain kits (create-outset-terrain-kits), monster sheets (manage-outset-monsters) or selling (use-outset-marketplace).
+description: Draw and compare 2D character or monster concepts, revise the selected image and make a model from approved artwork. Generate, upload, review, fix or install Outset assets, including props, audio and Handouts. Not for map design or scene placement.
 ---
 
 # Generate Outset assets
 
 Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign.
+
+For “show me three gnolls,” “change the cloak on B,” or “make the model from this drawing,” start with [creature artwork](references/creature-artwork.md). Use the exact image from the chosen revision. Concept work can proceed without a campaign.
 
 ## Before you start
 

@@ -5,7 +5,7 @@ description: Start an adventure from a blank page, idea, drawing or notes, criti
 
 # Prepare Outset adventures
 
-For a creative start or critique, use [start an adventure](references/adventure-kickoff.md). Draft from what the GM brings. Campaign tools are needed when preparing content in Outset. When the GM supplies a module and names the campaign, proceed directly to the preparation workflow below.
+For a creative start or critique, use [start an adventure](references/adventure-kickoff.md). Draft from what the GM brings. For a visual deliverable, use `generate-outset-assets` for creature choices and `build-outset-scenes` for map choices. Campaign tools are needed when preparing content in Outset. When the GM supplies a module and names the campaign, proceed directly to the preparation workflow below.
 
 ## Before you start
 

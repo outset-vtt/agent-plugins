@@ -1,11 +1,13 @@
 ---
 name: build-outset-scenes
-description: Build or revise one Outset scene through MCP. Use for a new scene, map upload, grid calibration, modular dungeon terrain, props, lighting, scene settings, and build preview, apply, retry or revert. Not for monster sheets (manage-outset-monsters), NPCs (manage-outset-characters), traps, loot or doors (add-outset-traps-loot-and-doors), or multi-scene adventures (prepare-outset-adventures).
+description: Sketch and compare 2D map layouts, revise a selected map, or build one playable Outset scene. Use for map upload, grid calibration, modular dungeon reconstruction, props, lighting, previews and approved scene changes. Not for creature concept art, persistent sheets or multi-scene adventure packages.
 ---
 
 # Build Outset scenes
 
 Build one playable scene at a time: its map or modular terrain, props, lights, environment, grid and settings. Every content change goes through a scene build: you write a blueprint, the server previews it, the user approves a rendered artifact, and the server applies it.
+
+For a map sketch, alternatives or edits to map art, start with [design and revise a map](references/map-artwork.md). The campaign workflow below starts when the GM requests delivery to the table.
 
 ## Before you start
 

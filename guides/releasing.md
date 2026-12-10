@@ -29,6 +29,8 @@ A backticked field or status that starts with a verb such as `set_` or `end_` lo
 
 Files listed in `scripts/shared-skill-digests.json` are bundled copies of lessons used by multiple Outset assistants. Propose an improvement with a user example or diff in this repository. A maintainer reconciles it in the shared source and refreshes the copy and digest together. Public validation and standalone downloads work offline. Host-specific routing and setup are maintained here.
 
+For changes to concept creation, map iteration or paid model handoff, use the [continuous artwork conversation check](artwork-review.md).
+
 ## Refresh the tool list
 
 Outset maintainers regenerate `scripts/outset-tool-names.txt` from the application repository whenever tools are added, renamed or removed:

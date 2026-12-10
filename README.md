@@ -44,13 +44,13 @@ You should see your campaigns, your role in each, and their scenes. Nothing is c
 | Ask your agent to… | Skill |
 | --- | --- |
 | "Help me start an adventure", "Prepare this adventure PDF in my campaign" | [prepare-outset-adventures](plugins/outset-creator/skills/prepare-outset-adventures/SKILL.md) |
-| "Build an encounter scene from this map" | [build-outset-scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) |
+| "Sketch two map layouts", "Build an encounter scene from this map" | [build-outset-scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) |
 | "Add an ogre chieftain with a custom club attack" | [manage-outset-monsters](plugins/outset-creator/skills/manage-outset-monsters/SKILL.md) |
 | "Create the innkeeper as an NPC with a shop inventory", "Build a level 3 fighter for Sam" | [manage-outset-characters](plugins/outset-creator/skills/manage-outset-characters/SKILL.md) |
 | "Trap the corridor and put a locked chest in the vault" | [add-outset-traps-loot-and-doors](plugins/outset-creator/skills/add-outset-traps-loot-and-doors/SKILL.md) |
 | "Set up the ambush, roll initiative, and start it when I say", "Add a wandering monster table" | [script-outset-encounters](plugins/outset-creator/skills/script-outset-encounters/SKILL.md) |
 | "Track the cult's progress and the party's reputation" | [track-outset-campaign-state](plugins/outset-creator/skills/track-outset-campaign-state/SKILL.md) |
-| "Generate a 3D model for this boss and a handout of the map" | [generate-outset-assets](plugins/outset-creator/skills/generate-outset-assets/SKILL.md) |
+| "Draw three boss designs and revise the one I choose", "Make a model from my approved drawing" | [generate-outset-assets](plugins/outset-creator/skills/generate-outset-assets/SKILL.md) |
 | "Make a crypt terrain kit" | [create-outset-terrain-kits](plugins/outset-creator/skills/create-outset-terrain-kits/SKILL.md) |
 | "Find a tavern scene on the Marketplace and install it" | [use-outset-marketplace](plugins/outset-creator/skills/use-outset-marketplace/SKILL.md) |
 | "Write my homebrew monsters and items so their rolls work" | [author-outset-compendium](plugins/outset-creator/skills/author-outset-compendium/SKILL.md) |

@@ -22,11 +22,7 @@ A job carries three different revision numbers. Send the one each tool asks for:
 
 ## Reference review
 
-For a finished full-body character or monster, put the chosen drawing on the batch item as `referenceImage` with `use: "model-ready"`, the image's MIME type and its file bytes in standard base64. Use those same bytes for the estimate and submission. A request to change a drawing calls for another 2D revision. Once the user accepts it, staging the model-ready reference pauses before any model spend. Compare the staged image to the accepted one. Quote the model at that revision and proceed if its current price plus actual spend fits the authorized total. The earlier model estimate and this quote price the same model.
-
-Keep the original. Each inline image can carry 2 MiB of file bytes; the images together can carry 2.5 MiB and the whole JSON request including base64 must fit 4 MiB. For an oversized sRGB drawing, try a separate lossless WebP. Verify the displayed dimensions, color profile and every decoded RGBA pixel against the original. A resize, crop or lossy copy needs visual approval. If the exact copy still exceeds the limit, ask for a smaller lossless export or show the proposed visual change.
-
-Use plain base64 without line breaks or a data URL prefix. Match the estimate item's `referenceImage.sha256` to the bytes you will send. Compare the staged preview's pixels against the accepted drawing, since the stored preview is a PNG and may have a different file hash.
+For an approved character or monster drawing, follow [the artwork-to-model handoff](creature-artwork.md#use-the-accepted-drawing-for-a-model) for the exact accepted image, upload limits, staged-pixel verification and the single model spending ceiling.
 
 Scene, item and illustration jobs (including Handouts) generate a reference image first and stop in `awaiting_review`. Nothing further happens until the image is approved, refined or canceled. In a batch, such an item shows `generating` while its job waits; read the job to see the real state.
 
