@@ -43,7 +43,7 @@ You should see your campaigns, your role in each, and their scenes. Nothing is c
 
 | Ask your agent to… | Skill |
 | --- | --- |
-| "Prepare this adventure PDF in my campaign" | [prepare-outset-adventures](plugins/outset-creator/skills/prepare-outset-adventures/SKILL.md) |
+| "Help me start an adventure", "Prepare this adventure PDF in my campaign" | [prepare-outset-adventures](plugins/outset-creator/skills/prepare-outset-adventures/SKILL.md) |
 | "Build an encounter scene from this map" | [build-outset-scenes](plugins/outset-creator/skills/build-outset-scenes/SKILL.md) |
 | "Add an ogre chieftain with a custom club attack" | [manage-outset-monsters](plugins/outset-creator/skills/manage-outset-monsters/SKILL.md) |
 | "Create the innkeeper as an NPC with a shop inventory", "Build a level 3 fighter for Sam" | [manage-outset-characters](plugins/outset-creator/skills/manage-outset-characters/SKILL.md) |

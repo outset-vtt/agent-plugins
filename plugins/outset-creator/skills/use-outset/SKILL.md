@@ -7,6 +7,8 @@ description: Start here for any Outset request. Checks the Outset connection, si
 
 Outset is a 3D virtual tabletop for D&D 5e (SRD 5.2.1). Your agent works in the user's Outset account through the Outset MCP server. This skill gets the connection working, finds the campaign, and routes to the skill that owns the task.
 
+For an adventure idea, draft, or drawing, route straight to `prepare-outset-adventures`. Check the connection when the next requested action uses the account.
+
 ## Before you start
 
 - Tools: `list_campaign_scenes`.
@@ -54,7 +56,7 @@ Do not write Outset content to local files as a substitute for a missing connect
 
 | The user wants to | Skill |
 | --- | --- |
-| Turn an adventure (PDF, notes, an idea) into a prepared campaign | `prepare-outset-adventures` |
+| Start or write an adventure, or prepare a module in a campaign | `prepare-outset-adventures` |
 | Build or change one scene: map, grid, terrain, props, lighting | `build-outset-scenes` |
 | Create or edit monsters and their tokens | `manage-outset-monsters` |
 | Build player characters with a class and level; create or edit named NPCs | `manage-outset-characters` |

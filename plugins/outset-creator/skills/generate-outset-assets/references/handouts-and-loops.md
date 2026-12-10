@@ -50,7 +50,7 @@ To turn the user's own file into a Handout, upload it with a `handout` target; s
 
 ## Getting a Handout into a campaign
 
-`add_asset_to_campaign` rejects Handouts and illustrations. A DM adds a Handout to a campaign in the app: Creator Studio, My assets, open the Handout, **Add to Handouts**. Tell the user this step is theirs and report the Handout's `libraryItemId` and title. A Handout in a campaign stays private to the DM until the DM reveals it.
+For a requested campaign Handout, call `add_asset_to_campaign` with the ready library item, campaign ID and a fresh submission ID. A `kind: "handout"` result carries the private `handoutId` immediately. Reuse the same submission ID for an identical retry. Reveal to players only when the DM requests an audience.
 
 ## Animate a saved still
 

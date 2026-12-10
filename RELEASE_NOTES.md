@@ -1,3 +1,9 @@
+# Outset Creator 0.6.3
+
+Start from a blank page, an idea, or a drawing. The assistant can develop it with you before you choose a campaign. You can still give it a module and a campaign and go straight to preparation.
+
+Creature artwork review, paid retry estimates and final charges now have separate instructions. The assistant can add a private Handout and set fixed or movable scenery through your Outset connection.
+
 # Outset Creator 0.6.2
 
 The compendium skill links to authoring guide 0.4.2, whose reading-edition examples use the format names Outset now writes (`outset-publication`, `outset-publication-book`). No server change is needed.

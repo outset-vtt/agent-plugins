@@ -1,6 +1,6 @@
 {
   "name": "outset-creator",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Prepare adventures, build scenes, manage monsters and characters, and generate assets in Outset. Includes the Outset connection.",
   "author": {
     "name": "Outset VTT",
@@ -24,7 +24,7 @@
     "privacyPolicyURL": "https://outset-vtt.gg/privacy-policy/",
     "termsOfServiceURL": "https://app.outset-vtt.gg/terms",
     "defaultPrompt": [
-      "List my Outset campaigns and scenes.",
+      "Help me start an adventure.",
       "Prepare this adventure in my Outset campaign.",
       "Build a playable encounter from my map."
     ],

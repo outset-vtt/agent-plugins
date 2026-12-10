@@ -150,11 +150,7 @@ A `light` belongs to an entity. Required: `enabled`, `color` (`#rrggbb`), `inten
 
 ## Locks on the map
 
-A locked entity cannot be dragged on the map. Its interactions still work.
-
-- Terrain entities created by a build are locked: uploaded 2D maps and modular pieces. Nothing to do.
-- Props and creatures are created unlocked, and no tool sets the lock. Decide which should stay unlocked: anything a player or the DM picks up, opens, moves or carries during play, such as a chest, a lever, a removable relic or a door leaf. A fixed altar is locked while the relic on it stays unlocked.
-- Give the DM that list. In the app the DM uses **Lock all props** for the scene, then turns off **Lock on map** on each exception.
+Use `canvasLocked` on blueprint placements. Set it for fixed scenery and leave pieces that should move in play unlocked. For example, a fixed altar can stay locked while the relic on it remains movable. For existing scenery, `set_scene_entity_lock` changes the stored flag. Read it back with `get_scene`. In the DM's own view the active editing mode also governs what can be dragged.
 
 ## Scene settings and order
 
