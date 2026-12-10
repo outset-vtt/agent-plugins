@@ -1,11 +1,13 @@
 ---
 name: generate-outset-assets
-description: Generate, upload, review, fix and install Outset assets. Use for "generate a monster model", "make a prop", "make music or a sound effect", "make a Handout", "animate this image", "upload my GLB", "add it to my campaign". Not for placing assets in scenes (build-outset-scenes), terrain kits (create-outset-terrain-kits), monster sheets (manage-outset-monsters) or selling (use-outset-marketplace).
+description: Draw and compare 2D character or monster concepts, revise the selected image and make a model from approved artwork. Generate, upload, review, fix or install Outset assets, including props, audio and Handouts. Not for map design or scene placement.
 ---
 
 # Generate Outset assets
 
 Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign.
+
+For “show me three gnolls,” “change the cloak on B,” or “make the model from this drawing,” start with [creature artwork](references/creature-artwork.md). Use the exact image from the chosen revision. Concept work can proceed without a campaign.
 
 ## Before you start
 
@@ -76,9 +78,9 @@ Call `get_asset_generation_batch` with the returned `id` as `batchId`.
 
 - Batch `queued` and `running` are not finished. `completed`, `completed_with_errors` and `failed` are terminal.
 - Item `queued` and `generating` are in progress. `ready` is success and carries `libraryItemId`. `failed` carries `error`.
-- Item `reviewing` means a character or monster model is built and paid for and waits for a free facing check. The batch stays `running` until you approve it. Do not retry it.
+- For a creature in `reviewing`, inspect the job and item's review fields. A pending reference revision goes to [reference review](references/reference-review-and-jobs.md). A ready model awaiting facing goes through the free front check below.
 
-For each `reviewing` item:
+For a model awaiting its front check:
 
 1. Call `preview_asset_model_front` with `batchId` and `itemKey`. It returns a PNG contact sheet of the model at the current, 0, 90, 180 and 270 degree offsets, plus `artifactId` and `candidateOffsetsDegrees`.
 2. Pick the candidate where the creature faces the viewer. If none does, call again with your own `candidateOffsetsDegrees` (1 to 8 unique whole degrees, 0 to 359).
@@ -88,21 +90,20 @@ For each `reviewing` item:
 ## Recover failures
 
 - On `completed_with_errors`, keep the ready items and report each failed `itemKey` with its `error`.
-- `retry_asset_generation_items` retries failed keys inside the same batch. It is paid and takes no ceiling, so get approval for the named items first. For a number, read the item's `generationJobId` with `get_asset_generation_job` and call `estimate_asset_generation_retry` with that `jobId` and the job's `revision` as `expectedRevision`.
+- Price only the failed item keys with `estimate_asset_generation_items_retry`. Show the quote and obtain approval for that retry. Pass the selected keys and approved `maxEstimatedCreditMicros` to `retry_asset_generation_items`. Preserve ready siblings.
 - A resubmission under a new `submissionId` generates and charges every item again.
 
 ## Add to a campaign when asked
 
 1. Resolve the campaign id with `list_campaign_scenes` (scope `scenes:read`). The user must be a member of the campaign.
 2. Call `add_asset_to_campaign` with a `submissionId`, the `libraryItemId` and the `campaignId`.
-3. Poll `get_asset_installation` with the returned `id` as `installationId` until `status` is `ready` or `failed`. Show any `warnings`. A ready installation carries `targetCollectionItemId`, the id of the campaign copy.
-
-Models, audio and uploaded maps are accepted. Handouts and illustrations are rejected, as is a model with a pending front review; the user adds a Handout in Creator Studio, My assets, **Add to Handouts**. The copy is independent of the personal asset. If the installation is `failed`, call `add_asset_to_campaign` again; do not regenerate.
+3. For a Handout, the result has `kind: "handout"` and a `handoutId`. It is ready in the campaign's private Handouts. If a Location attachment was requested, verify it points to that ID. A player reveal needs a separate request naming the audience.
+4. For models, audio and uploaded maps, poll `get_asset_installation` with the returned installation id. A ready copy has a `targetCollectionItemId`. Keep the personal master on failure and recover the installation.
 
 The copy then appears in `list_scene_build_inputs` for the user who added it; audio carries the tag `audio` and its kind, such as `sfx`. Placing it on a map is `build-outset-scenes`. Sound cues are `script-outset-encounters`.
 
 ## Finish
 
-**Verify.** Re-read `get_asset_generation_batch` for every batch and `get_asset_installation` for every installation.
+**Verify.** Read the terminal batch and the campaign copy or Handout ID appropriate to the asset.
 
-**Report.** Batch ids and terminal statuses, each ready `libraryItemId`, failed item keys with errors, items still waiting for review, the approved ceiling, and which campaigns received copies with each `targetCollectionItemId`.
+**Report.** Give the batch, ready library items, failed keys and any campaign delivery. Use the batch's settled `creditCharge` for actual spend. Job and item charges itemize that total. Report a pending, failed or unavailable charge by status.

@@ -22,6 +22,8 @@ A job carries three different revision numbers. Send the one each tool asks for:
 
 ## Reference review
 
+For an approved character or monster drawing, follow [the artwork-to-model handoff](creature-artwork.md#use-the-accepted-drawing-for-a-model) for the exact accepted image, upload limits, staged-pixel verification and the single model spending ceiling.
+
 Scene, item and illustration jobs (including Handouts) generate a reference image first and stop in `awaiting_review`. Nothing further happens until the image is approved, refined or canceled. In a batch, such an item shows `generating` while its job waits; read the job to see the real state.
 
 1. Call `get_asset_generation_job` and keep `referenceImageRevision`.
@@ -30,7 +32,7 @@ Scene, item and illustration jobs (including Handouts) generate a reference imag
 
 ### Approve
 
-1. Call `estimate_asset_reference_action` with `action: "approve"`. Approval is free for an item image and for a still illustration or Handout. It costs credits when it starts more work: a 3D item model, a scene world, or the animation of an animated Handout.
+1. Call `estimate_asset_reference_action` with `action: "approve"`. Approval is free for an item image and for a still illustration or Handout. It costs credits when it starts more work: a character, monster or item model, a scene world, or the animation of an animated Handout.
 2. Show `estimatedCreditMicros` and `reservationCreditMicros`. Get approval for a ceiling at or above the reservation.
 3. Call `approve_asset_reference`:
 

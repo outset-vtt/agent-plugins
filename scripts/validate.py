@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the marketplace and plugin manifests, every skill, and local links."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -76,5 +77,14 @@ for plugin in plugins:
     readme = (root / "README.md").read_text()
     for skill in names:
         assert f"skills/{skill}/SKILL.md" in readme, f"README does not list {skill}"
+# Shared lessons are ordinary files in each download. Check them offline.
+shared = json.loads((root / "scripts/shared-skill-digests.json").read_text())
+skill_root = root / "plugins/outset-creator/skills"
+for name, expected in shared.items():
+    lesson = skill_root / name
+    parts = Path(name).parts
+    assert len(parts) == 3 and parts[0] in names and parts[1] in {"references", "scripts"}, name
+    assert lesson.resolve() == lesson and lesson.is_file(), f"Missing regular shared file: {name}"
+    assert hashlib.sha256(lesson.read_bytes()).hexdigest() == expected, f"Shared lesson changed: {name}"
 check_links()
 print(f"Validated {len(plugins)} plugin and {count} skills against {len(TOOLS)} Outset tools.")

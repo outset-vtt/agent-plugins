@@ -1,11 +1,13 @@
 ---
 name: build-outset-scenes
-description: Build or revise one Outset scene through MCP. Use for a new scene, map upload, grid calibration, modular dungeon terrain, props, lighting, scene settings, and build preview, apply, retry or revert. Not for monster sheets (manage-outset-monsters), NPCs (manage-outset-characters), traps, loot or doors (add-outset-traps-loot-and-doors), or multi-scene adventures (prepare-outset-adventures).
+description: Sketch and compare 2D map layouts, revise a selected map, or build one playable Outset scene. Use for map upload, grid calibration, modular dungeon reconstruction, props, lighting, previews and approved scene changes. Not for creature concept art, persistent sheets or multi-scene adventure packages.
 ---
 
 # Build Outset scenes
 
 Build one playable scene at a time: its map or modular terrain, props, lights, environment, grid and settings. Every content change goes through a scene build: you write a blueprint, the server previews it, the user approves a rendered artifact, and the server applies it.
+
+For a map sketch, alternatives or edits to map art, start with [design and revise a map](references/map-artwork.md). The campaign workflow below starts when the GM requests delivery to the table.
 
 ## Before you start
 
@@ -37,7 +39,7 @@ Build one playable scene at a time: its map or modular terrain, props, lights, e
 - A new scene starts with a square grid, `gridOrigin` `[0,0]`, `gridLineSpacing` 1 and 5 feet per square, on a flat ground plane at height 0. Grid point `[c,r]` is world `gridOrigin + [c,r] * gridLineSpacing`.
 - Never write a creature's Y. In a blueprint a creature takes `horizontalPosition` `[x,z]` and optional `altitude` above the ground there; `worldPosition` is for everything else. Creatures stand on every prop and terrain piece with a collider, so a token placed over a table stands on it. Leave altitude at 0 unless it flies.
 - An existing-scene blueprint merges. Omitted content stays. Only `entities.remove`, `blockers.remove` and `encounter.removeEntryIds` delete.
-- A build locks the terrain it creates against dragging, uploaded maps and modular pieces included. Props and creatures are created unlocked and no tool sets the lock; the DM locks fixed scenery in the app. See [blueprint patterns](references/blueprint-patterns.md#locks-on-the-map).
+Set fixed scenery and movable exceptions using [locks on the map](references/blueprint-patterns.md#locks-on-the-map).
 - An `encounter` section saves an encounter preset and a draft. Nothing starts until the DM says so (see `script-outset-encounters`).
 - `update_scene_settings` and `update_campaign_scene_layout` apply at once, with no preview. A settings change advances the scene revision, so refresh any pending preview afterward.
 
@@ -86,4 +88,4 @@ Build one playable scene at a time: its map or modular terrain, props, lights, e
 
 **Verify.** Re-read `get_scene` and confirm what the diff promised. Run `inspect_scene` on the saved revision from `overview` and `top`, plus one `low` view of the main landmark; `complete` false means visuals are missing, so the image is not full evidence. When the scene holds a creature, check one route from the entrance with `inspect_scene_navigation`.
 
-**Report.** The build status, scene id and build id, final revision, credits from the returned estimate, failed asset keys, unresolved warnings, anything the request asked for that you could not place, and which props the DM should lock or leave unlocked. Never report success from a preview or a build still `queued`, `generating` or `applying`.
+**Report.** The build status, scene id and build id, final revision, credits from the returned estimate, failed asset keys, unresolved warnings, anything the request asked for that you could not place, and which fixed and movable props you verified. Never report success from a preview or a build still `queued`, `generating` or `applying`.

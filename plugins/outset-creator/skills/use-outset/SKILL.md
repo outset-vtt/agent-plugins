@@ -7,6 +7,8 @@ description: Start here for any Outset request. Checks the Outset connection, si
 
 Outset is a 3D virtual tabletop for D&D 5e (SRD 5.2.1). Your agent works in the user's Outset account through the Outset MCP server. This skill gets the connection working, finds the campaign, and routes to the skill that owns the task.
 
+For a broad adventure idea or draft, use `prepare-outset-adventures`. For creature drawings, variants or revisions, use `generate-outset-assets`. For map sketches, layout variants or revisions, use `build-outset-scenes`. Check the connection when the next requested action uses the account.
+
 ## Before you start
 
 - Tools: `list_campaign_scenes`.
@@ -54,14 +56,14 @@ Do not write Outset content to local files as a substitute for a missing connect
 
 | The user wants to | Skill |
 | --- | --- |
-| Turn an adventure (PDF, notes, an idea) into a prepared campaign | `prepare-outset-adventures` |
-| Build or change one scene: map, grid, terrain, props, lighting | `build-outset-scenes` |
+| Start or write an adventure, or prepare a module in a campaign | `prepare-outset-adventures` |
+| Sketch or revise a map, or build one scene with grid, terrain, props and lighting | `build-outset-scenes` |
 | Create or edit monsters and their tokens | `manage-outset-monsters` |
 | Build player characters with a class and level; create or edit named NPCs | `manage-outset-characters` |
 | Add traps, loot, doors, portals, interactive objects, private GM notes | `add-outset-traps-loot-and-doors` |
 | Set up, start or run encounters, encounter scripts, roaming NPCs, roll tables, macros, sound cues | `script-outset-encounters` |
 | Track quests, clocks and campaign flags | `track-outset-campaign-state` |
-| Generate or upload models, images, Handouts, animated loops, audio | `generate-outset-assets` |
+| Compare creature concept drawings, revise a chosen image, or generate or upload assets | `generate-outset-assets` |
 | Author, install or publish your own modular terrain kit | `create-outset-terrain-kits` |
 | Find, buy, install or publish Marketplace products; install rules releases and bought terrain kits | `use-outset-marketplace` |
 | Write homebrew monsters, items, species, feats or spells as importable rules content, or a readable rulebook | `author-outset-compendium` |

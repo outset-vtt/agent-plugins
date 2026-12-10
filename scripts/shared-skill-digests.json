@@ -1,0 +1,6 @@
+{
+  "build-outset-scenes/references/map-artwork.md": "8e950955e7bacf881c2753b8c4dcb8beb000a34d40e2c3be236c54603649cbba",
+  "generate-outset-assets/references/creature-artwork.md": "91740e182bcd8b51f354b84dca29b5784c8ecb93f94d6ce7f538fa76a2ca3adb",
+  "generate-outset-assets/scripts/lossless-reference.py": "8faa512f099dc5988a12dbcda18f4d5c0fe30f8827ae2f4f1a18fc9a54566de5",
+  "prepare-outset-adventures/references/adventure-kickoff.md": "e1fe1d0806f5d0ba80ec46ac631329d6f1dd9c9e3db1c7d9308fcfde4d51b9e2"
+}
