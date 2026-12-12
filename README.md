@@ -59,7 +59,7 @@ Your agent picks the skill from your request. [use-outset](plugins/outset-creato
 
 ## What to expect
 
-- **You approve before anything is spent or applied.** Your agent shows a preview of scene and adventure changes, and an estimate before any generation that uses credits.
+- **You choose when to build.** Ask for a preview to leave the table unchanged. Ask to build a scene and your agent can apply free, non-destructive changes after checking the preview. Paid generation, destructive changes and adventure packages still require approval. Your client may ask for confirmation.
 - **Nothing starts at the table until you say so.** Your agent prepares an encounter and shows you what is ready; it starts the encounter, which every player sees, only on your go-ahead.
 - **Changing a campaign needs the DM role** in that campaign.
 - **Private content stays private.** GM notes, traps and hidden creatures are visible only to you until you ask for a reveal.

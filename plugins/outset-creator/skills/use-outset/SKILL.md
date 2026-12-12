@@ -78,7 +78,7 @@ The server has about 290 tools. Find them by the words in the table above. These
 
 1. **Read before you write.** Get ids from list and get tools. Pass back the revision you last read. A revision conflict returns the current state; reload and redo the change on top of it.
 2. **Load strict shapes on demand.** Scene, adventure, monster, character build, item, interaction and tracker payloads have full schemas behind `get_authoring_payload_schema`. Load the contract before building one of those payloads.
-3. **Preview, then apply.** Scene builds, adventure packages, trap, loot and note batches, portal links and interactions have a preview step. Show the user the preview and apply only that exact preview.
+3. **Preview, then apply.** Apply only the exact preview. For scene builds, follow `build-outset-scenes`. Requested free, non-destructive scene changes need no second chat confirmation. Show the user the preview for adventure packages, trap, loot and note batches, portal links and interactions.
 4. **Paid work needs approval first.** Generation and Marketplace purchases spend the user's credits. Amounts are in credit micros: 1 credit is 1,000,000 credit micros. Show the estimate, propose a credit ceiling, and wait for a yes. Changing the request means a new estimate.
 5. **Destructive work needs an explicit request.** Delete, remove, unlink, replace and revert only when the user asked for that exact target.
 6. **Use a fresh UUID v4 for each new write** that takes an operation, submission or package id. Repeating the same id with the same input is a safe retry after a timeout. A changed input needs a new id.

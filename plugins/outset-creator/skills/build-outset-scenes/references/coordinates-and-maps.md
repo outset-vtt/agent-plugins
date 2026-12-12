@@ -102,7 +102,7 @@ The finalized map is a personal asset. A build places only campaign Collection i
 
 `gridOrigin` is the map's top-left corner, its center minus half its width and depth, when the printed grid starts at the image edge. If the print has a margin, shift the origin by `marginPixels / pixelsPerSquare`.
 
-4. Show, apply and follow the build as usual. Then read `get_scene`: the map's `worldBounds` must span 40 by 30. Project two neighboring printed corners with `pixelToWorld`; they must land one unit apart. If not, use the calibration procedure below.
+4. Check, apply and follow the build as usual. Then read `get_scene`: the map's `worldBounds` must span 40 by 30. Project two neighboring printed corners with `pixelToWorld`; they must land one unit apart. If not, use the calibration procedure below.
 
 To place a personal map as part of a multi-scene adventure package, see `prepare-outset-adventures`.
 
@@ -127,7 +127,7 @@ Procedure for a map already placed in the scene:
 6. Show the user the measured values, the derived spacing, the topology and the origin along with the diff.
 7. After apply, project a few printed corners again (`pixelToWorld`, then `worldToGrid`). On a square grid they must come back as whole numbers.
 
-A map cannot be projected until it is in the scene. When you do not know its pixels per square, place it at its exact aspect ratio, tell the user the scene is not yet calibrated, apply, then calibrate in a second approved build.
+A map cannot be projected until it is in the scene. When you do not know its pixels per square, place it at its exact aspect ratio, tell the user the scene is not yet calibrated, apply, then calibrate in a second build within the same request.
 
 ## Map-linked content
 

@@ -6,7 +6,7 @@ Read this before asking the user to approve a build, while following a build, an
 
 | Status | Meaning | Next |
 | --- | --- | --- |
-| `preview` | Stored, nothing applied, nothing charged. | Show the artifact, then apply. |
+| `preview` | Stored, nothing applied, nothing charged. | Verify the artifact and check what the GM requested. |
 | `queued`, `generating`, `applying` | Approved and running. | Poll. |
 | `completed` | Everything applied. | Verify. |
 | `completed_with_errors` | Some generated inputs failed. Work that did not depend on them applied. | Retry the failed keys or accept. |
@@ -42,7 +42,7 @@ If `sufficientCredits` is false, cut generated inputs or use ready Collection it
 
 Call `get_scene_build_preview_artifact`. It returns a PNG and metadata: `artifactId`, `stale`, `approvable`, the diff counts, `entityRemovals`, `generatedInputs` with each prompt and its cost, `warnings`, and `proposedMaxEstimatedCreditMicros`.
 
-Show the user the image and a short summary:
+For a requested free, non-destructive build, check the artifact and proceed. For preview-only requests, show the result and stop. Before paid or destructive work, obtain approval for the exact changes and ceiling using the PNG and this summary.
 
 ```text
 Scene: <label> in <campaign>
@@ -56,11 +56,11 @@ If a generated input fails: what depends on it is skipped; the rest applies
 A revert does not refund credits or delete generated assets
 ```
 
-The artifact fixes the preview hash, the scene revision and the credit ceiling. If the user changes anything, or the scene changes, preview or refresh and show a new artifact. An approval of one artifact does not carry over to the next.
+The artifact fixes the preview hash, the scene revision and the credit ceiling. If the user changes anything, or the scene changes, preview or refresh and check a new artifact. An approval of one artifact does not carry over to the next.
 
 ## Apply and follow
 
-`approve_and_apply_scene_build_preview` takes exactly `buildId` and `artifactId`. A stale or mismatched artifact is refused with a conflict; request a new artifact and show it. Calling it again for a build that is already running or done returns the current summary and does not apply twice.
+`approve_and_apply_scene_build_preview` takes exactly `buildId` and `artifactId`. A stale or mismatched artifact is refused with a conflict; request a new artifact and check it against the request. Calling it again for a build that is already running or done returns the current summary and does not apply twice.
 
 Poll `get_scene_build_summary`. It reports `status`, each generated item (`pending`, `generating`, `ready`, `failed`), operation counts, `failedOperations`, and `postApplyRevision` once applied. Generation can take minutes; poll at a relaxed interval. Use `get_scene_build` when you need the full blueprint, diff and operation ledger.
 
@@ -68,9 +68,9 @@ Poll `get_scene_build_summary`. It reports `status`, each generated item (`pendi
 
 | Situation | Do this |
 | --- | --- |
-| Artifact is `stale`, or status is `conflict` | `refresh_scene_build_preview` with the `buildId`. It rebases onto the current scene and keeps generated results that are already ready. Show the new artifact and get approval again. |
+| Artifact is `stale`, or status is `conflict` | `refresh_scene_build_preview` with the `buildId`. It rebases onto the current scene and keeps generated results that are already ready. Check for intervening edits and repeat the authorization check with the new artifact. |
 | `completed_with_errors` | Read `get_scene_build` for the failed asset keys and `postApplyRevision`. Tell the user what is playable and what is missing. With approval of a new ceiling, call `retry_scene_build_items`. |
-| `failed` | Report `error.message`. If `error.retryable` is true, refresh and show a new artifact. Otherwise fix the blueprint and preview with a new `submissionId`. |
+| `failed` | Report `error.message`. If `error.retryable` is true, refresh and check the new artifact. Otherwise fix the blueprint and preview with a new `submissionId`. |
 | Scope error | Ask the user to reconnect with the missing scope. |
 | Not a DM | Stop. Only a DM of the campaign can build. |
 | Cursor rejected by `list_scene_build_inputs` | Restart the listing without a cursor. |

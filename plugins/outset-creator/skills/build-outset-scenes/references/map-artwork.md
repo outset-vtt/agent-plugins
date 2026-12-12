@@ -9,7 +9,9 @@ Edit the exact version the GM selected. If they say “B, move the entrance to t
 “That’s the map” accepts this image. Leave the actual file available at its approved dimensions. Identify the chosen revision and the features that distinguish it. When the GM has already specified delivery, follow that request. Otherwise confirm the intended use when it first matters:
 
 - For an illustration or handout, deliver the approved image to the requested audience and destination.
-- For a flat playable map, keep the approved artwork as the surface. Calibrate its scale, grid and origin against landmarks. Preview the requested scene changes and wait for approval to apply them.
-- For a 3D reconstruction, use the approved map as the layout reference. Preserve its rooms, routes and scale. Compare the preview to it before applying the approved build. Image approval alone authorizes neither paid terrain generation nor changes to a campaign.
+- For a flat playable map, keep the approved artwork as the surface. Calibrate its scale, grid and origin against landmarks.
+- For a 3D reconstruction, use the approved map as the layout reference. Preserve its rooms, routes and scale. Compare the preview to it before applying the build.
+
+Accepting artwork alone leaves the campaign unchanged. When the GM asks to build the scene, check the preview and apply the requested free, non-destructive changes without asking again. Respect requests to review first, paid and destructive approvals, and client permissions.
 
 If the GM is still drawing, campaign selection, uploads, placement and scene application can wait.

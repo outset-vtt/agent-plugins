@@ -1,13 +1,15 @@
 ---
 name: build-outset-scenes
-description: Sketch and compare 2D map layouts, revise a selected map, or build one playable Outset scene. Use for map upload, grid calibration, modular dungeon reconstruction, props, lighting, previews and approved scene changes. Not for creature concept art, persistent sheets or multi-scene adventure packages.
+description: Sketch and compare 2D map layouts, revise a selected map, or build one playable Outset scene. Use for map upload, grid calibration, modular dungeon reconstruction, props, lighting, previews and live scene building. Not for creature concept art, persistent sheets or multi-scene adventure packages.
 ---
 
 # Build Outset scenes
 
-Build one playable scene at a time: its map or modular terrain, props, lights, environment, grid and settings. Every content change goes through a scene build: you write a blueprint, the server previews it, the user approves a rendered artifact, and the server applies it.
+Stop at a requested sketch, preview or review. For a requested free, non-destructive scene build or edit, check the preview and apply without another chat confirmation. Respect client permissions and live tool requirements.
 
-For a map sketch, alternatives or edits to map art, start with [design and revise a map](references/map-artwork.md). The campaign workflow below starts when the GM requests delivery to the table.
+For live walkthroughs, build the entrance and rally point first. After each completed build, re-read the same scene and add the next room at its latest revision. Preserve intervening edits.
+
+For artwork, start with [design and revise a map](references/map-artwork.md). Begin campaign work when the GM requests it.
 
 ## Before you start
 
@@ -27,7 +29,7 @@ For a map sketch, alternatives or edits to map art, start with [design and revis
 | Pixel, map UV, world and grid conversion | `project_scene_coordinate` |
 | Find ready Collection items to place | `list_scene_build_inputs` |
 | Compile rooms into modular terrain | `draft_modular_dungeon_blueprint`, `get_terrain_region` |
-| Preview, show, apply | `preview_scene_build`, `get_scene_build_preview_artifact`, `approve_and_apply_scene_build_preview` |
+| Preview, check, apply | `preview_scene_build`, `get_scene_build_preview_artifact`, `approve_and_apply_scene_build_preview` |
 | Follow and repair a build | `get_scene_build_summary`, `get_scene_build`, `refresh_scene_build_preview`, `retry_scene_build_items`, `revert_scene_build` |
 | Render or measure a scene or pending build | `inspect_scene` |
 | Check a creature can walk a route | `inspect_scene_navigation` |
@@ -51,8 +53,8 @@ Set fixed scenery and movable exceptions using [locks on the map](references/blu
 4. **Draft.** Write the blueprint with stable keys, following [blueprint patterns](references/blueprint-patterns.md). For rooms and corridors from a terrain kit, start from `draft_modular_dungeon_blueprint` and add props, lights and creatures to the returned blueprint. Every `entities.create` entry needs an explicit `patch.visibility`.
 5. **Preview.** Call `preview_scene_build` with a fresh UUID v4 `submissionId`. It stores a build in status `preview` and changes nothing. Keep `id`, `previewHash`, `baseRevision`, `diff`, `warnings` and `estimate`.
 6. **Inspect.** Call `inspect_scene` on the build to see the assembled result before apply.
-7. **Show.** Call `get_scene_build_preview_artifact`. Show the user the PNG, every removal, every warning, each generation prompt, and `proposedMaxEstimatedCreditMicros`. Stop while `stale` is true or `approvable` is false.
-8. **Apply.** After the user approves that artifact, call `approve_and_apply_scene_build_preview` with its `buildId` and `artifactId`. This step spends credits and removes entities.
+7. **Check.** Call `get_scene_build_preview_artifact`. Match the target, diff, warnings, dependencies and credit ceiling to the request. Stop while `stale` is true or `approvable` is false. For paid or destructive changes, show the [approval packet](references/approval-and-recovery.md#approval-packet) and obtain approval of that exact artifact.
+8. **Apply.** Call `approve_and_apply_scene_build_preview` with the verified `buildId` and `artifactId` for the authorized changes. A changed blueprint needs a fresh preview.
 9. **Follow.** Poll `get_scene_build_summary` until the status is `completed`, `completed_with_errors`, `conflict`, `failed` or `reverted`.
 10. **Verify.** Re-read `get_scene`, then `inspect_scene` at the new revision.
 
@@ -64,7 +66,7 @@ Set fixed scenery and movable exceptions using [locks on the map](references/blu
 4. Add a brazier prop with a `light` and a generated altar to that blueprint (see [blueprint patterns](references/blueprint-patterns.md#new-scene)).
 5. `preview_scene_build` `{ "submissionId": "7f0c2a52-0d4e-4b53-9d0c-2f6f0a1e9b11", "blueprint": { ... } }` returns `id` "<buildId>" and status `preview`.
 6. `inspect_scene` `{ "request": { "target": { "kind": "build", "buildId": "<buildId>", "expectedPreviewHash": "<previewHash>" }, "views": ["overview", "top"] } }`.
-7. `get_scene_build_preview_artifact` `{ "buildId": "<buildId>" }` returns the PNG and `artifactId`. Show it; get approval.
+7. `get_scene_build_preview_artifact` `{ "buildId": "<buildId>" }` returns the PNG and `artifactId`. Show the approval packet for the paid altar and obtain approval. A free build using a ready altar can proceed directly.
 8. `approve_and_apply_scene_build_preview` `{ "buildId": "<buildId>", "artifactId": "<artifactId>" }`.
 9. `get_scene_build_summary` `{ "buildId": "<buildId>" }` until terminal, then `get_scene` and `inspect_scene`.
 

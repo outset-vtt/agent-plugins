@@ -1,3 +1,9 @@
+# Outset Creator 0.6.4
+
+Ask your assistant to build a scene from an installed terrain kit. It checks the preview and can save the requested free, non-destructive changes without a second chat confirmation. For a live walkthrough, ask it to start with the entrance and add rooms as you watch.
+
+A request for a sketch or preview leaves the table unchanged. Paid generation and destructive changes still require approval. Your client or Outset server may also request confirmation.
+
 # Outset Creator 0.6.3
 
 Start from a blank page, an idea, or a drawing. The assistant can develop it with you before you choose a campaign. You can still give it a module and a campaign and go straight to preparation.
