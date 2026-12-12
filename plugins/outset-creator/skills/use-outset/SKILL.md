@@ -19,7 +19,7 @@ For a broad adventure idea or draft, use `prepare-outset-adventures`. For creatu
 
 Look for a tool named `list_campaign_scenes`. Hosts prefix tool names (for example `mcp__plugin_outset-creator_outset__list_campaign_scenes` in Claude Code), so match on the final name. If your host loads tools on demand, search its tool list for "Outset" before deciding the tools are missing.
 
-**The tool exists.** Call it with no arguments. It returns one entry per campaign the account can open: `campaignId`, `campaignName`, `role` (`dm` or `player`), and `scenes` in menu order, each with `sceneId`, `label` and `status` (archived scenes are included). An empty list is a valid answer for a new account and still proves the connection works.
+**The tool exists.** Call it with no arguments. It returns one entry per campaign the account can open: `campaignId`, `campaignName`, `role` (`dm` or `player`), and `scenes` in menu order, each with `sceneId`, `label` and `status` (archived scenes are included). An empty list is valid for a new account and still proves the connection works.
 
 **The call fails with an authentication error, or the host shows the Outset server as needing authentication.** The user needs to sign in. A host can hide a server's tools until sign-in, so check the host's server list (`/mcp` in Claude Code, `codex mcp list` for Codex) before concluding the connection is not installed. No API key is involved; sign-in happens in the browser with their Outset account. After sign-in, call `list_campaign_scenes` again.
 
@@ -48,7 +48,7 @@ Do not write Outset content to local files as a substitute for a missing connect
 ## Pick the campaign
 
 1. Call `list_campaign_scenes`.
-2. Match the campaign and scene the user named. If more than one campaign could match, ask which one. Never create a campaign or scene to replace one you cannot find.
+2. Match the campaign and scene the user named. If more than one campaign could match, ask which one. Never create one to replace one you cannot find.
 3. Check `role`. Building and preparing a campaign (scenes, adventures, monsters, traps, loot, GM notes) needs `dm`. If it is `player`, say so before attempting that work.
 4. Carry the exact `campaignId` and `sceneId` from the result into later calls.
 
@@ -67,6 +67,7 @@ Do not write Outset content to local files as a substitute for a missing connect
 | Author, install or publish your own modular terrain kit | `create-outset-terrain-kits` |
 | Find, buy, install or publish Marketplace products; install rules releases and bought terrain kits | `use-outset-marketplace` |
 | Write homebrew monsters, items, species, feats or spells as importable rules content, or a readable rulebook | `author-outset-compendium` |
+| Play at a live table: take a turn, run a fight | `play-outset` |
 
 If a task spans several rows, start with `prepare-outset-adventures` for a whole adventure. Otherwise work down the table: the scene first, then creatures, then what is keyed to them.
 
@@ -74,7 +75,7 @@ Two close calls: one custom monster for this campaign is `manage-outset-monsters
 
 ## Rules every Outset tool follows
 
-The server has about 290 tools. Find them by the words in the table above. These rules hold across all of them:
+Find the server's tools by the words in the table above. These rules hold for all of them:
 
 1. **Read before you write.** Get ids from list and get tools. Pass back the revision you last read. A revision conflict returns the current state; reload and redo the change on top of it.
 2. **Load strict shapes on demand.** Scene, adventure, monster, character build, item, interaction and tracker payloads have full schemas behind `get_authoring_payload_schema`. Load the contract before building one of those payloads.
@@ -84,7 +85,7 @@ The server has about 290 tools. Find them by the words in the table above. These
 6. **Use a fresh UUID v4 for each new write** that takes an operation, submission or package id. Repeating the same id with the same input is a safe retry after a timeout. A changed input needs a new id.
 7. **Poll long work to the end.** Builds, batches and operations return an id. Poll the matching get tool until a terminal status. `queued` and `running` are not success.
 8. **Private stays private.** GM notes, traps, hidden creatures and concealed loot are visible only to the DM until a reveal or visibility tool names an audience. Reveal only when the user says who should see what. The one exception: publishing a scene or adventure to the Marketplace packages its private DM content for the buyer's DM.
-9. **Live-table tools affect players immediately.** Starting an encounter, advancing a turn, playing a sound cue or operating a door changes what players see or hear. Call them when the user is running the game or asks for it.
+9. **Live-table tools affect players immediately.** Starting an encounter, advancing a turn, playing a sound cue or operating a door changes what players see or hear. Call them when the user is running the game or asks.
 
 ## Finish
 

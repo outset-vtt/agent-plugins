@@ -1,3 +1,11 @@
+# Outset Creator 0.7.0
+
+Your assistant can now play at a live table for you, as a player or the DM. Ask it to take your turn, roll what the DM asked for, sort out your character's gear, or start a fight and run the monsters. Keep Outset open in a browser tab: the assistant acts through it, and everyone at the table sees the result.
+
+The new `play-outset` skill finds your open table and reads Outset's own short guide for the job before acting. The guides come from the Outset server, so they stay current without a plugin update.
+
+This release needs the matching Outset server release.
+
 # Outset Creator 0.6.4
 
 Ask your assistant to build a scene from an installed terrain kit. It checks the preview and can save the requested free, non-destructive changes without a second chat confirmation. For a live walkthrough, ask it to start with the entrance and add rooms as you watch.
