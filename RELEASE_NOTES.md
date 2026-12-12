@@ -1,3 +1,9 @@
+# Outset Creator 0.6.5
+
+Adventure drafts now introduce people, explain unfamiliar objects and show why a choice matters before using short reminders for play. The adventure skill checks what a GM can understand on a first read separately from what players can discover.
+
+Try asking, “Rewrite this room so I can run it without reading the cast list. Keep the secret out of the read-aloud text and give me a short reminder for the table.”
+
 # Outset Creator 0.6.4
 
 Ask your assistant to build a scene from an installed terrain kit. It checks the preview and can save the requested free, non-destructive changes without a second chat confirmation. For a live walkthrough, ask it to start with the entrance and add rooms as you watch.
