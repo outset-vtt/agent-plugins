@@ -1,3 +1,11 @@
+# Outset Creator 0.7.0
+
+Your assistant can now play at a live table for you, as a player or the DM. Ask it to take your turn, roll what the DM asked for, sort out your character's gear, or start a fight and run the monsters. Keep Outset open in a browser tab: the assistant acts through it, and everyone at the table sees the result.
+
+The new `play-outset` skill finds your open table and reads Outset's own short guide for the job before acting. The guides come from the Outset server, so they stay current without a plugin update.
+
+This release needs the matching Outset server release.
+
 # Outset Creator 0.6.5
 
 Adventure drafts now introduce people, explain unfamiliar objects and show why a choice matters before using short reminders for play. The adventure skill checks what a GM can understand on a first read separately from what players can discover.

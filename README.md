@@ -54,6 +54,7 @@ You should see your campaigns, your role in each, and their scenes. Nothing is c
 | "Make a crypt terrain kit" | [create-outset-terrain-kits](plugins/outset-creator/skills/create-outset-terrain-kits/SKILL.md) |
 | "Find a tavern scene on the Marketplace and install it" | [use-outset-marketplace](plugins/outset-creator/skills/use-outset-marketplace/SKILL.md) |
 | "Write my homebrew monsters and items so their rolls work" | [author-outset-compendium](plugins/outset-creator/skills/author-outset-compendium/SKILL.md) |
+| "Take my turn", "Roll the save the DM asked for", "Start the fight and run the goblins" | [play-outset](plugins/outset-creator/skills/play-outset/SKILL.md) |
 
 Your agent picks the skill from your request. [use-outset](plugins/outset-creator/skills/use-outset/SKILL.md) handles sign-in and routing.
 
