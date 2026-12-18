@@ -1,3 +1,9 @@
+# Outset Creator 0.7.1
+
+Ask your assistant to set up an ambush for next week. It leaves initiative to the table. When you want rolls for the guards alone, it targets their rows and leaves the heroes to you.
+
+Adventure reviews now follow the routes a party might take to see when fights can break out. They also flag stale directions and unreadable maps in supplied DM briefings. For a group of 3D models, the asset skill checks one finished model against the artwork before making the rest.
+
 # Outset Creator 0.7.0
 
 Your assistant can now play at a live table for you, as a player or the DM. Ask it to take your turn, roll what the DM asked for, sort out your character's gear, or start a fight and run the monsters. Keep Outset open in a browser tab: the assistant acts through it, and everyone at the table sees the result.
