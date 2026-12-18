@@ -5,7 +5,7 @@ description: Start an adventure from a blank page, idea, drawing or notes, revis
 
 # Prepare Outset adventures
 
-For a creative start, revision or critique, use [start an adventure](references/adventure-kickoff.md). Draft from what the GM brings. For a visual deliverable, use `generate-outset-assets` for creature choices and `build-outset-scenes` for map choices. Campaign tools are needed when preparing content in Outset. When the GM supplies a module and names the campaign, proceed directly to the preparation workflow below.
+For a creative start, revision or critique, use [start an adventure](references/adventure-kickoff.md). For [combat pacing](references/combat-pacing.md), trace likely player routes. Use `generate-outset-assets` for creature designs and `build-outset-scenes` for maps. Only campaign prep needs campaign tools. A supplied module and named campaign go straight to the workflow below.
 
 When writing or adapting adventure documents and GM notes, [give context before shorthand](references/adventure-kickoff.md#give-context-before-shorthand). Preserve the source’s facts, mechanics and secrets.
 
@@ -33,7 +33,7 @@ A purchased adventure belongs to its publisher.
 6. **Show the preview and get the credit ceiling approved.** Show each scene's diff and warnings, every generation prompt, and `estimate` (1 credit is 1,000,000 micros). Propose `estimate.reservationCreditMicros` as the ceiling. A package with no generated asset estimates 0; when the DM asked for nothing paid, confirm that before going on.
 7. **Apply and poll.** Call `apply_adventure_package` with `campaignId`, `packageId`, the approved `previewHash` and the ceiling as `maxEstimatedCreditMicros`. `pending` means apply stopped at an item that is still running, and nothing after it has run yet. Poll that item's child operation, then call apply again with the same arguments to resume. Stop at `completed`. [Preview and apply](references/preview-and-apply.md) says what to poll for each item.
 8. **Add what the package cannot carry.** Locks and other object interactions, terrain interactions, a trap attached to a host entity in a new scene, and note anchors or loot access that name a prop the blueprint creates. Read those props' ids with `get_scene`, then add them with the sibling skills.
-9. **Set briefings** if the DM supplied videos; read [briefings](references/briefings.md).
+9. **Review briefings** [against affected scenes](references/briefing-review.md). Only [attach a supplied video](references/briefings.md) when requested.
 10. **Validate and report.** See Finish.
 
 ## The preparation plan
@@ -95,6 +95,7 @@ The result's `id` equals `operationId`. Keep it and `updatedAt` to replace it la
 - `get_adventure_package_operation` shows `completed` for every package.
 - `validate_adventure_scene` returns `ready: true` for each scene, or each diagnostic is fixed or explained.
 - `list_adventure_compendium_documents` shows each document with the intended audience.
-- `get_campaign_briefings` shows any briefing you set.
+- Check rosters, positions and audiences in `list_encounter_presets` and `list_scene_encounter_drafts`. Leave new initiative rows unresolved. Missing scores can wait for play. Preserve existing rolls and requests.
+- Verify any assigned [briefing](references/briefing-review.md) with `get_campaign_briefings` and private playback.
 
-**Report.** The campaign; each scene and its `sceneId`; documents and audiences; NPCs and monsters placed; counts of notes, traps, loot and encounters; credits against the approved ceiling; each encounter draft (not started; see `script-outset-encounters`); and anything from the source you could not represent, with the reason.
+**Report.** Name the campaign, scenes with IDs, document audiences, creatures placed, note/trap/loot/encounter counts, credits against ceiling, unstarted drafts and omissions with reasons. For encounter setup use `script-outset-encounters`.

@@ -115,6 +115,6 @@ Add one `character` line for each player character. Activating this preset gives
 - `name` is optional and defaults to the preset name. If the scene already has a draft with that name, the draft gets a numbered name.
 - The result is the draft: `revision` 1, `participants`, and `initiative` rows in state `unresolved`.
 - Nothing starts. Players see no change. A `scene-token` participant keeps its token where it stands; other participants need a placement.
-- Only the preset's lines join. No MCP tool adds a participant to an existing draft, so add missing player characters to the preset first.
+- Only the preset's lines join. For extra participants in this run, use `addParticipants` on the draft. Change the preset for future runs only when requested.
 
-Next, read [drafts and starting](drafts-and-starting.md) to prepare the draft and start it.
+Check [encounter prep](encounter-prep.md) before handoff. Use [drafts and starting](drafts-and-starting.md) for requested changes or live play.

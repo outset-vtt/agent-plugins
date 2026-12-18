@@ -38,4 +38,4 @@ Use `{ "kind": "campaign" }` as the target for the overview.
 
 The video is copied into the campaign as media only DMs can open. It does not become a campaign Handout and cannot be shown to players. Later edits to the personal Handout do not change the briefing.
 
-Confirm with `get_campaign_briefings`.
+Confirm with `get_campaign_briefings` and [review the attached copy](briefing-review.md).

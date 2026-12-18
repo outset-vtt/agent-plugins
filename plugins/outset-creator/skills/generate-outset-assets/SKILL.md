@@ -7,7 +7,7 @@ description: Draw and compare 2D character or monster concepts, revise the selec
 
 Create reusable personal assets in the user's Outset library (3D characters, monsters and props, audio, Handouts, animated loops), review and repair them, and copy them into a campaign.
 
-For “show me three gnolls,” “change the cloak on B,” or “make the model from this drawing,” start with [creature artwork](references/creature-artwork.md). Use the exact image from the chosen revision. Concept work can proceed without a campaign.
+For “show me three gnolls,” “change the cloak on B,” or “make the model from this drawing,” start with [creature artwork](references/creature-artwork.md). Use the exact image from the chosen revision. Concept work can proceed without a campaign. For 3D work, [match the model to the artwork](references/model-quality.md) and check one finished sample before producing a group.
 
 ## Before you start
 

@@ -1,6 +1,10 @@
 {
   "build-outset-scenes/references/map-artwork.md": "8b04d3580405236b2ed17abb3363f469c8c65cdb97ffb32bddc2b620881a877e",
   "generate-outset-assets/references/creature-artwork.md": "91740e182bcd8b51f354b84dca29b5784c8ecb93f94d6ce7f538fa76a2ca3adb",
+  "generate-outset-assets/references/model-quality.md": "8bf0f6682b5d418bc0f987235eac09c1b728c747492f1b32531479ea64334667",
   "generate-outset-assets/scripts/lossless-reference.py": "8faa512f099dc5988a12dbcda18f4d5c0fe30f8827ae2f4f1a18fc9a54566de5",
-  "prepare-outset-adventures/references/adventure-kickoff.md": "57740ccd946f8f85ca115600ef2bb18c9d7b1099eb2e501d8428c6eaa8eaaf35"
+  "prepare-outset-adventures/references/adventure-kickoff.md": "57740ccd946f8f85ca115600ef2bb18c9d7b1099eb2e501d8428c6eaa8eaaf35",
+  "prepare-outset-adventures/references/briefing-review.md": "f688426c8cab735e2e8c6b1d810d3c726c50b5757f753572ae497deb0dc91d0b",
+  "prepare-outset-adventures/references/combat-pacing.md": "160fb916919dbff122b1066cadf4f167beed69498995d49f33e9f17706036d43",
+  "script-outset-encounters/references/encounter-prep.md": "8ff146373a570c5dfbbb49880bedb5f4ce388d7ff1e875691af4e7c29537de45"
 }
