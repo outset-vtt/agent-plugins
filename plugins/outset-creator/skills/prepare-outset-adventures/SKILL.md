@@ -7,7 +7,7 @@ description: Start an adventure from a blank page, idea, drawing or notes, revis
 
 For a creative start, revision or critique, use [start an adventure](references/adventure-kickoff.md). For [combat pacing](references/combat-pacing.md), trace likely player routes. Use `generate-outset-assets` for creature designs and `build-outset-scenes` for maps. Only campaign prep needs campaign tools. A supplied module and named campaign go straight to the workflow below.
 
-When writing or adapting adventure documents and GM notes, [give context before shorthand](references/adventure-kickoff.md#give-context-before-shorthand). Preserve the source’s facts, mechanics and secrets.
+When writing or adapting adventure documents and GM notes, [give context before shorthand](references/adventure-kickoff.md#give-context-before-shorthand). Preserve the source’s facts, mechanics and secrets. For Locations, [rehearse from the map alone](references/location-notes.md).
 
 ## Before you start
 

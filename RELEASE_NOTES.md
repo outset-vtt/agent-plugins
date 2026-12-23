@@ -1,3 +1,7 @@
+# Outset Creator 0.7.2
+
+Ask your assistant to prepare map notes for a first-time GM. It checks which pin to open from each entrance, keeps conditions out of player text and follows the return trip with the adventure book closed.
+
 # Outset Creator 0.7.1
 
 Ask your assistant to set up an ambush for next week. It leaves initiative to the table. When you want rolls for the guards alone, it targets their rows and leaves the heroes to you.
